@@ -1,8 +1,9 @@
 # GNS3 / imágenes grandes (no versionar binarios)
-gns3/images/*.iso
-gns3/images/*.img
-gns3/images/*.qcow2
-gns3/images/*.gz
+gns3/images/**/*.iso
+gns3/images/**/*.img
+gns3/images/**/*.qcow2
+gns3/images/**/*.gz
+gns3/images/**/*.md5sum
 gns3/projects/
 gns3/configs/
 gns3/appliances/*.gns3a
