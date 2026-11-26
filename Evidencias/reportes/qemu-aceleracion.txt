@@ -85,10 +85,38 @@ Salida relevante:
   Iniciando instalación de paquete...
   Instalado correctamente
 
-Nota: el plan B pedía "QEMU 10.x". El repositorio del proyecto
-(SoftwareFreedomConservancy.QEMU) publica hoy 11.1.0 y es la única versión
-ofrecida por winget; se instaló 11.1.0, que es la misma línea y la versión
-vigente. El binario queda en C:\Program Files\qemu\.
+Nota honesta sobre la versión instalada (corrección posterior a la revisión):
+El plan B pedía "QEMU 10.x", pero winget SÍ ofrece varias versiones 10.x.
+Salida real de `winget show --id SoftwareFreedomConservancy.QEMU -e --versions`:
+
+  Encontrado QEMU [SoftwareFreedomConservancy.QEMU]
+  Versión
+  -------
+  11.1.0
+  11.0.50
+  11.0.0
+  10.2.0
+  10.1.0
+  10.0.0
+  9.2.0
+  9.1.0
+  9.0.0
+  8.2.0
+  8.0.2
+  8.0.0
+  7.2.0
+  7.0.93
+  7.0.0
+  6.2.0
+  6.1.93
+  6.0.93
+  6.0.0
+
+Es decir, 10.0.0 / 10.1.0 / 10.2.0 estaban disponibles y se podían instalar con
+`--version 10.2.0`. El comando del brief no incluía `--version`, así que winget
+instaló la ÚLTIMA versión (11.1.0). Se conserva 11.1.0 porque ya está instalado
+y verificado funcionando con whpx; no se hizo downgrade a 10.2.0 en esta tarea.
+El binario queda en C:\Program Files\qemu\.
 
 Binario probado:
   C:\Program Files\qemu\qemu-system-x86_64.exe
@@ -261,7 +289,22 @@ Se corrigió descargando de nuevo el archivo desde la URL oficial
 contra el registrado en la tarea 0.2 y reemplazándolo en su sitio:
   tamaño restaurado = 621 284 352 bytes
   sha256 restaurado = 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
+  md5 restaurado    = 4fe3c9dbc21d6ff86cd81f33cd27367e
   coincide con el publisher SHA256SUMS y con la tarea 0.2 = True
+
+El archivo lateral de GNS3 `ubuntu-24.04-server-cloudimg-amd64.img.md5sum`
+quedó con el hash viejo (3236eb430e2470be1280da8d1f40768a, escrito a las
+12:22, antes de restaurar). Como GNS3 devuelve ese lateral sin recalcular,
+`GET /v2/compute/qemu/images` mostraba un md5sum incorrecto. Se regeneró el
+lateral con el hash real:
+
+  (Get-FileHash $img -Algorithm MD5).Hash.ToLower() -> 4fe3c9dbc21d6ff86cd81f33cd27367e
+  [IO.File]::WriteAllText($img + ".md5sum", "4fe3c9dbc21d6ff86cd81f33cd27367e")
+
+Verificación posterior contra el servidor en marcha (sin reiniciar):
+  GET http://127.0.0.1:3080/v2/compute/qemu/images
+  ubuntu-24.04-server-cloudimg-amd64.img -> md5sum 4fe3c9dbc21d6ff86cd81f33cd27367e
+                                            filesize 621284352  (= correcto)
 
 Todas las pruebas posteriores usaron overlays qcow2 desechables (backing file),
 de modo que el .img base ya no volvió a tocarse. También se eliminaron los
@@ -270,12 +313,16 @@ proyectos y servidores GNS3 temporales usados para las pruebas.
 --------------------------------------------------------------------------------
 6. DECISIÓN
 --------------------------------------------------------------------------------
-DECISION: qemu-10.x
+DECISION: qemu-11.1.0 (whpx)
+  (la etiqueta "qemu-10.x" del brief se refiere al plan B; el binario elegido
+   y verificado es 11.1.0. winget sí ofrecía 10.0.0/10.1.0/10.2.0, pero se
+   conserva la última versión instalada porque ya está probada con whpx.)
+
 Justificación: el QEMU embebido de GNS3 es en realidad 2.11.0 y no incluye
 `whpx` (sólo kvm/xen/hax/tcg; hax y kvm fallan en este host), así que con él
 sólo hay TCG y el huésped Ubuntu ni siquiera arranca; en cambio el QEMU
-instalado por winget (11.1.0, la versión vigente de la línea "10.x") soporta
-`whpx` y arranca Ubuntu 24.04 hasta systemd completo en 20 s.
+instalado por winget (11.1.0) soporta `whpx` y arranca Ubuntu 24.04 hasta
+systemd completo en 20 s.
 
 Binario a usar en TODAS las plantillas:
   C:\Program Files\qemu\qemu-system-x86_64.exe
