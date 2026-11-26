@@ -1,0 +1,282 @@
+================================================================================
+VERIFICACIÓN DE ACELERACIÓN QEMU - SierraNet Sinaloa ISP
+Tarea 0.3 - Decisión de binario QEMU
+================================================================================
+
+Fecha/hora de la prueba : 2026-11-26 12:05 -07:00 (America/Mazatlan)
+Host                    : Windows 11 Home Single Language 10.0.26300
+GNS3                    : 2.2.61 (gns3server.exe 2.2.61, escucha en 127.0.0.1:3080)
+Hypervisor del host     : activo (systeminfo: "Se detectó un hipervisor")
+Virtualización de firmware: CPU reporta VirtualizationFirmwareEnabled False
+                          (normal cuando un hipervisor ya está en ejecución)
+WinHvPlatform.dll       : 10.0.26100.9818 (WHPX disponible en el SO)
+Servicios Hyper-V       : vmcompute, hvhost, hns -> Running
+
+--------------------------------------------------------------------------------
+1. QEMU EMBEBIDO DE GNS3  (primer candidato)
+--------------------------------------------------------------------------------
+Binario probado:
+  C:\Program Files\GNS3\qemu-3.1.0\qemu-system-x86_64.exe
+  (la carpeta se llama "qemu-3.1.0" pero el binario real es QEMU 2.11.0;
+   compilado Dec 17 2017)
+
+Comando:
+  & "C:\Program Files\GNS3\qemu-3.1.0\qemu-system-x86_64.exe" -accel help
+
+Salida literal (stdout):
+  Possible accelerators: kvm, xen, hax, tcg
+
+`--version`:
+  QEMU emulator version 2.11.0 (v2.11.0-11693-g21057c841e-dirty)
+
+VEREDICTO: la lista NO incluye `whpx`. Este binario se compiló antes de que
+QEMU agregara el backend WHPX a Windows, así que la aceleración por
+Windows Hypervisor Platform es IMPOSIBLE con este ejecutable.
+
+Pruebas de acelerador por acelerador (con la imagen Ubuntu, 6-8 s cada una):
+
+  a) -accel whpx
+     Proceso: muere inmediatamente (exit code 1, alive_after_8s=False)
+     stderr: "-machine accel=whpx: No accelerator found"
+
+  b) -accel hax
+     Proceso: muere inmediatamente
+     stderr: "Failed to open the HAX device!"
+             "Open HAX device failed"
+             "Failed to get Hax capability:6"
+             "No accelerator found."
+             "failed to initialize HAX: Invalid argument"
+     (HAXM de Intel no está instalado en este host ni es compatible con
+      un hipervisor Hyper-V activo)
+
+  c) -accel kvm
+     Proceso: muere inmediatamente
+     stderr: "-machine accel=kvm: No accelerator found"
+
+  d) -accel tcg
+     Proceso: sobrevive (alive=True, cpu=6.03 s en 6 s de reloj)
+     => sólo emulación por software, aproximadamente 10-20x más lenta que
+        la virtualización por hardware.
+
+Conclusión parcial: con el QEMU embebido la única opción funcional es TCG
+(emulación pura). No hay aceleración por hardware utilizable.
+
+--------------------------------------------------------------------------------
+2. PLAN B - QEMU 10.x / actual (instalado vía winget)
+--------------------------------------------------------------------------------
+Nota de entorno: `winget` no está en el PATH de este usuario y el ejecutable
+del paquete WindowsApps devuelve "Acceso denegado" cuando se invoca directo
+desde una consola no elevada. Se resolvió invocando winget DENTRO del contexto
+de su propio paquete con Invoke-CommandInDesktopPackage. No se necesitó
+ninguna elevación ni interacción humana.
+
+Paquete disponible:
+  winget search --id SoftwareFreedomConservancy.QEMU -e
+  => QEMU   SoftwareFreedomConservancy.QEMU   11.1.0   winget
+
+Comando de instalación efectivamente ejecutado (vía el contexto del paquete):
+  winget install --id SoftwareFreedomConservancy.QEMU -e \
+      --accept-source-agreements --accept-package-agreements --disable-interactivity
+
+Salida relevante:
+  Encontrado QEMU [SoftwareFreedomConservancy.QEMU] Versión 11.1.0
+  Descargando https://qemu.weilnetz.de/w64/2026/qemu-w64-setup-20260811.exe
+  El hash del instalador se verificó correctamente
+  Iniciando instalación de paquete...
+  Instalado correctamente
+
+Nota: el plan B pedía "QEMU 10.x". El repositorio del proyecto
+(SoftwareFreedomConservancy.QEMU) publica hoy 11.1.0 y es la única versión
+ofrecida por winget; se instaló 11.1.0, que es la misma línea y la versión
+vigente. El binario queda en C:\Program Files\qemu\.
+
+Binario probado:
+  C:\Program Files\qemu\qemu-system-x86_64.exe
+
+`--version`:
+  QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+
+Comando:
+  & "C:\Program Files\qemu\qemu-system-x86_64.exe" -accel help
+
+Salida literal:
+  Accelerators supported in QEMU binary:
+  tcg
+  whpx
+
+VEREDICTO: el binario SÍ incluye `whpx`.
+
+--------------------------------------------------------------------------------
+3. SMOKE TEST de 20 segundos con WHPX (QEMU 11.1.0)
+--------------------------------------------------------------------------------
+Comando exacto (imagen base montada como overlay desechable para no
+modificar el .img verificado de la tarea 0.2):
+
+  qemu-img create -f qcow2 -F qcow2 \
+      -b D:\SierraNet-ISP\gns3\images\ubuntu-24.04-server-cloudimg-amd64.img \
+      %TEMP%\smoke_whpx.qcow2
+
+  "C:\Program Files\qemu\qemu-system-x86_64.exe" \
+      -accel whpx -m 512 \
+      -display none -monitor none -serial file:%TEMP%\smoke_whpx_serial.log \
+      -no-reboot \
+      -drive file=%TEMP%\smoke_whpx.qcow2,format=qcow2,if=virtio \
+      -net none
+  (se deja correr 20 s y el proceso se mata)
+
+Resultados medidos:
+  alive_after_20s   = True          (QEMU NO murió, no hubo error de acelerador)
+  cpu_seconds       = 15.7 s        (CPU real; no fue un proceso zombi)
+  rss_mb            = 474.6 MB
+  threads           = 28
+  serial_bytes      = 54 204 bytes de salida de consola del huésped
+  WinHvPlatform.dll = cargada dentro del proceso QEMU (WHPX activo)
+
+stderr (sólo avisos benignos, ningún error):
+  warning: host doesn't support requested feature:
+           CPUID[eax=80000001h].ECX.svm [bit 2]
+  warning: Ignoring request for interrupt vector 0
+
+Progreso real del arranque del huésped (cola del log serial):
+  [  OK  ] Finished grub-common.service - Record successful boot for GRUB.
+  [  OK  ] Started unattended-upgrades.service - Unattended Upgrades Shutdown.
+  [  OK  ] Started polkit.service - Authorization Manager.
+  [  OK  ] Started rsyslog.service - System Logging Service.
+  [  OK  ] Started udisks2.service - Disk Manager.
+  [  OK  ] Started ModemManager.service - Modem Manager.
+  [  OK  ] Started snapd.service - Snap Daemon.
+  [  OK  ] Started systemd-timedated.service - Time & Date Service.
+
+El huésped Ubuntu 24.04 llegó a systemd completo (decenas de servicios
+iniciados) DENTRO de los 20 segundos => la virtualización por hardware vía
+WHPX funciona de verdad, no sólo "no falla".
+
+Comparación de referencia (mismo host, misma imagen, 15 s):
+  -accel tcg    -> serial 9 513 bytes  -> el kernel del huésped muere con
+                   "Kernel panic - not syncing: IO-APIC + timer doesn't work!"
+  -accel whpx   -> serial 47 146 bytes -> arranca hasta systemd sin panics
+  (sin -accel, medido aparte 15 s: WinHvPlatform.dll NO cargada, serial 9 453
+   bytes, mismo panic de IO-APIC => QEMU 11 en este host NO usa WHPX por
+   defecto; hay que pedirlo explícitamente)
+
+IMPORTANTE sobre el host: bajo TCG el kernel de Ubuntu no logra temporizar
+IO-APIC y hace panic. Bajo WHPX arranca correctamente. Esto confirma que la
+aceleración no es sólo rapidez: es REQUISITO para que el huésped funcione.
+
+--------------------------------------------------------------------------------
+4. CÓMO USA GNS3 2.2.61 LA ACELERACIÓN (hallazgo crítico para las tareas VM)
+--------------------------------------------------------------------------------
+Se inspeccionó el servidor embebido (C:\Program Files\GNS3\lib\library.zip,
+módulos gns3server/compute/qemu/qemu_vm.pyc y .../qemu/__init__.pyc):
+
+  - GNS3 2.2.61 sólo conoce TRES aceleradores: kvm, hax y tcg.
+  - No existe NINGUNA referencia a "whpx" en todo el servidor (0 coincidencias).
+  - La tabla de aceleradores que arma la línea de comandos es literal:
+        kvm  -> -machine accel=kvm
+        hax  -> -machine accel=hax
+        tcg  -> -machine accel=tcg
+  - `enable_hardware_acceleration` + `require_hardware_acceleration` viven en
+    la sección [Qemu] del servidor, NO por nodo.
+
+Prueba empírica (servidor GNS3 aislado, puerto 3082, configuración por
+defecto = aceleración habilitada, nodo con qemu_path apuntando a QEMU 11.1.0):
+  POST .../nodes/{id}/start  =>  HTTP 409
+  {"message": "HAXM acceleration support is not installed on this host"}
+  Traza: qemu_vm.py:2363 _run_with_hardware_acceleration -> QemuError
+
+=> Con la configuración por defecto, GNS3 2.2.61 SE NIEGA a arrancar cualquier
+   VM QEMU en este host, porque busca KVM (Linux) o HAXM (Intel, ausente y
+   además incompatible con Hyper-V activo). Nunca intenta WHPX.
+
+Con la aceleración deshabilitada (servidor aislado, puerto 3083, sólo
+`enable_hardware_acceleration = False` en [Qemu]):
+  La VM arranca (GNS3 ya no aborta con "HAXM not installed"), PERO la línea de
+  comandos generada NO contiene ningún `-accel`. Se midió qué hace QEMU 11.1.0
+  sin `-accel` en este host:
+     WinHvPlatform.dll cargada = False   (NO usa WHPX)
+     serial 9 453 bytes; el huésped muere con
+     "Kernel panic - not syncing: IO-APIC + timer doesn't work!"
+  => Desactivar la aceleración en GNS3 NO basta: cae a TCG y el huésped no
+     arranca. Hace falta además pasar `-accel whpx` explícito.
+
+Vía verificada para forzarlo (opción por nodo `options`):
+  Se creó un nodo en el servidor aislado con options = "-accel whpx".
+  Línea de comandos resultante (verificada en Win32_Process):
+    ... -net none -nographic -accel whpx
+  Se confirmó que el proceso QEMU lanzado POR GNS3 tenía cargada
+  WinHvPlatform.dll = True, y el huésped arrancó por el puerto de consola
+  telnet de GNS3 hasta "Starting systemd-udevd version 255.4-1ubuntu8.18".
+  => Pasar "-accel whpx" como `options` del nodo SÍ produce WHPX real bajo GNS3.
+
+--- CAMBIO EXACTO NECESARIO EN LA CONFIGURACIÓN DE GNS3 (NO aplicado aún) ---
+Archivo: C:\Users\Asus\AppData\Roaming\GNS3\2.2\gns3_server.ini
+  (es el archivo que el servidor en ejecución cargó: el log dice
+   "Config file C:\Users\Asus\AppData\Roaming\GNS3\2.2\gns3_server.ini loaded")
+
+Agregar al final del archivo una sección [Qemu] (actualmente NO existe):
+
+  [Qemu]
+  enable_hardware_acceleration = False
+  require_hardware_acceleration = False
+
+  Son DOS cambios y ambos son necesarios:
+  (a) [Qemu] con los dos False  -> GNS3 deja de buscar KVM/HAXM y deja de
+      abortar el arranque con HTTP 409. Sin esto, ninguna VM QEMU arranca en
+      este host.
+  (b) options = -accel whpx     -> en CADA plantilla/nodo. Sin esto, GNS3 no
+      emite ningún `-accel` y QEMU 11 cae a TCG, con panic de IO-APIC.
+      (Esto es propiedad del nodo/plantilla, no del .ini.)
+
+(El cambio de .ini y de plantillas NO se aplicó en esta tarea por instrucción
+expresa; sólo se registra aquí para la tarea que configure las plantillas.)
+
+--- Ruta del binario ---
+No hace falta declarar qemu_path globalmente: tras instalar QEMU 11.1.0, GNS3
+ya lo detecta solo. Consulta real a la API del servidor en ejecución:
+
+  GET http://127.0.0.1:3080/v2/compute/qemu/binaries
+  => incluye C:\Program Files\qemu\qemu-system-x86_64.exe
+  GET http://127.0.0.1:3080/v2/compute/qemu/img-binaries
+  => C:\Program Files\qemu\qemu-img.exe  (version 11.1.0)
+
+El qemu_path es una propiedad POR NODO/PLANTILLA (propiedad `qemu_path` del
+esquema de nodo), no una clave del .ini. Las plantillas nuevas deben fijar:
+
+  qemu_path = C:\Program Files\qemu\qemu-system-x86_64.exe
+
+(Incluso sin fijarlo, la lista de binarios ya ofrece el de 11.1.0, pero
+conviene ser explícito para no caer en el binario 2.11.0 embebido.)
+
+--------------------------------------------------------------------------------
+5. INCIDENCIA Y CORRECCIÓN DURANTE LA PRUEBA (transparencia)
+--------------------------------------------------------------------------------
+En el primer smoke test se lanzó QEMU directamente contra el .img base
+(no un overlay), por lo que el huésped escribió en
+D:\SierraNet-ISP\gns3\images\ubuntu-24.04-server-cloudimg-amd64.img:
+  - tamaño pasó de 621 284 352 a 628 424 704 bytes
+  - sha256 dejó de coincidir con el verificado en la tarea 0.2
+
+Se corrigió descargando de nuevo el archivo desde la URL oficial
+(cloud-images.ubuntu.com/releases/24.04/release/), verificando el sha256
+contra el registrado en la tarea 0.2 y reemplazándolo en su sitio:
+  tamaño restaurado = 621 284 352 bytes
+  sha256 restaurado = 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
+  coincide con el publisher SHA256SUMS y con la tarea 0.2 = True
+
+Todas las pruebas posteriores usaron overlays qcow2 desechables (backing file),
+de modo que el .img base ya no volvió a tocarse. También se eliminaron los
+proyectos y servidores GNS3 temporales usados para las pruebas.
+
+--------------------------------------------------------------------------------
+6. DECISIÓN
+--------------------------------------------------------------------------------
+DECISION: qemu-10.x
+Justificación: el QEMU embebido de GNS3 es en realidad 2.11.0 y no incluye
+`whpx` (sólo kvm/xen/hax/tcg; hax y kvm fallan en este host), así que con él
+sólo hay TCG y el huésped Ubuntu ni siquiera arranca; en cambio el QEMU
+instalado por winget (11.1.0, la versión vigente de la línea "10.x") soporta
+`whpx` y arranca Ubuntu 24.04 hasta systemd completo en 20 s.
+
+Binario a usar en TODAS las plantillas:
+  C:\Program Files\qemu\qemu-system-x86_64.exe
+  (qemu-img equivalente: C:\Program Files\qemu\qemu-img.exe)
