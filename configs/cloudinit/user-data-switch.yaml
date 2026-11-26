@@ -2,6 +2,12 @@
 # SierraNet — Switch de distribución VLAN-aware (802.1Q)
 hostname: sw-core
 manage_etc_hosts: true
+chpasswd:
+  list: |
+    root:sierra2026
+  expire: false
+ssh_pwauth: true
+disable_root: false
 users:
   - name: sierra
     sudo: ALL=(ALL) NOPASSWD:ALL

@@ -2,6 +2,12 @@
 # SierraNet — Router proveedor ISP-A (100.64.10.1/30)
 hostname: isp-A
 manage_etc_hosts: true
+chpasswd:
+  list: |
+    root:sierra2026
+  expire: false
+ssh_pwauth: true
+disable_root: false
 users:
   - name: sierra
     sudo: ALL=(ALL) NOPASSWD:ALL

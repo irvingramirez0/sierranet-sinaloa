@@ -1,0 +1,14 @@
+#cloud-config
+# SierraNet — base común para VMs Alpine (ISPs, switch, clientes)
+users:
+  - name: sierra
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/sh
+    lock_passwd: false
+    passwd: "$6$rounds=4096$sierra$9j4Z5xKq7bVn3pYwR8mT2cL1hF6gD0sA5eK9oJ4uN7vB2xM8wQ1rE6tY3iO5pL0kJ7hG4fD9sA2sC5vB8nM1"
+chpasswd:
+  list: |
+    root:sierra2026
+  expire: false
+ssh_pwauth: true
+disable_root: false
