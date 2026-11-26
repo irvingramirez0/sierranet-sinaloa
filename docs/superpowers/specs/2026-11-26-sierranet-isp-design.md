@@ -116,6 +116,14 @@ Once casos (10 del PDF + 1 integrador):
 
 Cada caso se registra en `06-Registro-de-Incidencias.md` con: caso, diagnóstico, evidencias, solución, tiempo de recuperación y funciones FCAPS involucradas.
 
+## 5.1 Presentación final y evidencias
+
+- **Presentación final**: participan los **6 integrantes**. Duración objetivo **20+ minutos** (20–25 diapositivas en Marp, exportable a PDF/PPTX), con secciones: descripción, arquitectura, demostración en vivo, incidentes, resultados, retos y soluciones.
+- **Evidencias**: generación **automática + manual**:
+  - Automáticas: capturas de consolas GNS3 (CLI de equipos), GUI web (pfSense, Zabbix, Grafana, WordPress) con navegador headless, y salidas de comandos (`ping`, `dig`, `iperf3`, `snmpwalk`) guardadas en `Evidencias/`.
+  - Manuales: checklist exacto de capturas de pantalla que el equipo toma durante la demo.
+  - Toda evidencia se marca con fecha, dispositivo y caso FCAPS asociado.
+
 ## 6. Operación y SLA
 
 - **SLA interno**: disponibilidad 99 % mensual; respuesta a incidencias críticas ≤ 15 min; resolución de fallas críticas ≤ 2 h; mantenimiento ≤ 4 h/mes con aviso de 48 h; escalamiento en 3 niveles (N1 mesa de ayuda → N2 infraestructura → N3 jefe de proyecto).
