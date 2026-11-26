@@ -1,0 +1,39 @@
+#cloud-config
+# SierraNet — Switch de distribución VLAN-aware (802.1Q)
+hostname: sw-core
+manage_etc_hosts: true
+users:
+  - name: sierra
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/sh
+package_update: true
+packages: [iproute2, bridge, tc]
+write_files:
+  - path: /etc/local.d/switch.start
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      # Bridge VLAN-aware (troncal en eth0, acceso por VLAN en eth1..eth14)
+      ip link add name br0 type bridge vlan_filtering 1 vlan_default_pvid 1 2>/dev/null || true
+      ip link set br0 up
+      # Troncal hacia pfSense
+      ip link set eth0 master br0 2>/dev/null || true
+      bridge vlan add dev eth0 vid 10,20,30,40,50 2>/dev/null || true
+      # Puertos de acceso: eth1-10 VLAN10, eth11-12 VLAN20, eth13 VLAN40, eth14 VLAN30
+      i=1
+      for vlan in 10 10 10 10 10 10 10 10 10 10 20 20 40 30; do
+        ip link set eth$i master br0 2>/dev/null || true
+        ip link set eth$i up
+        bridge vlan add dev eth$i vid $vlan pvid untagged 2>/dev/null || true
+        i=$((i+1))
+      done
+      # Espejo de tráfico del bridge hacia eth14 (SRV-NMS) para ntopng
+      tc qdisc add dev br0 handle ffff: ingress 2>/dev/null || true
+      tc filter add dev br0 parent ffff: matchall action mirred egress mirror dev eth14 2>/dev/null || \
+        tc filter add dev br0 parent ffff: protocol all u32 match u32 0 0 action mirred egress mirror dev eth14 2>/dev/null || true
+      bridge vlan show > /var/log/switch-vlans.txt
+      echo "SW-CORE listo" >> /var/log/switch-vlans.txt
+runcmd:
+  - rc-update add local default
+  - /etc/local.d/switch.start
+final_message: "SW-CORE listo: VLANs 10/20/30/40/50, espejo en eth14"

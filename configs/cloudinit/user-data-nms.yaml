@@ -1,0 +1,99 @@
+#cloud-config
+# SierraNet — Servidor de monitoreo / NMS (VLAN 30)
+hostname: srv-nms
+manage_etc_hosts: true
+users:
+  - name: sierra
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    groups: [docker]
+    ssh_authorized_keys: []
+package_update: true
+packages:
+  - curl
+  - snmp
+  - snmpd
+  - docker.io
+  - docker-compose-v2
+  - net-tools
+  - tcpdump
+  - python3-pip
+write_files:
+  - path: /etc/netplan/50-sierranet.yaml
+    permissions: '0600'
+    content: |
+      network:
+        version: 2
+        ethernets:
+          eth0:
+            addresses: [10.10.30.10/24]
+            routes:
+              - to: default
+                via: 10.10.30.1
+            nameservers:
+              addresses: [10.10.40.10, 8.8.8.8]
+  - path: /etc/snmp/snmpd.conf
+    content: |
+      rocommunity sierra2026 10.10.30.0/24
+      rocommunity sierra2026 127.0.0.1
+      syslocation "SierraNet - Culiacan"
+      syscontact noc@sierranet.mx
+      agentaddress udp:161
+  - path: /opt/nms/docker-compose.yml
+    content: |
+      services:
+        postgres:
+          image: postgres:16
+          restart: unless-stopped
+          environment:
+            POSTGRES_USER: zabbix
+            POSTGRES_PASSWORD: sierra2026
+            POSTGRES_DB: zabbix
+          volumes:
+            - pgdata:/var/lib/postgresql/data
+        zabbix-server:
+          image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+          restart: unless-stopped
+          depends_on: [postgres]
+          environment:
+            DB_SERVER_HOST: postgres
+            POSTGRES_USER: zabbix
+            POSTGRES_PASSWORD: sierra2026
+            POSTGRES_DB: zabbix
+            ZBX_STARTPOLLERS: 10
+          ports:
+            - "10051:10051"
+        zabbix-web:
+          image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+          restart: unless-stopped
+          depends_on: [postgres, zabbix-server]
+          environment:
+            DB_SERVER_HOST: postgres
+            POSTGRES_USER: zabbix
+            POSTGRES_PASSWORD: sierra2026
+            POSTGRES_DB: zabbix
+            ZBX_SERVER_HOST: zabbix-server
+            PHP_TZ: America/Mazatlan
+          ports:
+            - "8081:8080"
+        grafana:
+          image: grafana/grafana:11.3.0
+          restart: unless-stopped
+          environment:
+            GF_SECURITY_ADMIN_PASSWORD: sierra2026
+            GF_INSTALL_PLUGINS: alexanderzobnin-zabbix-app
+          volumes:
+            - grafanadata:/var/lib/grafana
+          ports:
+            - "3000:3000"
+      volumes:
+        pgdata: {}
+        grafanadata: {}
+runcmd:
+  - netplan apply || true
+  - systemctl enable --now snmpd
+  - systemctl enable --now docker
+  - usermod -aG docker sierra
+  - sleep 20
+  - cd /opt/nms && docker compose up -d
+final_message: "SierraNet srv-nms listo: 10.10.30.10 (Zabbix:8081, Grafana:3000, SNMP)"

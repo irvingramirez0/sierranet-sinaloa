@@ -1,0 +1,27 @@
+#cloud-config
+# SierraNet — Router proveedor ISP-C (100.64.30.1/30)
+hostname: isp-C
+manage_etc_hosts: true
+users:
+  - name: sierra
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/sh
+package_update: true
+packages: [iptables, iproute2]
+write_files:
+  - path: /etc/local.d/isp.start
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      sysctl -w net.ipv4.ip_forward=1
+      grep -q ip_forward /etc/sysctl.conf || echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
+      ip addr add 100.64.30.1/30 dev eth1 2>/dev/null || true
+      ip link set eth1 up
+      iptables -t nat -C POSTROUTING -o eth0 -j MASQUERADE 2>/dev/null ||         iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+      iptables -C FORWARD -i eth1 -o eth0 -j ACCEPT 2>/dev/null ||         iptables -A FORWARD -i eth1 -o eth0 -j ACCEPT
+      iptables -C FORWARD -i eth0 -o eth1 -m state --state ESTABLISHED,RELATED -j ACCEPT 2>/dev/null ||         iptables -A FORWARD -i eth0 -o eth1 -m state --state ESTABLISHED,RELATED -j ACCEPT
+      echo "ISP C listo: 100.64.30.1/30 nat eth0" > /var/log/isp-ready.txt
+runcmd:
+  - rc-update add local default
+  - /etc/local.d/isp.start
+final_message: "Router ISP C listo (100.64.30.1/30)"

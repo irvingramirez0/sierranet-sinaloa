@@ -1,0 +1,118 @@
+#cloud-config
+# SierraNet — Servidor de servicios (VLAN 40)
+hostname: srv-servicios
+manage_etc_hosts: true
+users:
+  - name: sierra
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    groups: [docker]
+    ssh_authorized_keys: []
+package_update: true
+packages:
+  - curl
+  - dnsutils
+  - iperf3
+  - postfix
+  - bind9
+  - bind9utils
+  - openssh-server
+  - docker.io
+  - docker-compose-v2
+  - snmpd
+  - snmp
+  - net-tools
+write_files:
+  - path: /etc/netplan/50-sierranet.yaml
+    permissions: '0600'
+    content: |
+      network:
+        version: 2
+        ethernets:
+          eth0:
+            addresses: [10.10.40.10/24]
+            routes:
+              - to: default
+                via: 10.10.40.1
+            nameservers:
+              addresses: [127.0.0.1, 8.8.8.8]
+  - path: /etc/bind/named.conf.options
+    content: |
+      options {
+        directory "/var/cache/bind";
+        forwarders { 8.8.8.8; 1.1.1.1; };
+        listen-on { 10.10.40.10; 127.0.0.1; };
+        allow-query { 10.10.0.0/16; };
+        recursion yes;
+        dnssec-validation no;
+      };
+  - path: /etc/bind/named.conf.local
+    content: |
+      zone "sierranet.mx" { type master; file "/etc/bind/zones/db.sierranet.mx"; };
+      zone "40.10.10.in-addr.arpa" { type master; file "/etc/bind/zones/db.40.10.10.in-addr.arpa"; };
+  - path: /etc/bind/zones/db.sierranet.mx
+    content: |
+      $TTL 3600
+      @ IN SOA ns1.sierranet.mx. admin.sierranet.mx. (2026112601 3600 900 604800 300)
+      @        IN NS  ns1.sierranet.mx.
+      @        IN A   10.10.40.10
+      ns1      IN A   10.10.40.10
+      www      IN A   10.10.40.10
+      portal   IN A   10.10.40.10
+      correo   IN A   10.10.40.10
+      nms      IN A   10.10.30.10
+  - path: /etc/bind/zones/db.40.10.10.in-addr.arpa
+    content: |
+      $TTL 3600
+      @ IN SOA ns1.sierranet.mx. admin.sierranet.mx. (2026112601 3600 900 604800 300)
+      @   IN NS  ns1.sierranet.mx.
+      10  IN PTR ns1.sierranet.mx.
+      10  IN PTR www.sierranet.mx.
+  - path: /etc/snmp/snmpd.conf
+    content: |
+      rocommunity sierra2026 10.10.30.0/24
+      rocommunity sierra2026 127.0.0.1
+      syslocation "SierraNet - Culiacan"
+      syscontact noc@sierranet.mx
+      agentaddress udp:161
+  - path: /opt/servicios/docker-compose.yml
+    content: |
+      services:
+        db:
+          image: mysql:8.4
+          restart: unless-stopped
+          environment:
+            MYSQL_DATABASE: wordpress
+            MYSQL_USER: wp
+            MYSQL_PASSWORD: sierra2026
+            MYSQL_ROOT_PASSWORD: sierra2026root
+          volumes:
+            - db_data:/var/lib/mysql
+        wordpress:
+          image: wordpress:6.7-php8.3-apache
+          restart: unless-stopped
+          depends_on: [db]
+          environment:
+            WORDPRESS_DB_HOST: db
+            WORDPRESS_DB_USER: wp
+            WORDPRESS_DB_PASSWORD: sierra2026
+            WORDPRESS_DB_NAME: wordpress
+          ports:
+            - "8080:80"
+          volumes:
+            - wp_data:/var/www/html
+      volumes:
+        db_data: {}
+        wp_data: {}
+runcmd:
+  - netplan apply || true
+  - mkdir -p /etc/bind/zones
+  - systemctl enable --now bind9
+  - systemctl enable --now snmpd
+  - sed -i 's/^inet_interfaces = all/inet_interfaces = loopback-only/' /etc/postfix/main.cf
+  - systemctl enable --now postfix
+  - systemctl enable --now docker
+  - usermod -aG docker sierra
+  - sleep 20
+  - cd /opt/servicios && docker compose up -d
+final_message: "SierraNet srv-servicios listo: 10.10.40.10 (DNS/BIND9, WordPress:8080, SSH, iperf3, SNMP, Postfix)"
