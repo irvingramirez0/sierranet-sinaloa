@@ -29,3 +29,7 @@ desktop.ini
 
 # Credenciales locales
 configs/ssh/sierranet_ed25519
+
+# GNS3 firmware
+*.fd
+*.fd.md5sum
