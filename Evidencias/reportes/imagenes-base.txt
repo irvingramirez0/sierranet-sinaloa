@@ -1,0 +1,4 @@
+pfSense-CE-2.7.2-RELEASE-amd64.iso 874672128 bytes (834.2 MiB)
+ubuntu-24.04-server-cloudimg-amd64.img 621284352 bytes (592.5 MiB)
+alpine-3.21-virt.qcow2 189726720 bytes (180.9 MiB)
+alpine-3.21-cloudinit.qcow2 189726720 bytes (180.9 MiB)
