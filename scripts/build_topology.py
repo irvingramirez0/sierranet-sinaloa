@@ -91,6 +91,15 @@ def delete_owned_templates():
             print(f"  plantilla eliminada: {t['name']}")
 
 
+def template_drift(existing, spec):
+    """Campos del template existente que no coinciden con la definición."""
+    wanted = {k: spec[k] for k in ("adapters", "ram", "hda_disk_image", "cdrom_image")
+              if spec.get(k) is not None}
+    wanted["options"] = QEMU_OPTIONS
+    wanted["qemu_path"] = QEMU_BIN
+    return {k: v for k, v in wanted.items() if existing.get(k) != v}
+
+
 def ensure_templates(recreate):
     if recreate:
         delete_owned_templates()
@@ -119,8 +128,13 @@ def ensure_templates(recreate):
 
         existing = index.get((spec["name"], kind))
         if existing is not None:
+            drift = template_drift(existing, spec)
+            if drift:
+                api("PUT", "/templates/" + existing["template_id"], **drift)
+                print(f"  plantilla corregida: {spec['name']} ({', '.join(sorted(drift))})")
+            else:
+                print(f"  plantilla reutilizada: {spec['name']}")
             mapping[key] = existing["template_id"]
-            print(f"  plantilla reutilizada: {spec['name']}")
             continue
 
         payload = {k: v for k, v in spec.items() if v is not None}
@@ -180,7 +194,11 @@ def nat_supported(nat_template_id):
     except urllib.error.HTTPError as err:
         return False, http_detail(err)
     finally:
-        api("DELETE", f"/projects/{pid}")
+        try:
+            api("DELETE", f"/projects/{pid}")
+        except Exception as cleanup_err:  # noqa: BLE001
+            print(f"  aviso: no se pudo borrar el proyecto de prueba NAT: {cleanup_err}",
+                  file=sys.stderr)
 
 
 def create_nodes(pid, tpl_ids, nat_template_id):
@@ -323,12 +341,13 @@ def verify(pid):
         if frozenset((a, b)) not in pairs:
             errors.append(f"falta enlace {a} <-> {b}")
 
-    # Adaptadores del switch (índice 0-based) deben coincidir con LINKS.
+    # Adaptadores del switch: exactamente 16 (ruling). El índice 0-based de los
+    # enlaces debe coincidir además con el mapa de puertos.
     switch = next((n for n in nodes if n["name"] == "SW-CORE"), None)
     if switch:
         switch_ports = len(switch["ports"])
-        if switch_ports < 15:
-            errors.append(f"SW-CORE tiene {switch_ports} puertos (< 15 necesarios)")
+        if switch_ports != 16:
+            errors.append(f"SW-CORE tiene {switch_ports} puertos (deben ser 16)")
         expected_ports = {x[3] if x[2] == "SW-CORE" else x[1]
                           for x in LINKS if "SW-CORE" in (x[0], x[2])}
         wired = set()
@@ -340,6 +359,17 @@ def verify(pid):
         if wired != expected_ports:
             errors.append(f"puertos SW-CORE cableados {sorted(wired)} "
                           f"!= esperados {sorted(expected_ports)}")
+
+    # Adaptadores por nodo según su plantilla (p. ej. PFSENSE 6, ISP-* 2,
+    # SRV-* 1, C-N* 1, VPCS 1).
+    for n in nodes:
+        if n["node_type"] in ("cloud", "nat"):
+            continue
+        key = expected_template(n["name"])
+        expected_adapters = TEMPLATES.get(key, {}).get("adapters", 1)
+        if len(n["ports"]) != expected_adapters:
+            errors.append(f"{n['name']} tiene {len(n['ports'])} adaptadores "
+                          f"(se esperaban {expected_adapters})")
 
     for n in nodes:
         # Los nodos cloud (y NAT) son "started" por diseño: no son procesos
@@ -419,6 +449,17 @@ def build(recreate):
 
         print("enlaces:")
         create_links(pid, nodes)
+
+        fresh = {n["name"]: n for n in api("GET", f"/projects/{pid}/nodes")}
+        for name, node in nodes.items():
+            if name in fresh:
+                fresh[name]["_template"] = node["_template"]
+            else:
+                print(f"ADVERTENCIA: {name} se llama {sorted(fresh)} tras crearse",
+                      file=sys.stderr)
+        print("\nTOPOLOGÍA CONSTRUIDA")
+        if not verify(pid):
+            raise BuildError("la topología no coincide con la definición")
     except (BuildError, urllib.error.HTTPError) as err:
         detail = http_detail(err) if isinstance(err, urllib.error.HTTPError) else ""
         print(f"\nERROR: {err} {detail}".rstrip(), file=sys.stderr)
@@ -429,16 +470,6 @@ def build(recreate):
             print(f"no se pudo borrar el proyecto: {cleanup_err}", file=sys.stderr)
         raise
 
-    fresh = {n["name"]: n for n in api("GET", f"/projects/{pid}/nodes")}
-    for name, node in nodes.items():
-        if name in fresh:
-            fresh[name]["_template"] = node["_template"]
-        else:
-            print(f"ADVERTENCIA: {name} se llama {sorted(fresh)} tras crearse",
-                  file=sys.stderr)
-    print("\nTOPOLOGÍA CONSTRUIDA")
-    if not verify(pid):
-        raise BuildError("la topología no coincide con la definición")
     return 0
 
 
@@ -470,6 +501,9 @@ def main():
         return 2
     except urllib.error.HTTPError as err:
         print(f"ERROR HTTP {err.code}: {http_detail(err)}", file=sys.stderr)
+        return 2
+    except RuntimeError as err:
+        print(f"ERROR: {err}", file=sys.stderr)
         return 2
     except urllib.error.URLError as err:
         print(f"ERROR de conexión con gns3server: {err.reason}", file=sys.stderr)
