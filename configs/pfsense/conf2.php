@@ -108,8 +108,17 @@ $config['snmpd'] = [
 
 /* ---------- Reglas ---------- */
 function sierra_rule($iface, $descr, $port = null, $type = 'pass') {
-    $r = ['type' => $type, 'interface' => $iface, 'descr' => $descr, 'direction' => 'in',
-          'ipprotocol' => 'inet', 'statetype' => 'keep state', 'destination' => ['network' => 'any']];
+    // pfSense exige 'source' explicitamente; sin él la regla se descarta
+    $r = [
+        'type' => $type,
+        'interface' => $iface,
+        'descr' => $descr,
+        'direction' => 'in',
+        'ipprotocol' => 'inet',
+        'statetype' => 'keep state',
+        'source' => ['any' => ''],
+        'destination' => ['any' => ''],
+    ];
     if ($port) { $r['destination']['port'] = $port; $r['protocol'] = 'tcp'; }
     return $r;
 }
