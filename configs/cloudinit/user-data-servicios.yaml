@@ -3,10 +3,10 @@
 hostname: srv-servicios
 manage_etc_hosts: true
 chpasswd:
-  list: |
-    sierra:sierra2026
-    root:sierra2026
   expire: false
+  users:
+    - {name: sierra, password: sierra2026, type: text}
+    - {name: root,   password: sierra2026, type: text}
 ssh_pwauth: true
 users:
   - name: sierra
@@ -35,7 +35,7 @@ write_files:
       network:
         version: 2
         ethernets:
-          eth0:
+          ens3:
             addresses: [10.10.40.10/24]
             routes:
               - to: default
