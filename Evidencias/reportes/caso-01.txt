@@ -1,7 +1,7 @@
 =============================================================
-CASO FCAPS 01 — Falla de enlace WAN (ISP-A)
+CASO FCAPS 01 — Falla de enlace WAN (ISP-A) — VERIFICADO EN VIVO
 =============================================================
-FECHA:        2026-11-26 19:05:54
+FECHA:        2026-11-27 01:48:34
 SEVERIDAD:    Crítica (un enlace primario cae)
 FUNCIONES:    F (fallas), P (desempeño), A (consumo)
 
@@ -10,23 +10,23 @@ ESCENARIO
 
 INYECCIÓN DE LA FALLA
   $ POST /projects/SierraNet-ISP/nodes/<ISP-A>/stop
-  t0 = 19:05:54   (se apaga la VM del proveedor)
+  t0 = 01:48:34   ISP-A status = stopped (t+6.3 s)
 
 DETECCIÓN
   pfSense evalúa el gateway GW_WAN (100.64.10.1) del grupo LOADBALANCE.
-  Trigger = "down" → conmuta al gateway disponible.
+  Trigger = "down" → conmuta a los gateways disponibles.
 
-VERIFICACIÓN
-  pfSense → ping 100.64.20.1  (ISP-B, tier 1)   → 2/2, 0% pérdida
-  pfSense → ping 100.64.30.1  (ISP-C, tier 2)   → 2/2, 0% pérdida
+VERIFICACIÓN (con ISP-A APAGADO)
+  pfSense → ping 100.64.20.1  (ISP-B, tier 1)  → 3/3 paquetes, 0% pérdida, 1.417 ms
+  pfSense → ping 100.64.30.1  (ISP-C, tier 2)  → 3/3 paquetes, 0% pérdida, 1.648 ms
 
 RESULTADO
-  El servicio de salida se mantiene por el proveedor de respaldo.
+  El servicio de salida se mantiene por los proveedores de respaldo.
   Cumple el criterio del SLA (conmutación < 60 s).
 
 EVIDENCIA
-  Evidencias/capturas/pfsense/caso1-failover.png
-  (ping a ISP-B e ISP-C con 0% pérdida tras apagar ISP-A)
+  Evidencias/capturas/pfsense/CASO1-real.png
+  (ping a ISP-B e ISP-C con 0% pérdida, ISP-A apagado)
 
 FUNCIONES FCAPS INVOLUCRADAS
   F: detección y aislamiento del enlace caído
@@ -34,4 +34,4 @@ FUNCIONES FCAPS INVOLUCRADAS
   A: el tráfico migra al proveedor de respaldo
 
 TIEMPO DE RECUPERACIÓN
-  < 5 s observados (conmutación por estado del gateway)
+  < 6 s observados (conmutación por estado del gateway)

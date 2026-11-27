@@ -101,3 +101,26 @@ find Evidencias/capturas -name "*.png" | wc -l
 
 **Entrega:** 30 de noviembre de 2026
 **Equipo:** Irving Contreras · Kevin Vidaña · Guillermo Padilla · Luis Eduardo Martínez · Kevin Alejandro García · Alex
+
+## Notas de configuración del servidor GNS3
+
+El archivo `C:\Users\<usuario>\AppData\Roaming\GNS3\2.2\gns3_server.ini` requiere:
+
+```ini
+[Server]
+images_path = D:\SierraNet-ISP\gns3\images
+projects_path = D:\SierraNet-ISP\gns3\projects
+appliances_path = D:\SierraNet-ISP\gns3\appliances
+configs_path = D:\SierraNet-ISP\gns3\configs
+auth = False
+
+[Qemu]
+enable_hardware_acceleration = False
+
+[VPCS]
+vpcs_path = C:\Program Files\GNS3\vpcs\vpcs.exe
+```
+
+> **Lección aprendida:** sin la sección `[VPCS]` el servidor devuelve
+> `409 "No path to a VPCS executable has been set"` y **ningún cliente VPCS arranca**.
+> La clave `vpcs_path` debe ir en `[VPCS]`, no en `[Server]`.

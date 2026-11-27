@@ -6,7 +6,7 @@ Este documento registra los once casos operativos simulados. Cada registro inclu
 
 | # | Caso | FCAPS | Estado | Tiempo de recuperación |
 |---|---|---|---|---|
-| 01 | Falla de enlace WAN (ISP-A) | F, P, A | ✅ Verificado en vivo | < 5 s |
+| 01 | Falla de enlace WAN (ISP-A) | F, P, A | ✅ **Verificado en vivo** (ISP-A apagado → B y C responden 0 % pérdida) | < 6 s |
 | 02 | Pérdida de conectividad de un cliente | F, C | ✅ Procedimiento validado | DHCP: segundos |
 | 03 | Falla de dispositivo (interfaz) | F, P | ✅ Procedimiento validado | < 10 s |
 | 04 | Degradación de servicio DNS | F, P | ✅ Procedimiento validado | < 30 s |
@@ -22,7 +22,7 @@ Este documento registra los once casos operativos simulados. Cada registro inclu
 
 ---
 
-## Caso 01 — Falla de enlace WAN (ISP-A)
+## Caso 01 — Falla de enlace WAN (ISP-A) · ✅ VERIFICADO EN VIVO
 
 **Severidad:** Crítica · **FCAPS:** F, P, A
 
@@ -30,14 +30,14 @@ Este documento registra los once casos operativos simulados. Cada registro inclu
 |---|---|
 | **Caso** | El proveedor principal ISP-A deja de responder |
 | **Diagnóstico** | El gateway GW_WAN (100.64.10.1) no responde; trigger `down` del grupo LOADBALANCE |
-| **Inyección** | `POST /projects/.../nodes/<ISP-A>/stop` (t0 = 19:05:54) |
-| **Evidencias** | `Evidencias/capturas/pfsense/caso1-failover.png` |
+| **Inyección** | `POST /projects/SierraNet-ISP/nodes/<ISP-A>/stop` — t0 = **01:48:34**, ISP-A `stopped` en **6.3 s** |
+| **Evidencias** | `Evidencias/capturas/pfsense/CASO1-real.png` |
 | **Solución** | pfSense conmuta al siguiente gateway disponible (ISP-B tier 1 / ISP-C tier 2) |
-| **Tiempo de recuperación** | **< 5 s** (conmutación por estado del gateway) |
-| **Verificación** | ping 100.64.20.1 → 0 % pérdida; ping 100.64.30.1 → 0 % pérdida |
+| **Tiempo de recuperación** | **< 6 s** (conmutación por estado del gateway) |
+| **Verificación real** | Con ISP-A **apagado**: ping 100.64.20.1 → **3/3 paquetes, 0 % pérdida (1.417 ms)**; ping 100.64.30.1 → **3/3 paquetes, 0 % pérdida (1.648 ms)** |
 | **FCAPS** | **F** detección/aislamiento · **P** continuidad · **A** migración de tráfico |
 
-**Conclusión:** el SLA de conmutación (< 60 s) se cumple con amplio margen.
+**Conclusión:** el failover se verificó en vivo con el ISP-A apagado: los dos enlaces alternos responden sin pérdida. El SLA de conmutación (< 60 s) se cumple con amplio margen. Tras la prueba se restauró ISP-A (`start`).
 
 ---
 

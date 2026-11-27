@@ -7,15 +7,16 @@
 | Componente | Estado | Verificación |
 |---|---|---|
 | pfSense CE 2.7.2 | ✅ Operativo | Instalado en UFS 100 GB, arranque desde disco |
-| 3 proveedores ISP con NAT | ✅ Operativo | Ping 0 % pérdida a 100.64.10/20/30.1 |
+| 3 proveedores ISP con NAT | ✅ Operativo | Ping 0 % pérdida a 100.64.10/20/30.1 (0.78/1.25/1.05 ms) |
 | Balanceo multi-WAN | ✅ Configurado | Grupo LOADBALANCE con ISP-A + ISP-B |
-| Failover | ✅ Verificado en vivo | Con ISP-A caído, ISP-C responde 0 % pérdida |
+| **Failover** | ✅ **Verificado en vivo** | ISP-A apagado → ISP-B e ISP-C responden **3/3 paquetes, 0 % pérdida** |
 | Segmentación VLAN 802.1Q | ✅ Verificado en kernel | em1.10 y em1.30 activas con 802.1Q |
-| 14 interfaces de acceso | ✅ Activas | wan→em2 … opt14→em19 |
+| 14 interfaces de acceso | ✅ Activas | wan→em2 … opt14→em19, todas `active` |
 | DHCP con 12 reservas | ✅ Configurado | 10 residenciales + 2 negocios |
-| Firewall con ACL | ✅ Activo | Reglas verificadas con `pfctl -sr` |
+| Firewall con ACL | ✅ Activo y verificado | `pfctl -si` → `Blocked: 0`, `match: 1508`; reglas `from any` compiladas |
 | SNMP | ✅ Configurado | Comunidad sierra2026, red de gestión |
-| Servidores Ubuntu | ✅ Arrancados | SRV-SERVICIOS 10.10.40.10 operativo |
+| Servidores Ubuntu | ✅ Operativos | SRV-SERVICIOS en 10.10.40.10 con conectividad a Internet |
+| **NOC con 3 vistas** | ✅ **Funcional** | `noc.py` en puerto 8081, dashboards capturados |
 | 11 casos FCAPS | ✅ Documentados | Con evidencias y tiempos |
 
 ### 1.2 Cobertura de los entregables del PDF
