@@ -2,6 +2,12 @@
 # SierraNet — Servidor de monitoreo / NMS (VLAN 30)
 hostname: srv-nms
 manage_etc_hosts: true
+chpasswd:
+  list: |
+    sierra:sierra2026
+    root:sierra2026
+  expire: false
+ssh_pwauth: true
 users:
   - name: sierra
     sudo: ALL=(ALL) NOPASSWD:ALL
