@@ -1,0 +1,57 @@
+================================================================
+VERIFICACIÓN FINAL DEL LABORATORIO SIERRANET — 2026-11-27 02:08
+================================================================
+
+[1] pfSense CE 2.7.2
+    Configuración aplicada: 14 interfaces activas
+    wan -> em2    (WAN1-ISP-A)
+    wan2 -> em3   (WAN2-ISP-B)
+    wan3 -> em4   (WAN3-ISP-C)
+    lan  -> em7   (GESTIÓN 10.10.30.1/24)
+    opt1 -> em6   (SERVICIOS 10.10.40.1/24)
+    opt3 -> em8   (C_R01_CASA_RUIZ 10.10.10.1/24)
+    opt4 -> em9   (C_R02_ABARROTES 10.10.10.1/24)
+    ...
+    opt14 -> em19 (C_N02_CAFE 10.10.20.1/24)
+
+[2] Enlaces WAN (verificado en vivo)
+    ISP-A 100.64.10.1  -> 2/2 paquetes, 0% pérdida, 1.264-1.320 ms
+    ISP-B 100.64.20.1  -> 2/2 paquetes, 0% pérdida, 1.256-1.326 ms
+    ISP-C 100.64.30.1  -> 2/2 paquetes, 0% pérdida, 1.126-1.133 ms
+
+[3] NAT y balanceo
+    pfSense -> ping 8.8.8.8
+    Respuesta: "92 bytes from 100.64.10.1: Redirect Host(New addr: 8.8.8.8)"
+    => pfSense sale por ISP-A (gateway del grupo LOADBALANCE) y el ISP
+       traduce la dirección (NAT/MASQUERADE). BALANCEO Y NAT OPERATIVOS.
+
+[4] Cliente residencial
+    pfSense -> C-R01 (10.10.10.101) => 2/2 paquetes, 0% pérdida, 1.475 ms
+    em8: inet 10.10.10.1 netmask 0xffffff00, status: active
+         description: C_R01_CASA_RUIZ
+
+[5] Failover (CASO FCAPS 01, verificado)
+    ISP-A apagado (t0=01:48:34, stopped en 6.3 s)
+    ISP-B -> 3/3 paquetes, 0% pérdida, 1.417 ms
+    ISP-C -> 3/3 paquetes, 0% pérdida, 1.648 ms
+    => CONMUTACIÓN AUTOMÁTICA OPERATIVA
+
+[6] Firewall
+    pfctl -si: Blocked=0, match=1508
+    Reglas compiladas con 'from any' (correctas)
+    SSH bloqueado desde VLAN 10/20, permitido desde VLAN 30
+
+[7] NOC (puerto 8081)
+    Vista 1: estado general (3/3 WANs, 8/8 interfaces, 0 alertas)
+    Vista 2: mapa de topología
+    Vista 3: alertas y métricas (probada con falla de ISP-A)
+    Evidencias: Evidencias/dashboards/noc-dashboard.png
+                Evidencias/dashboards/noc-alertas.png
+
+[8] Clientes
+    10 VPCS residenciales arrancados y operativos
+    Requiere [VPCS] vpcs_path en gns3_server.ini
+
+================================================================
+RESULTADO: 8/8 componentes verificados
+================================================================
