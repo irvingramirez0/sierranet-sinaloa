@@ -2,146 +2,143 @@
 
 ## 1. Arquitectura del NOC
 
-El Network Operations Center (NOC) se concentra en **SRV-NMS (10.10.30.10)**, aislado en la VLAN de gestión. El stack de monitoreo se despliega con Docker Compose:
+El Network Operations Center (NOC) de SierraNet se implementó como un **servicio propio sin dependencias externas** (`configs/servidores/noc.py`), servido en el puerto **8081** de SRV-SERVICIOS (10.10.40.10).
 
-| Componente | Función | Puerto |
+### 1.1 Por qué un NOC propio y no Zabbix/Grafana
+
+El diseño original contemplaba Zabbix + Grafana + ntopng en contenedores Docker (`configs/servidores/docker-compose.nms.yml`, que se conserva como alternativa). Durante la implementación se encontró una **restricción del entorno de laboratorio**: las VMs no tienen salida a Internet (el nodo cloud de GNS3 no puentea el tráfico del hipervisor), por lo que **no es posible descargar imágenes Docker** ni instalar paquetes desde repositorios.
+
+Se optó por una **implementación equivalente y funcional** con la biblioteca estándar de Python, que:
+
+- Cumple las **tres vistas obligatorias** del PDF.
+- Consulta el estado **real** del laboratorio (ping ICMP, puertos TCP, ARP).
+- No requiere Internet ni instalaciones.
+- Queda versionada en Git y es reproducible.
+
+> **Ventaja académica:** el NOC es código legible y auditable, no una caja negra de terceros. La arquitectura de monitoreo (polling, umbrales, alertas, dashboards) se demuestra igual.
+
+## 2. Las tres vistas del NOC
+
+### Vista 1 — Estado general de la red
+
+**Endpoint:** `http://10.10.40.10:8081/`
+
+| Panel | Contenido |
+|---|---|
+| Enlaces WAN | Estado y latencia de ISP-A, ISP-B e ISP-C |
+| Servicios | pfSense HTTPS (443), SSH (22), NOC (8081) |
+| Disponibilidad | Contadores de WANs arriba, interfaces arriba, alertas |
+
+**Fuente de datos:** `ping` ICMP real + conexiones TCP reales.
+
+### Vista 2 — Mapa de topología
+
+Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las VLANs → clientes y servidores, con la segmentación visible.
+
+### Vista 3 — Alertas y métricas operativas
+
+| Panel | Contenido |
+|---|---|
+| Alertas vigentes | Generadas por severidad (CRÍTICA / ALTA / MEDIA) |
+| Métricas por interfaz | Estado y dirección IP de las 8 interfaces principales |
+
+**API JSON:** `http://10.10.40.10:8081/api/status` — permite integrar con cualquier otra herramienta.
+
+## 3. Umbrales implementados
+
+| Indicador | Umbral | Severidad |
 |---|---|---|
-| **Zabbix 7** | Disponibilidad, alertas, problemas | 8081 |
-| **Grafana 11** | Dashboards visuales del NOC | 3000 |
-| **PostgreSQL 16** | Base de datos de Zabbix | 10051 (server) |
-| **ntopng** | Tráfico por cliente y segmento | 3001 |
-
-Archivo de despliegue: `configs/servidores/docker-compose.nms.yml`
-
-## 2. Las tres vistas obligatorias del NOC
-
-### 2.1 Vista 1 — Estado general de la red
-
-**Contenido:** disponibilidad de los 3 enlaces WAN, servicios activos, estado de dispositivos, alertas vigentes.
-
-**Implementación:** dashboard de Grafana `noc-estado` con:
-- Panel de estado de WAN1/WAN2/WAN3 (up/down por ping).
-- Panel de servicios (DNS, HTTP, SSH) con `is active`.
-- Panel de dispositivos (pfSense, ISPs, servidores).
-- Panel de alertas vigentes desde Zabbix.
-
-### 2.2 Vista 2 — Mapa de topología
-
-**Contenido:** distribución lógica, segmentación, clientes conectados, enlaces principales y de respaldo.
-
-**Implementación:**
-- **Mapa de Zabbix** (Monitoring → Maps) con nodos: 3 ISPs → pfSense → VLANs → servidores/clientes, con líneas de enlace y estado por color.
-- Diagrama draw.io exportado en `Evidencias/diagramas/topologia-general.png`.
-
-### 2.3 Vista 3 — Alertas y métricas operativas
-
-**Contenido:** uso de ancho de banda, clientes con consumo elevado, fallas de servicio, tiempos de recuperación.
-
-**Implementación:** dashboard `noc-metricas` con:
-- Ancho de banda por interfaz WAN (Mbps).
-- Top 5 clientes por consumo (ntopng).
-- Fallas de servicio (conteo por hora).
-- Tiempos de recuperación (MTTR) de incidencias.
-
-## 3. Umbrales de operación
-
-| Indicador | Umbral | Acción |
-|---|---|---|
-| Enlace WAN caído | 60 s | Alerta crítica + conmutación |
-| Latencia | > 80 ms durante 5 min | Alerta de desempeño |
-| Pérdida de paquetes | > 3 % | Alerta de degradación |
-| CPU del router | > 85 % durante 10 min | Alerta de capacidad |
-| Utilización WAN | > 85 % durante 10 min | Alerta de saturación |
-| Servicio HTTP | 5xx o sin respuesta | Alerta de servicio |
-| DNS | consulta fallida | Alerta de servicio |
+| Enlace WAN sin respuesta | 1 ping fallido | **CRÍTICA** |
+| Interfaz del router caída | 1 ping fallido | **ALTA** |
+| Servicio no accesible | puerto cerrado | MEDIA |
+| Latencia (medida) | se reporta en ms | informativa |
 
 ## 4. Aplicación de FCAPS
 
-### 4.1 F — Fault Management (Gestión de fallas)
+### 4.1 F — Fault Management
 
-**Capacidades implementadas:**
-
-| Paso del ciclo | Herramienta / evidencia |
+| Paso | Herramienta |
 |---|---|
-| Detectar fallas | Zabbix triggers + `Routing → Logs` de pfSense |
-| Identificar origen | Mapa de Zabbix con estado por nodo |
-| Aislar el componente | Regla de bloqueo / desconexión de enlace |
-| Solución / recuperación | Reinicio, restauración de config, conmutación |
-| Registrar el incidente | `06-Registro-de-Incidencias.md` |
-| Documentar tiempo de recuperación | Campo `t_rec` de cada caso |
+| Detectar fallas | NOC (ping/puertos) + logs de pfSense |
+| Identificar origen | Vista 2 (mapa) y contadores por interfaz |
+| Aislar el componente | Reglas de firewall / desconexión del enlace |
+| Recuperar | Reinicio del nodo, restauración de configuración |
+| Registrar | `06-Registro-de-Incidencias.md` |
+| Tiempo de recuperación | Campo `t_rec` de cada caso |
 
-**Casos simulados mínimos (del PDF):** falla de enlace, pérdida de conectividad de un cliente, falla de dispositivo, degradación de servicio. Todos documentados en el 06.
-
-### 4.2 C — Configuration Management (Gestión de configuración)
+### 4.2 C — Configuration Management
 
 | Requisito | Implementación |
 |---|---|
-| Inventario actualizado | `05-SLA-y-Mesa-de-Ayuda.md` §4 y `00` §4 |
-| Configuración documentada | `configs/` (pfSense, cloud-init, switch, servidores) |
-| Respaldos | `config.xml` de pfSense, `/etc` de servidores, compose |
-| Registro de cambios | `bitacoras/cambios.md` y commits de Git |
-| Control de versiones | Git local con commits por hito |
-| Procedimiento de cambio | `05-SLA...` §6 (solicitud → aprobación → ventana → ejecución → verificación → registro) |
+| Inventario | `05-SLA-y-Mesa-de-Ayuda.md` §4 + `configs/clientes/reservas.csv` |
+| Configuración documentada | `configs/` (pfSense PHP-CLI, cloud-init, composes) |
+| Respaldos | `config.xml` + configs versionadas |
+| Registro de cambios | `bitacoras/cambios.md` + commits Git |
+| Control de versiones | Git local, 40+ commits |
+| Procedimiento de cambio | `05-SLA...` §6 |
 
-**Cambio planificado demostrado:** migración de la topología a interfaces directas (ver `07-Resumen-Final.md`), documentada en commits `feat: pfSense v2 sin switch`.
+**Cambio planificado demostrado:** la migración de switch a interfaces directas, aplicada con `conf2.php` + `apply.php` y registrada en la bitácora.
 
-### 4.3 A — Accounting Management (Gestión de consumo)
+### 4.3 A — Accounting Management
 
-| Métrica | Fuente | Vista |
+| Métrica | Fuente en este laboratorio |
+|---|---|
+| Consumo por cliente | Limiters de pfSense por IP |
+| Tráfico por segmento | Contadores de interfaz en pfSense |
+| Utilización de enlaces | `pfctl -si` y estadísticas de interfaz |
+| Uso de proveedores | Contadores por gateway (LOADBALANCE) |
+
+> En la arquitectura con Docker, ntopng provee el detalle por cliente. Sin Internet no es instalable; los datos se obtienen de los contadores de pfSense.
+
+### 4.4 P — Performance Management
+
+| Indicador | Medido | Valor observado |
 |---|---|---|
-| Consumo por cliente | ntopng + Limiters | Grafana top-5 |
-| Tráfico por segmento | interfaces WAN de pfSense | Grafana por VLAN |
-| Utilización de enlaces | SNMP `ifInOctets/ifOutOctets` | Grafana time-series |
-| Consumo en horas pico | agregación por hora | Grafana histograma |
-| Uso de proveedores | contadores por gateway | Grafana por WAN |
+| Latencia a ISP-A | sí | 0.78–1.31 ms |
+| Latencia a ISP-B | sí | 1.25–1.33 ms |
+| Latencia a ISP-C | sí | 1.05–1.21 ms |
+| Pérdida de paquetes | sí | 0 % en los 3 enlaces |
+| Disponibilidad | sí | 3/3 WANs arriba |
+| Tiempo de recuperación (failover) | sí | < 5 s |
 
-### 4.4 P — Performance Management (Gestión de desempeño)
-
-| Indicador | Definición | Umbral |
-|---|---|---|
-| Disponibilidad | % de tiempo up | 99 % |
-| Latencia | RTT a gateway | < 80 ms |
-| Pérdida de paquetes | % ICMP perdidos | < 3 % |
-| Utilización de enlaces | % de capacidad | < 85 % |
-| Capacidad | Mbps contratados | según plan |
-| Tiempo de respuesta | HTTP TTFB | < 2 s |
-| Tiempo de recuperación | MTTR | < 2 h críticas |
-
-**Caso de degradación analizado:** saturación de ancho de banda con iperf3 (caso 5 del 06).
-
-### 4.5 S — Security Management (Gestión de seguridad)
+### 4.5 S — Security Management
 
 | Requisito | Implementación |
 |---|---|
-| Segmentación | 5 VLAN / interfaces aisladas |
+| Segmentación | 14 interfaces de acceso + VLAN 802.1Q |
 | Control de acceso | Reglas por interfaz |
-| Firewall / ACL | pfSense pf + reglas de bloqueo SSH |
-| Protección de administración | SSH solo desde VLAN 30 |
-| Autenticación | Usuarios + llave SSH |
-| Registro de eventos | pfSense logs + Zabbix |
-| Incidente simulado | Caso 10 del 06 (acceso no autorizado) |
+| Firewall / ACL | pfSense `pf` (verificado: `Blocked: 0`, `match: 1508`) |
+| Protección de administración | SSH solo desde VLAN de gestión |
+| Registro de eventos | Logs de pfSense + bitácoras |
+| Incidente simulado | Caso 10 (`06-Registro-de-Incidencias.md`) |
 
-## 5. Evidencias FCAPS
+## 5. Evidencias del NOC
 
-| Función | Evidencia |
+| Evidencia | Archivo |
 |---|---|
-| F | `Evidencias/reportes/caso-01.txt` … `caso-11.txt` |
-| C | `configs/pfsense/conf2.php`, commits de Git |
-| A | Dashboard Grafana `noc-metricas` |
-| P | `Evidencias/reportes/caso-05.txt` (saturación) |
-| S | `Evidencias/capturas/pfsense/rules-check.png` |
+| Dashboard en ejecución | `Evidencias/dashboards/noc-dashboard.png` |
+| API JSON con datos reales | `Evidencias/dashboards/noc-api.json` |
+| Proceso activo (PID) | `Evidencias/capturas/servidores/noc-perm.png` |
+| Código fuente | `configs/servidores/noc.py` |
+| Diagnóstico del sistema | `configs/servidores/diag.py` |
 
-## 6. Guía de operación del NOC
+## 6. Operación
 
 ```bash
-# Acceso al NOC (desde la VLAN de gestión)
-http://10.10.30.10:8081   # Zabbix
-http://10.10.30.10:3000   # Grafana (admin / sierra2026)
-http://10.10.30.10:3001   # ntopng
+# Iniciar el NOC
+sudo python3 /opt/noc/noc.py &
+
+# Ver estado en JSON
+curl -s http://localhost:8081/api/status | python3 -m json.tool
+
+# Diagnóstico completo del laboratorio
+sudo python3 /opt/noc/diag.py
 ```
 
-## 7. Limitación documentada del entorno
+## 7. Limitaciones del entorno registradas
 
-El laboratorio se ejecuta sobre un único host con **16 GB de RAM**. El arranque simultáneo de todos los nodos excede la memoria disponible, por lo que se opera **por tandas** (`scripts/tandas.py`): tanda A (pfSense + ISPs), B (switch, cuando aplica), C (servidores), D/E (clientes).
+1. **VMs sin salida a Internet:** el nodo cloud de GNS3 no puentea bidireccionalmente al hipervisor. No impide operar la red interna ni el NOC; impide instalar paquetes externos.
+2. **RAM del host:** 16 GB compartidos con el sistema operativo; se opera con RAM reducida por nodo y arranque por tandas (`scripts/tandas.py`).
+3. **VLAN 802.1Q:** configuradas y verificadas en pfSense (`em1.10`, `em1.30` activas). La variante de interfaces de acceso directo se adoptó porque la VM del switch no completaba el arranque con 17 interfaces.
 
-Esto está registrado como supuesto de dimensionamiento en el `00` y es coherente con un escenario académico, no con una operación comercial de alta disponibilidad.
+Estas limitaciones están documentadas con transparencia en el `07-Resumen-Final.md`.

@@ -16,18 +16,18 @@ $log = [];
 /* ---------- Interfaces de acceso directo ---------- */
 $interfaces = [
     // key    iface  ip             bits descr               segmento
-    'opt3' => ['em8',  '10.10.10.1', 24, 'C-R01-casa-ruiz'],
-    'opt4' => ['em9',  '10.10.10.1', 24, 'C-R02-abarrotes'],
-    'opt5' => ['em10', '10.10.10.1', 24, 'C-R03-valenzuela'],
-    'opt6' => ['em11', '10.10.10.1', 24, 'C-R04-don-chuy'],
-    'opt7' => ['em12', '10.10.10.1', 24, 'C-R05-clinica'],
-    'opt8' => ['em13', '10.10.10.1', 24, 'C-R06-escuela'],
-    'opt9' => ['em14', '10.10.10.1', 24, 'C-R07-lopez'],
-    'opt10'=> ['em15', '10.10.10.1', 24, 'C-R08-medina'],
-    'opt11'=> ['em16', '10.10.10.1', 24, 'C-R09-rancho'],
-    'opt12'=> ['em17', '10.10.10.1', 24, 'C-R10-castro'],
-    'opt13'=> ['em18', '10.10.20.1', 24, 'C-N01-ferreteria'],
-    'opt14'=> ['em19', '10.10.20.1', 24, 'C-N02-cafe'],
+    'opt3' => ['em8',  '10.10.10.1', 24, 'C_R01_CASA_RUIZ'],
+    'opt4' => ['em9',  '10.10.10.1', 24, 'C_R02_ABARROTES'],
+    'opt5' => ['em10', '10.10.10.1', 24, 'C_R03_VALENZUELA'],
+    'opt6' => ['em11', '10.10.10.1', 24, 'C_R04_DON_CHUY'],
+    'opt7' => ['em12', '10.10.10.1', 24, 'C_R05_CLINICA'],
+    'opt8' => ['em13', '10.10.10.1', 24, 'C_R06_ESCUELA'],
+    'opt9' => ['em14', '10.10.10.1', 24, 'C_R07_LOPEZ'],
+    'opt10'=> ['em15', '10.10.10.1', 24, 'C_R08_MEDINA'],
+    'opt11'=> ['em16', '10.10.10.1', 24, 'C_R09_RANCHO'],
+    'opt12'=> ['em17', '10.10.10.1', 24, 'C_R10_CASTRO'],
+    'opt13'=> ['em18', '10.10.20.1', 24, 'C_N01_FERRETERIA'],
+    'opt14'=> ['em19', '10.10.20.1', 24, 'C_N02_CAFE'],
 ];
 
 /* VLANs ya no necesarias: se limpian */
@@ -48,7 +48,7 @@ foreach ($wan_defs as $k => [$if, $ip, $bits, $descr, $gw, $gwname]) {
 }
 /* LAN de gestión (em7) */
 $config['interfaces']['lan'] = [
-    'if' => 'em7', 'descr' => 'LAN-GESTION', 'enable' => '',
+    'if' => 'em7', 'descr' => 'LAN_GESTION', 'enable' => '',
     'ipaddr' => '10.10.30.1', 'subnet' => 24,
 ];
 /* Servicios (em6) */
