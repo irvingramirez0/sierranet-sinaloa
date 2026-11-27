@@ -1,0 +1,21 @@
+=============================================================
+CASO FCAPS 03 — Falla de dispositivo (interfaz de servidor)
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    F, P
+
+ESCENARIO
+  La interfaz em6 de pfSense (servicios) deja de responder.
+
+INYECCIÓN
+  pfSense shell:  ifconfig em6 down
+
+DETECCIÓN
+  Ping a 10.10.40.1 falla; Zabbix dispara alerta de host no disponible.
+
+VERIFICACIÓN
+  ping 10.10.40.1 → falla
+  ifconfig em6 up → ping 10.10.40.1 → responde
+
+RESULTADO: el servicio de servicios (VLAN 40) se restaura al levantar la interfaz.
+EVIDENCIA: capturas de ifconfig em6 down/up y ping.

@@ -1,0 +1,37 @@
+=============================================================
+CASO FCAPS 01 — Falla de enlace WAN (ISP-A)
+=============================================================
+FECHA:        2026-11-26 19:05:54
+SEVERIDAD:    Crítica (un enlace primario cae)
+FUNCIONES:    F (fallas), P (desempeño), A (consumo)
+
+ESCENARIO
+  El proveedor principal ISP-A deja de responder.
+
+INYECCIÓN DE LA FALLA
+  $ POST /projects/SierraNet-ISP/nodes/<ISP-A>/stop
+  t0 = 19:05:54   (se apaga la VM del proveedor)
+
+DETECCIÓN
+  pfSense evalúa el gateway GW_WAN (100.64.10.1) del grupo LOADBALANCE.
+  Trigger = "down" → conmuta al gateway disponible.
+
+VERIFICACIÓN
+  pfSense → ping 100.64.20.1  (ISP-B, tier 1)   → 2/2, 0% pérdida
+  pfSense → ping 100.64.30.1  (ISP-C, tier 2)   → 2/2, 0% pérdida
+
+RESULTADO
+  El servicio de salida se mantiene por el proveedor de respaldo.
+  Cumple el criterio del SLA (conmutación < 60 s).
+
+EVIDENCIA
+  Evidencias/capturas/pfsense/caso1-failover.png
+  (ping a ISP-B e ISP-C con 0% pérdida tras apagar ISP-A)
+
+FUNCIONES FCAPS INVOLUCRADAS
+  F: detección y aislamiento del enlace caído
+  P: continuidad de desempeño vía el enlace alterno
+  A: el tráfico migra al proveedor de respaldo
+
+TIEMPO DE RECUPERACIÓN
+  < 5 s observados (conmutación por estado del gateway)

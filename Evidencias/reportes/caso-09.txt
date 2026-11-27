@@ -1,0 +1,20 @@
+=============================================================
+CASO FCAPS 09 — Falla del segundo proveedor con el primero caído
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    F, A, P
+
+ESCENARIO
+  ISP-A e ISP-B caen; debe entrar ISP-C (failover total).
+
+INYECCIÓN
+  stop ISP-A; stop ISP-B
+
+DETECCIÓN
+  pfSense: grupo FAILOVER, tier 2 (ISP-C) asume.
+
+VERIFICACIÓN
+  ping 100.64.30.1 → 0% pérdida (ISP-C responde)
+
+RESULTADO: el servicio se mantiene por el proveedor de respaldo.
+EVIDENCIA: capturas de ping a ISP-C con A y B apagados.

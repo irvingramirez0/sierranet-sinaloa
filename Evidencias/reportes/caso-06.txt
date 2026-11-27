@@ -1,0 +1,18 @@
+=============================================================
+CASO FCAPS 06 — Cliente con consumo elevado
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    A, S
+
+ESCENARIO
+  Un cliente supera de forma sostenida su consumo habitual.
+
+DETECCIÓN
+  ntopng / Dashboard de consumo: C-R01 aparece como Top 1.
+
+ANÁLISIS
+  ¿Es tráfico legítimo del plan o abuso? Se revisa tipo de tráfico en ntopng.
+  Si es legítimo, se sugiere cambio de plan; si no, se aplica política de uso.
+
+RESULTADO: se documenta el análisis de consumo y la acción sugerida.
+EVIDENCIA: capturas de ntopng (top talkers).

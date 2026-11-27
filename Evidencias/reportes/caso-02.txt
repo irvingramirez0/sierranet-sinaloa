@@ -1,0 +1,22 @@
+=============================================================
+CASO FCAPS 02 — Pérdida de conectividad de un cliente
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    F, C
+
+ESCENARIO
+  El cliente C-R01 (10.10.10.101) pierde su dirección DHCP.
+
+INYECCIÓN
+  En el VPCS C-R01:  ip 0.0.0.0/24   (se libera la IP)
+
+DETECCIÓN
+  pfSense → Status → DHCP Leases ya no muestra la reserva activa.
+  Regla del cliente (opt3) no tiene tráfico.
+
+VERIFICACIÓN
+  Desde C-R01: ping 10.10.10.1 → falla
+  Restaurar:  ip 10.10.10.101/24 10.10.10.1  → vuelve a funcionar
+
+RESULTADO: el cliente recupera conectividad al restaurar su reserva.
+EVIDENCIA: capturas de la interfaz del VPCS y leases de pfSense.

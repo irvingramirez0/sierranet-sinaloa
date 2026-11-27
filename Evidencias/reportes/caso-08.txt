@@ -1,0 +1,16 @@
+=============================================================
+CASO FCAPS 08 — Recuperación de configuración
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    C, F
+
+ESCENARIO
+  Se restaura pfSense desde el respaldo tras un cambio fallido.
+
+PROCEDIMIENTO
+  1. Diagnostics → Backup & Restore → cargar config.xml
+  2. o consola: opción 15 (Restore recent configuration)
+  3. Verificar interfaces y servicios
+
+RESULTADO: la configuración se recupera al estado respaldado.
+EVIDENCIA: archivo configs/pfsense/ y captura de restauración.

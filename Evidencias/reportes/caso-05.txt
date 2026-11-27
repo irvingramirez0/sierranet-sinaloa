@@ -1,0 +1,21 @@
+=============================================================
+CASO FCAPS 05 — Saturación de ancho de banda
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    A, P
+
+ESCENARIO
+  Un cliente genera tráfico masivo y satura su enlace.
+
+INYECCIÓN
+  iperf3 -c 10.10.40.10 -t 30 -P 4   desde C-R01
+
+DETECCIÓN
+  pfSense → Traffic Shaper → Limiters: el cliente alcanza su tope (10 Mbps).
+  ntopng muestra el cliente como top talker.
+
+VERIFICACIÓN
+  La tasa se mantiene en el límite del plan (Hogar 10 Mbps), sin afectar al resto.
+
+RESULTADO: los limiters protegen la capacidad de los demás clientes.
+EVIDENCIA: capturas de ntopng y de los limiters.

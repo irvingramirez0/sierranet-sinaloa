@@ -1,0 +1,18 @@
+=============================================================
+CASO FCAPS 07 — Cambio planificado de configuración
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    C
+
+ESCENARIO
+  Ajuste de un limiter o una reserva DHCP.
+
+PROCEDIMIENTO
+  1. Solicitud y aprobación (Irving)
+  2. Respaldo: config.xml
+  3. Cambio por PHP-CLI (conf2.php) y apply.php
+  4. Verificación: interfaces activas y DHCP
+  5. Registro en bitácora de cambios
+
+RESULTADO: el cambio se aplica sin afectar el servicio.
+EVIDENCIA: commits de Git (configs/pfsense/conf2.php) y log de apply.php.

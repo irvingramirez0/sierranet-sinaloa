@@ -1,0 +1,22 @@
+=============================================================
+CASO FCAPS 10 — Incidente de seguridad: acceso no autorizado
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    S, F
+
+ESCENARIO
+  Un cliente de la VLAN 10 intenta SSH a la administración.
+
+INYECCIÓN
+  Desde C-R01:  ssh admin@10.10.30.1
+
+DETECCIÓN
+  pfSense bloquea (regla Block TCP/22) y registra en el firewall log.
+  Zabbix alerta del intento.
+
+ANÁLISIS
+  Se verifica que el origen es un cliente legítimo (no intrusión).
+  Se documenta y se confirma que la política funciona.
+
+RESULTADO: el acceso está bloqueado; el incidente queda registrado.
+EVIDENCIA: pfSense → Firewall Log con el bloqueo.

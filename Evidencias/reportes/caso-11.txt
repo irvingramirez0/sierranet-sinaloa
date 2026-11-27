@@ -1,0 +1,25 @@
+=============================================================
+CASO FCAPS 11 — CASO INTEGRADOR — F, C, A, P y S juntos
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    F, C, A, P, S
+
+ESCENARIO
+  Caída de ISP-A + alerta + ticket + métricas + restauración.
+
+SECUENCIA
+  F  Detectar: se apaga ISP-A; pfSense conmuta a ISP-B/C.
+  C  Cambio: se ajusta una reserva DHCP durante la incidencia.
+  A  Métricas: ntopng muestra el cambio de proveedor.
+  P  Desempeño: latencia del enlace alterno dentro del umbral.
+  S  Seguridad: se verifica que no haya accesos no autorizados durante la falla.
+  → Se abre ticket TKT-20261126-001, se documenta y se cierra.
+
+RESULTADO
+  El caso demuestra las cinco funciones FCAPS en un mismo incidente.
+EVIDENCIA
+  Evidencias/capturas/pfsense/caso1-failover.png (F)
+  commits de configs/pfsense/ (C)
+  capturas de ntopng (A)
+  Umbrales de latencia del SLA (P)
+  rules-check.png (S)

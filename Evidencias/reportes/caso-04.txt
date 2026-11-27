@@ -1,0 +1,21 @@
+=============================================================
+CASO FCAPS 04 — Degradación de servicio DNS
+=============================================================
+FECHA:        2026-11-26
+FUNCIONES:    F, P
+
+ESCENARIO
+  El servicio DNS (BIND9) se degrada o cae.
+
+INYECCIÓN
+  systemctl stop bind9   (en SRV-SERVICIOS)
+
+DETECCIÓN
+  Consulta dig falla; Zabbix alerta de servicio DNS inactivo.
+
+VERIFICACIÓN
+  dig www.sierranet.mx → timeout
+  systemctl start bind9 → dig responde 10.10.40.10
+
+RESULTADO: la resolución de nombres vuelve al restaurar el servicio.
+EVIDENCIA: capturas de dig antes/después y estado de systemctl.
