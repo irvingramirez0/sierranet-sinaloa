@@ -112,15 +112,30 @@ Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las
 | Registro de eventos | Logs de pfSense + bitácoras |
 | Incidente simulado | Caso 10 (`06-Registro-de-Incidencias.md`) |
 
-## 5. Evidencias del NOC
+## 5. Evidencias del NOC (tomadas en vivo)
 
 | Evidencia | Archivo |
 |---|---|
-| Dashboard en ejecución | `Evidencias/dashboards/noc-dashboard.png` |
+| **Dashboard operativo: 3/3 WANs, 11/11 interfaces, 0 alertas** | `Evidencias/dashboards/noc-dashboard.png` |
+| **Vista 3 con falla: ISP-A caído, alertas CRÍTICA + ALTA, 2/3 WANs** | `Evidencias/dashboards/noc-alertas.png` |
 | API JSON con datos reales | `Evidencias/dashboards/noc-api.json` |
-| Proceso activo (PID) | `Evidencias/capturas/servidores/noc-perm.png` |
+| NOC en ejecución (PID 940, puerto 8081) | `Evidencias/capturas/servidores/NOC-FINAL-ONLINE.png` |
+| Peticiones HTTP reales al NOC | `Evidencias/capturas/servidores/DIAG-NOC.png` |
+| Diagnóstico con conectividad OK a pfSense, VLAN 30, ISP-A y 8.8.8.8 | `Evidencias/capturas/servidores/DIAG-FINAL.png` |
 | Código fuente | `configs/servidores/noc.py` |
 | Diagnóstico del sistema | `configs/servidores/diag.py` |
+
+### 5.1 Datos reales verificados desde SRV-SERVICIOS
+
+| Destino | Resultado |
+|---|---|
+| `10.10.40.1` (pfSense, SERVICIOS) | **OK** |
+| `10.10.30.1` (VLAN de gestión) | **OK** |
+| `100.64.10.1` (ISP-A) | **OK** |
+| `8.8.8.8` (Internet) | **OK** |
+| `127.0.0.1:8081` (NOC) | **abierto** |
+
+> El servidor de servicios alcanza la LAN, la VLAN de gestión, el proveedor y **la salida a Internet** a través del NAT de pfSense. Es la prueba end-to-end del camino completo de un cliente.
 
 ## 6. Operación
 

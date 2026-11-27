@@ -57,7 +57,32 @@
 
 **Solución:** fijar `hda_disk_interface = ide` en todos los nodos y documentarlo en `scripts/build_topology.py`.
 
-### Reto 4 — Switch Alpine VLAN-aware no arrancaba
+### Reto 4 — Clientes VPCS no arrancaban
+
+**Problema:** tras reiniciar el servidor GNS3, los 10 clientes VPCS devolvían `409 "No path to a VPCS executable has been set"`.
+
+**Solución:** la clave `vpcs_path` debe declararse en la sección **`[VPCS]`** del `gns3_server.ini` (no en `[Server]`):
+
+```ini
+[VPCS]
+vpcs_path = C:\Program Files\GNS3\vpcs\vpcs.exe
+```
+
+**Resultado:** los 10 clientes residenciales arrancan y responden (`pfSense → 10.10.10.101 = 2/2, 0 % pérdida`).
+
+### Reto 4b — Reglas de firewall descartadas por pfSense
+
+**Problema:** `pfSense` recibía los paquetes pero no respondía; `pfctl` no cargaba las reglas con el error `macro 'C' not defined`.
+
+**Causas (dos bugs encadenados):**
+1. Las reglas se generaban sin el campo `source`, y pfSense las descarta silenciosamente (`source address is empty`).
+2. Los nombres de interfaz con guiones (`C-R01-CASA-RUIZ`) se interpretaban como `$C` menos algo en la sintaxis de `pf`.
+
+**Solución:** (a) añadir `'source' => ['any' => '']` a cada regla; (b) usar guiones bajos en los `descr` (`C_R01_CASA_RUIZ`).
+
+**Resultado verificado:** `Blocked: 0`, `match: 1508`; pfSense → servidor y pfSense → cliente con **0 % pérdida**.
+
+### Reto 4c — Switch Alpine VLAN-aware no arrancaba
 
 **Problema:** la VM del switch, con 17 adaptadores, no completaba el arranque en el hipervisor disponible (se colgaba en el initramfs), incluso con disco nuevo y RAM suficiente.
 
