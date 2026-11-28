@@ -1,0 +1,65 @@
+[
+  {
+    "triggerid": "25449",
+    "description": "FCAPS-F: SRV-NMS sin agente Zabbix",
+    "priority": "3",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25450",
+    "description": "FCAPS-F: ISP-A WAN caida",
+    "priority": "5",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25451",
+    "description": "FCAPS-F: ISP-B WAN caida",
+    "priority": "5",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25452",
+    "description": "FCAPS-F: ISP-C WAN caida",
+    "priority": "4",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25453",
+    "description": "FCAPS-P: latencia pfSense > 20 ms",
+    "priority": "2",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25454",
+    "description": "FCAPS-F: interfaz WAN ISP-A down (ifOperStatus)",
+    "priority": "4",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25455",
+    "description": "FCAPS-F: interfaz WAN ISP-B down (ifOperStatus)",
+    "priority": "4",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25456",
+    "description": "FCAPS-F: interfaz WAN ISP-C down (ifOperStatus)",
+    "priority": "4",
+    "value": "0",
+    "lastchange": "0"
+  },
+  {
+    "triggerid": "25457",
+    "description": "FCAPS-F: interfaz LAN_GESTION down",
+    "priority": "5",
+    "value": "0",
+    "lastchange": "0"
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "eventid": "59",
+    "name": "ICMP Ping: Unavailable by ICMP ping",
+    "severity": "4",
+    "clock": "1795816361",
+    "objectid": "25312"
+  },
+  {
+    "eventid": "60",
+    "name": "ICMP Ping: Unavailable by ICMP ping",
+    "severity": "4",
+    "clock": "1795816361",
+    "objectid": "25315"
+  },
+  {
+    "eventid": "63",
+    "name": "ICMP Ping: Unavailable by ICMP ping",
+    "severity": "4",
+    "clock": "1795816414",
+    "objectid": "25297"
+  },
+  {
+    "eventid": "128",
+    "name": "PFSense: DHCP server is not running",
+    "severity": "3",
+    "clock": "1795889224",
+    "objectid": "25256"
+  },
+  {
+    "eventid": "129",
+    "name": "PFSense: DNS server is not running",
+    "severity": "3",
+    "clock": "1795889224",
+    "objectid": "25257"
+  },
+  {
+    "eventid": "130",
+    "name": "PFSense: Web server is not running",
+    "severity": "3",
+    "clock": "1795889224",
+    "objectid": "25258"
+  },
+  {
+    "eventid": "844",
+    "name": "ICMP Ping: Unavailable by ICMP ping",
+    "severity": "4",
+    "clock": "1795895439",
+    "objectid": "25309"
+  }
+]

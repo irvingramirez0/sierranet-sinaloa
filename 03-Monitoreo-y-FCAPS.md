@@ -17,6 +17,83 @@ Se optó por una **implementación equivalente y funcional** con la biblioteca e
 
 > **Ventaja académica:** el NOC es código legible y auditable, no una caja negra de terceros. La arquitectura de monitoreo (polling, umbrales, alertas, dashboards) se demuestra igual.
 
+## 1.2 NOC real: Zabbix 7.0.32 LTS sobre SRV-NMS (VLAN 30)
+
+Además del NOC ligero en Python (que se conserva como complemento sin dependencias),
+el laboratorio desplegó **Zabbix 7.0.32 LTS** como plataforma real de monitoreo,
+sobre el *appliance* oficial (Rocky Linux 8.10) que corre en **SRV-NMS 10.10.30.10**.
+
+| Componente | Versión / detalle |
+|---|---|
+| Zabbix Server + Web | **7.0.32 LTS** (`apiinfo.version` verificado) |
+| Base de datos | MySQL 8 local (`zabbix`, charset utf8mb4) |
+| Servidor web | nginx + PHP-FPM, puerto **80** |
+| Puertos | 10051 (server), 10050 (agente), **161/UDP** (SNMP) |
+| Hosts monitoreados | **10** (PFSENSE, 3 ISP, SRV-NMS, SRV-SERVICIOS, 3 clientes) |
+| Plantillas enlazadas | `PFSense by SNMP`, `ICMP Ping`, `Linux by Zabbix agent` |
+| Items recolectando | **467** en PFSENSE, **98** en SRV-NMS |
+| Triggers FCAPS | **9** propios + los de plantilla |
+| Dashboards propios | **3** (Estado general, Topología, Alertas y métricas) |
+| SLA | **SLA WAN 99% mensual** (activo, periodo mensual) |
+| Acción de alerta | `SierraNet-NOC-Alertas` → media type `SierraNet-Log` |
+
+### Verificación de recolección (datos reales)
+
+| Host | Métrica | Valor | Estado |
+|---|---|---|---|
+| PFSENSE 10.10.30.1 | `icmpping` / SNMP | 1 / **OK** | 0 % pérdida, 1.65 ms |
+| ISP-A 100.64.10.1 | `icmpping` | 1 | 0 % pérdida, 14.5 ms |
+| ISP-B 100.64.20.1 | `icmpping` | 1 | 0 % pérdida, 15.5 ms |
+| ISP-C 100.64.30.1 | `icmpping` | 1 | 0 % pérdida, 17.3 ms |
+| SRV-NMS 10.10.30.10 | `agent.ping` | 1 | agente OK |
+
+### Incidencia resuelta: pfSense no cargaba NINGUNA regla de pf
+
+Síntoma: `pfctl: Syntax error in config file: pf rules not loaded` y, como
+consecuencia, el NMS no alcanzaba al router (100 % pérdida) pese a tener IP y ruta.
+
+Causa raíz: las descripciones de interfaz llevaban separadores (`WAN1-ISP-A`).
+pfSense genera entonces reglas del tipo `on $WAN1-ISP-A`, que pf interpreta como
+la macro `WAN1` seguida del resto → error de sintaxis → **pf aborta y no carga
+ninguna regla**. Se comprobó que el guion bajo (`WAN1_ISP_A`) **tampoco** sirve:
+pf define primero la macro más larga y luego trata `WAN1` como indefinida.
+
+Solución aplicada (reproducible en `scripts/pf_recover.sh`):
+
+1. Renombrar a un formato **sin separadores**: `WAN1ISPA`, `WAN2ISPB`, `WAN3ISPC`.
+   El renombrado debe hacerse **antes** de `/etc/rc.reload_all`, porque ese script
+   reescribe `config.xml` desde la configuración en memoria y deshace el cambio.
+2. `rm -f /tmp/config.cache` y `/etc/rc.reload_all` → aplica las IPs de las
+   24 interfaces (`em7 = 10.10.30.1/24`, `em6 = 10.10.40.1/24`).
+3. `php -f pfrule.php` (desde el ISO) + `/etc/rc.filter_configure_sync` +
+   `pfctl -f /tmp/rules.debug` → **228 reglas cargadas, 5 de ZABBIX, 0 errores**.
+4. `sysrc bsnmpd_enable=YES` + módulos `pf` y `netgraph` descomentados en
+   `/etc/snmpd.config` y comunidad `sierra2026` fijada (por defecto es `$(read)`,
+   que queda sin definir). Sin los módulos, ~300 items del template PFSense
+   quedan en estado de error.
+
+### Incidencia resuelta: MySQL no arrancaba tras apagón
+
+`mysqld` fallaba con `Error: 17 (File exists)` porque quedaba un socket huérfano
+`/var/lib/mysql/mysql.sock`. Solución: `rm -f /var/lib/mysql/mysql.sock` y
+`systemctl start mysqld`. Los cuatro servicios quedaron `active`.
+
+### Evidencias
+
+En `Evidencias/zabbix/`: `zbx-vista1-estado.png`, `zbx-vista2-topologia.png`, `zbx-vista3-dashboards.png`, `zbx-hosts.png`,
+`zbx-sla.png`, `zbx-triggers.png`, `zbx-latest-data.png`, `zbx-actions.png`,
+y las exportaciones objetivas `zbx-api-hosts.json`, `zbx-api-problems.json`,
+`zbx-api-triggers-fcaps.json`, `zbx-api-items.json`, `zbx-api-config.json`.
+
+### Limitación conocida (documentada, no ocultada)
+
+Los **10 clientes VPCS** arrancan con IP correcta y pfSense aprende su MAC por
+interfaz (`ARP` completo), pero el tráfico de retorno no llega a la VPCS: el
+puente UDP de GNS3 mantiene dos procesos `vpcs.exe` por nodo y solo uno es dueño
+del socket. C-R01 funcionó en una iteración y dejó de responder tras el reinicio.
+Es una limitación del entorno de virtualización, no de la configuración de red.
+Los servidores, ISPs y el propio NMS se monitorean con datos reales.
+
 ## 2. Las tres vistas del NOC
 
 ### Vista 1 — Estado general de la red

@@ -1,0 +1,64 @@
+{
+  "dashboards": [
+    "SierraNet - Vista 1 Estado general",
+    "SierraNet - Vista 2 Topologia",
+    "SierraNet - Vista 3 Alertas y metricas"
+  ],
+  "sla": [
+    {
+      "slaid": "1",
+      "name": "SLA WAN 99% mensual",
+      "slo": "99",
+      "period": "1",
+      "status": "1"
+    }
+  ],
+  "services": [
+    {
+      "serviceid": "1",
+      "name": "WAN residencial"
+    }
+  ],
+  "actions": [
+    {
+      "actionid": "2",
+      "name": "Auto discovery. Linux servers.",
+      "status": "1"
+    },
+    {
+      "actionid": "3",
+      "name": "Report problems to Zabbix administrators",
+      "status": "1"
+    },
+    {
+      "actionid": "4",
+      "name": "Report not supported items",
+      "status": "1"
+    },
+    {
+      "actionid": "5",
+      "name": "Report not supported low level discovery rules",
+      "status": "1"
+    },
+    {
+      "actionid": "6",
+      "name": "Report unknown triggers",
+      "status": "1"
+    },
+    {
+      "actionid": "7",
+      "name": "SierraNet-NOC-Alertas",
+      "status": "0"
+    }
+  ],
+  "mediatypes": [
+    "SierraNet-Log"
+  ],
+  "templates": [
+    "Linux by Zabbix agent",
+    "Network Generic Device by SNMP",
+    "Linux by Zabbix agent active",
+    "PFSense by SNMP",
+    "ICMP Ping"
+  ]
+}

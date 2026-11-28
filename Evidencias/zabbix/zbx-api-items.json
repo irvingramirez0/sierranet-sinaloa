@@ -1,0 +1,2778 @@
+[
+  {
+    "itemid": "42176",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42180",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42184",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42197",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42237",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "1795895697",
+    "lastvalue": "1"
+  },
+  {
+    "itemid": "42340",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42444",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42448",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42452",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42456",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42527",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44654",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44658",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50848",
+    "key_": "agent.ping",
+    "name": "Zabbix agent ping",
+    "state": "0",
+    "lastclock": "1795895728",
+    "lastvalue": "1"
+  },
+  {
+    "itemid": "33944",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "33985",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34026",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34067",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34108",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34149",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40478",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40501",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40533",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40554",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40567",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40600",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40615",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40629",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40708",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40731",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40752",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40775",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40798",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40821",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40844",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40867",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40890",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40911",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40934",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40955",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40976",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40997",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41018",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41039",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41060",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41081",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41102",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41123",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41144",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41165",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41186",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41207",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41228",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41249",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41270",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41291",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41312",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41333",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41354",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41375",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41396",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41417",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41438",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41459",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41480",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41501",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41522",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41543",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41564",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41585",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41606",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41627",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41648",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41669",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41690",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41711",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41732",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41753",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41774",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41795",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41816",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41837",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41858",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41879",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41900",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41921",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41942",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41963",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41984",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42005",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42026",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42047",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42068",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42089",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42110",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42133",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42154",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42384",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42568",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42598",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42609",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42620",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42642",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42653",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42664",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42792",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44381",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44661",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44673",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "46212",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "46746",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "47581",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "48296",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50046",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50116",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50211",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50263",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50808",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895731",
+    "lastvalue": "1"
+  },
+  {
+    "itemid": "50918",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895734",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50921",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "1"
+  },
+  {
+    "itemid": "50924",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "1"
+  },
+  {
+    "itemid": "50927",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "1"
+  },
+  {
+    "itemid": "50930",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895739",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50933",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895739",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50936",
+    "key_": "icmpping",
+    "name": "ICMP ping",
+    "state": "0",
+    "lastclock": "1795895742",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "33945",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "33986",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34027",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34068",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34109",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34150",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40482",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40502",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40534",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40555",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40568",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40601",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40616",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40630",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40709",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40732",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40753",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40780",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40799",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40822",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40845",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40868",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40891",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40912",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40939",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40960",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40981",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41002",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41023",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41044",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41065",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41086",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41107",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41128",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41149",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41170",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41191",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41212",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41233",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41254",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41275",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41296",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41317",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41338",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41359",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41380",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41401",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41422",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41443",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41464",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41485",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41506",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41527",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41548",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41569",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41590",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41611",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41632",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41653",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41674",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41695",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41716",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41737",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41758",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41779",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41800",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41821",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41842",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41863",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41884",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41905",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41926",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41947",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41968",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41989",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42010",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42031",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42052",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42073",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42094",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42115",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42134",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42159",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42397",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42569",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42599",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42610",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42621",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42643",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42654",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42665",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42813",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44382",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44662",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44674",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "46225",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "46747",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "47582",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "48297",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50047",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50117",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50212",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50264",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50809",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895731",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50919",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895734",
+    "lastvalue": "100"
+  },
+  {
+    "itemid": "50922",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50925",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50928",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50931",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895739",
+    "lastvalue": "100"
+  },
+  {
+    "itemid": "50934",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895739",
+    "lastvalue": "100"
+  },
+  {
+    "itemid": "50937",
+    "key_": "icmppingloss",
+    "name": "ICMP loss",
+    "state": "0",
+    "lastclock": "1795895742",
+    "lastvalue": "100"
+  },
+  {
+    "itemid": "33946",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "33987",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34028",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34069",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34110",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "34151",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40487",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40503",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40535",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40556",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40569",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40602",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40617",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40631",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40710",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40733",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40754",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40784",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40800",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40823",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40846",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40869",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40892",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40913",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40943",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40964",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "40985",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41006",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41027",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41048",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41069",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41090",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41111",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41132",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41153",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41174",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41195",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41216",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41237",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41258",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41279",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41300",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41321",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41342",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41363",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41384",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41405",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41426",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41447",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41468",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41489",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41510",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41531",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41552",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41573",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41594",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41615",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41636",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41657",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41678",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41699",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41720",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41741",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41762",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41783",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41804",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41825",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41846",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41867",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41888",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41909",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41930",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41951",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41972",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "41993",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42014",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42035",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42056",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42077",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42098",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42119",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42135",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42163",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42408",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42570",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42600",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42611",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42622",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42644",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42655",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42666",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "42815",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44383",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44663",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "44675",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "46235",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "46748",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "47583",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "48298",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50048",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50118",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50213",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50265",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "0",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50810",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895731",
+    "lastvalue": "0.0019866666666666665"
+  },
+  {
+    "itemid": "50920",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895734",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50923",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "0.009083333333333332"
+  },
+  {
+    "itemid": "50926",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "0.008126666666666667"
+  },
+  {
+    "itemid": "50929",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895737",
+    "lastvalue": "0.008813333333333333"
+  },
+  {
+    "itemid": "50932",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895739",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50935",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895739",
+    "lastvalue": "0"
+  },
+  {
+    "itemid": "50938",
+    "key_": "icmppingsec",
+    "name": "ICMP response time",
+    "state": "0",
+    "lastclock": "1795895742",
+    "lastvalue": "0"
+  }
+]

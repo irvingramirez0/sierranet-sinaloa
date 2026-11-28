@@ -36,6 +36,39 @@
 | 20:30 | 8 documentos del proyecto escritos | Hito | `00` a `07` |
 | 21:00 | Presentación Marp (21 diapositivas) | Hito | `presentacion/presentacion.md` |
 
+## Sesión 2026-11-28 — Recuperación tras apagón y NOC Zabbix operativo
+
+| Hora | Acción | Tipo | Resultado |
+|---|---|---|---|
+| 09:00 | Verificación de `D:` tras reconexión del disco | — | `MSI S270 960GB` Online/Healthy, 507 GB libres |
+| 09:15 | `qemu-img check` de appliance y 5 overlays | Hito | **0 errores** en los 6 discos virtuales |
+| 09:30 | Respaldo del appliance fuera de `D:` | Hito | `C:/SierraNet-Backup/appliance-pre-demo.qcow2` |
+| 10:00 | Arranque tanda A (PFSENSE + 3 ISP) | — | 4/4 `started` |
+| 10:30 | Diagnóstico: pfSense sin `inet` en em7 y `macro 'WAN1' not defined` | Crítico | Causa: separadores en nombres de interfaz |
+| 11:00 | Primer fix con guion bajo (`WAN1_ISP_A`) | — | **Falla**: pf define la macro larga primero |
+| 12:00 | Fix definitivo: `WAN1ISPA` sin separadores + `rc.reload_all` | Hito | **228 reglas, 0 errores, em7 = 10.10.30.1** |
+| 12:30 | `bsnmpd` con módulos `pf`/`netgraph` y comunidad `sierra2026` | Hito | **0 items en error** (antes 303) |
+| 13:00 | Fix del agente: `ListenIP` y `Server` incluyen 10.10.30.10 | Hito | `zabbix_get agent.ping = 1` |
+| 14:00 | Creación de 9 triggers FCAPS (WAN, gestión, latencia, agente) | — | 9/9 creados |
+| 14:30 | Media type `SierraNet-Log` + acción `SierraNet-NOC-Alertas` | — | Script en `/usr/lib/zabbix/alertscripts` |
+| 15:00 | Servicio `WAN residencial` + **SLA WAN 99 % mensual** | Hito | `sla.get` activo, `slo=99` |
+| 15:30 | 3 dashboards propios del NOC | — | Vista 1, Vista 2, Vista 3 |
+| 16:00 | Diagnóstico VPCS: dos procesos por nodo, socket en el duplicado | Crítico | Limitación de uBridge documentada |
+| 17:00 | Segundo apagón → `mysqld` con `Error 17 (File exists)` | Crítico | Socket huérfano; `rm mysql.sock` → 4 servicios `active` |
+| 18:00 | Recuperación completa vía `scripts/pf_recover.sh` | Hito | 228 reglas, 5 ZABBIX, SNMP OK, ping NMS 0 % |
+| 19:00 | Capturas del frontend real con Chrome headless | Hito | 8 vistas + 5 exportaciones JSON |
+| 19:30 | Documentación del NOC y de las incidencias | — | `03-Monitoreo-y-FCAPS.md` ampliado |
+
+### Lecciones registradas
+
+1. **El renombrado de interfaces debe preceder a `rc.reload_all`**: ese script
+   reescribe `config.xml` desde memoria y deshace cualquier `sed` posterior.
+2. **Guion y guion bajo rompen pf igual**: `$WAN1-ISPA` y `$WAN1_ISPA` se leen como
+   macro `WAN1` + resto. Solo funciona un nombre sin separadores.
+3. **`pf_recover.sh` es el punto de recuperación único**: hace respaldo, renombra,
+   recarga, regenera reglas, levanta SNMP y verifica en un solo paso.
+4. **El socket de MySQL sobrevive a apagones**: borrarlo antes de arrancar.
+
 ## Supuestos y limitaciones registrados
 
 - El laboratorioopera sobre un único host de 16 GB RAM → arranque por tandas.

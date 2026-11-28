@@ -1,0 +1,183 @@
+[
+  {
+    "hostid": "10084",
+    "host": "Zabbix server",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "Linux by Zabbix agent"
+      },
+      {
+        "host": "Zabbix server health"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "127.0.0.1",
+        "type": "1",
+        "available": "1"
+      }
+    ]
+  },
+  {
+    "hostid": "10683",
+    "host": "PFSENSE",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "PFSense by SNMP"
+      },
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "10.10.30.1",
+        "type": "1",
+        "available": "0"
+      },
+      {
+        "ip": "10.10.30.1",
+        "type": "2",
+        "available": "1"
+      }
+    ]
+  },
+  {
+    "hostid": "10684",
+    "host": "SRV-NMS",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "Linux by Zabbix agent"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "10.10.30.10",
+        "type": "1",
+        "available": "1"
+      }
+    ]
+  },
+  {
+    "hostid": "10685",
+    "host": "SRV-SERVICIOS",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "10.10.40.10",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  },
+  {
+    "hostid": "10686",
+    "host": "ISP-A",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "100.64.10.1",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  },
+  {
+    "hostid": "10687",
+    "host": "ISP-B",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "100.64.20.1",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  },
+  {
+    "hostid": "10688",
+    "host": "ISP-C",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "100.64.30.1",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  },
+  {
+    "hostid": "10689",
+    "host": "C-R01",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "10.10.10.101",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  },
+  {
+    "hostid": "10690",
+    "host": "C-R02",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "10.10.10.102",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  },
+  {
+    "hostid": "10691",
+    "host": "C-R03",
+    "status": "0",
+    "parentTemplates": [
+      {
+        "host": "ICMP Ping"
+      }
+    ],
+    "interfaces": [
+      {
+        "ip": "10.10.10.103",
+        "type": "1",
+        "available": "0"
+      }
+    ]
+  }
+]
