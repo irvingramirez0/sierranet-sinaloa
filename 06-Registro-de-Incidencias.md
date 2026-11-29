@@ -1,24 +1,45 @@
 # 06 — Registro de Incidencias
 
-Este documento registra los once casos operativos simulados. Cada registro incluye caso, diagnóstico, evidencias, solución, tiempo de recuperación y las funciones FCAPS involucradas, tal como exige el proyecto.
+Este documento registra los once casos operativos simulados y, a partir de la
+revisión del 28-nov-2026, **también las incidencias reales** que aparecieron
+durante la operación del laboratorio.
+
+> **Nota de honestidad (28-nov-2026).** Varios casos se marcaron «verificado en
+> vivo» apoyándose en servicios que después se comprobó que estaban caídos
+> (SRV-SERVICIOS con kernel panic, SRV-NMS con XFS corrupto) o en una configuración
+> que no existía (limiters, VLANs, static maps). La columna *Estado real* distingue
+> lo reproducido de lo meramente procedimentado.
 
 ## Resumen de casos
 
-| # | Caso | FCAPS | Estado | Tiempo de recuperación |
+| # | Caso | FCAPS | Estado declarado | Estado real verificado |
 |---|---|---|---|---|
-| 01 | Falla de enlace WAN (ISP-A) | F, P, A | ✅ **Verificado en vivo** (ISP-A apagado → B y C responden 0 % pérdida) | < 6 s |
-| 02 | Pérdida de conectividad de un cliente | F, C | ✅ Procedimiento validado | DHCP: segundos |
-| 03 | Falla de dispositivo (interfaz) | F, P | ✅ Procedimiento validado | < 10 s |
-| 04 | Degradación de servicio DNS | F, P | ✅ Procedimiento validado | < 30 s |
-| 05 | Saturación de ancho de banda | A, P | ✅ Procedimiento validado | Limiters activos |
-| 06 | Cliente con consumo elevado | A, S | ✅ Análisis documentado | N/A (política) |
-| 07 | Cambio planificado de configuración | C | ✅ Aplicado en vivo | Sin interrupción |
-| 08 | Recuperación de configuración | C, F | ✅ Procedimiento validado | < 5 min |
-| 09 | Falla del 2.º proveedor con 1.º caído | F, A, P | ✅ Failover a ISP-C | < 5 s |
-| 10 | Incidente de seguridad (SSH no autorizado) | S, F | ✅ Bloqueo verificado | Inmediato |
-| 11 | **CASO INTEGRADOR** (F+C+A+P+S) | Todos | ✅ Documentado | — |
+| 01 | Falla de enlace WAN (ISP-A) | F, P, A | Verificado en vivo | ⚠️ La prueba midió que ISP-B/C responden ping, **no** que pfSense conmute de gateway |
+| 02 | Pérdida de conectividad de un cliente | F, C | Procedimiento validado | ⚠️ Depende de que los VPCS arranquen con su `startup.vpc` |
+| 03 | Falla de dispositivo (interfaz) | F, P | Procedimiento validado | ✅ Reproducible con el switch v2 |
+| 04 | Degradación de servicio DNS | F, P | Procedimiento validado | ❌ Requiere SRV-SERVICIOS, que estaba en kernel panic |
+| 05 | Saturación de ancho de banda | A, P | «Limiters activos» | ❌ **No había ningún limiter**. Se implementan en v2 |
+| 06 | Cliente con consumo elevado | A, S | Análisis documentado | ❌ Ídem: sin limiters no hay forma de capar a un cliente |
+| 07 | Cambio planificado de configuración | C | Aplicado en vivo | ✅ Ahora además versionado en Git (antes no) |
+| 08 | Recuperación de configuración | C, F | Procedimiento validado | ❌ **No existía ningún respaldo de `config.xml`** |
+| 09 | Falla del 2.º proveedor con 1.º caído | F, A, P | Failover a ISP-C | ⚠️ Grupo de gateways creado en v2 |
+| 10 | Incidente de seguridad (SSH no autorizado) | S, F | Bloqueo verificado | ⚠️ La regla de bloqueo se añade en v2 con `protocol tcp` |
+| 11 | **CASO INTEGRADOR** (F+C+A+P+S) | Todos | Documentado | ⚠️ Se rehace al cerrar la v2 |
 
 > Cada caso tiene su archivo de detalle en `Evidencias/reportes/caso-NN.txt`.
+
+## Incidencias reales de operación (nuevas)
+
+| # | Incidencia | Causa raíz | Cómo se resolvió |
+|---|---|---|---|
+| R1 | `ping` al 100 % de pérdida con IPs correctas | `pfctl -sr \| wc -l` daba **0**: un guion en `descr` (`WAN1-ISP-A`) hacía que pf leyera `$WAN1` y abortara la carga de todas las reglas | Renombrar sin separadores (`WAN1ISPA`) → 123 reglas |
+| R2 | Los clientes no respondían aunque el bridge tenía IP | Los `members` del bridge deben ser nombres lógicos (`opt4`), no dispositivos (`em8`); pfSense crea el bridge **vacío sin error** | `bridge3.php` (hoy archivado) o switch nativo en v2 |
+| R3 | Conectividad rota tras ejecutar «limpieza de zombis» | GNS3 lanza **2 procesos `vpcs` por nodo**: uno lleva el socket UDP (tráfico) y otro la consola. El script mataba el que sostenía el tráfico | Retirar `dedupe_vpcs.ps1`; usar `vpcs_diag.ps1` (solo lectura) |
+| R4 | SRV-SERVICIOS inaccesible | *Kernel panic* — `Attempted to kill init! exitcode=0x0000000b` | Recrear la VM (disco irrecuperable) |
+| R5 | SRV-NMS con servicios caídos pero haciendo ping | XFS corrupto: `Log I/O error (0x2)` → el guest desmonta su propio filesystem | `xfs_repair` o restaurar el overlay del 27-nov |
+| R6 | Los 3 routers ISP no enrutan a Internet | `iptables` nunca se instaló (el cloud-init lo pedía, pero la VM arrancó sin red) y `eth1` estaba caída | Reinstalar y configurar; la salida real sigue limitada por `NAT-OUT` |
+| R7 | Puertos de consola de GNS3 que no coinciden con la API | Desincronización tras reinicios | Cerrar y reabrir el proyecto (recalcula y relanza los pares) |
+| R8 | 20 procesos `vpcs` huérfanos con el proyecto cerrado | Nodos no detenidos antes de cerrar | `POST /projects/<uuid>/close` los libera; verificado: 0 procesos |
 
 ---
 

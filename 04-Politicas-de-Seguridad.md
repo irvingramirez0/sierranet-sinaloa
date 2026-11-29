@@ -1,27 +1,39 @@
 # 04 — Políticas de Seguridad
 
+> **Corrección (28-nov-2026).** Este documento describía cinco VLANs
+> (10/20/30/40/50) aisladas. La auditoría comprobó que **no existía ninguna VLAN**:
+> la segmentación era por `bridge0`/`bridge1` con 12 adaptadores en pfSense. Las
+> políticas de abajo son correctas como **diseño** y se aplican sobre VLAN 802.1Q
+> reales en la v2. La zona de gestión no es una VLAN sino un puerto dedicado
+> (`em7`), y la 50 se sustituye por puertos de reserva en el switch.
+
 ## 1. Modelo de seguridad
 
 SierraNet aplica un modelo de **defensa en profundidad** con cuatro capas: segmentación, control de acceso, protección de la administración y registro de eventos.
 
 ```
-Capa 1 — Segmentación        VLAN 10/20/30/40/50 aisladas
-Capa 2 — Firewall/ACL        Reglas por interfaz en pfSense
-Capa 3 — Administración      SSH solo desde VLAN 30
+Capa 1 — Segmentación        VLAN 10/20/40 aisladas + zona de gestión (em7)
+Capa 2 — Firewall/ACL        Reglas por zona en pfSense (block antes de pass)
+Capa 3 — Administración      SSH solo desde la zona de gestión
 Capa 4 — Auditoría           Logs de pfSense + Zabbix + bitácoras
 ```
 
 ## 2. Segmentación de red
 
-| Zona | Subred | Acceso a Internet | Acceso a administración |
-|---|---|---|---|
-| RESIDENCIAL (VLAN 10) | 10.10.10.0/24 | Sí (balanceado) | **No** (SSH bloqueado) |
-| NEGOCIOS (VLAN 20) | 10.10.20.0/24 | Sí (balanceado) | **No** (SSH bloqueado) |
-| GESTIÓN (VLAN 30) | 10.10.30.0/24 | Sí | **Sí** |
-| SERVICIOS (VLAN 40) | 10.10.40.0/24 | Sí | Vía gestión |
-| EXPANSIÓN (VLAN 50) | 10.10.50.0/24 | Reservado | — |
+| Zona | Subred | Acceso a Internet | Acceso a administración | Puerto |
+|---|---|---|---|---|
+| RESIDENCIAL (VLAN 10) | 10.10.10.0/24 | Sí | **No** (SSH bloqueado) | SW p1–p10 |
+| NEGOCIOS (VLAN 20) | 10.10.20.0/24 | Sí | **No** (SSH bloqueado) | SW p11–p12 |
+| GESTIÓN (`em7`) | 10.10.30.0/24 | Sí | **Sí** | directo a pfSense |
+| SERVICIOS (VLAN 40) | 10.10.40.0/24 | Sí | Vía gestión | SW p13 |
+| *reserva* | — | — | — | SW p14–p23 |
 
-**Principio aplicado:** los clientes (residencial y negocios) nunca alcanzan el plano de administración; solo la VLAN de gestión puede administrar pfSense y los servidores.
+**Principio aplicado:** los clientes (residencial y negocios) nunca alcanzan el plano de administración; solo la zona de gestión puede administrar pfSense y los servidores.
+
+**Implementación real** (`configs/pfsense/pfsense-v2.php`, sección 7): dos reglas
+`block` en las VLAN 10 y 20 con destino `10.10.30.0/24` puerto `tcp/22`, colocadas
+**antes** de los `pass` porque pf evalúa arriba abajo y la primera coincidencia
+gana. Sin `protocol => tcp` la regla se descarta silenciosamente.
 
 ## 3. Control de acceso (ACL)
 

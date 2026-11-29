@@ -4,6 +4,13 @@
 
 El Network Operations Center (NOC) de SierraNet se implementó como un **servicio propio sin dependencias externas** (`configs/servidores/noc.py`), servido en el puerto **8081** de SRV-SERVICIOS (10.10.40.10).
 
+> **Estado del documento (28-nov-2026).** Zabbix 7.0.32 y el NOC Python están
+> implementados y capturados. Grafana corre **en el host Windows** (`:3000`), no
+> dentro del laboratorio: el appliance Zabbix es una imagen cerrada sin repos de
+> Docker y las VMs no tienen salida a Internet. ntopng **no está instalado** y no
+> es instalable en este entorno; los datos de tráfico por cliente se obtienen de
+> los contadores de pfSense y de dummynet.
+
 ### 1.1 Por qué un NOC propio y no Zabbix/Grafana
 
 El diseño original contemplaba Zabbix + Grafana + ntopng en contenedores Docker (`configs/servidores/docker-compose.nms.yml`, que se conserva como alternativa). Durante la implementación se encontró una **restricción del entorno de laboratorio**: las VMs no tienen salida a Internet (el nodo cloud de GNS3 no puentea el tráfico del hipervisor), por lo que **no es posible descargar imágenes Docker** ni instalar paquetes desde repositorios.
@@ -182,7 +189,7 @@ Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las
 
 | Requisito | Implementación |
 |---|---|
-| Segmentación | 14 interfaces de acceso + VLAN 802.1Q |
+| Segmentación | VLAN 10/20/40 sobre tronco + zona de gestión en `em7` |
 | Control de acceso | Reglas por interfaz |
 | Firewall / ACL | pfSense `pf` (verificado: `Blocked: 0`, `match: 1508`) |
 | Protección de administración | SSH solo desde VLAN de gestión |
@@ -231,6 +238,8 @@ sudo python3 /opt/noc/diag.py
 
 1. **VMs sin salida a Internet:** el nodo cloud de GNS3 no puentea bidireccionalmente al hipervisor. No impide operar la red interna ni el NOC; impide instalar paquetes externos.
 2. **RAM del host:** 16 GB compartidos con el sistema operativo; se opera con RAM reducida por nodo y arranque por tandas (`scripts/tandas.py`).
-3. **VLAN 802.1Q:** configuradas y verificadas en pfSense (`em1.10`, `em1.30` activas). La variante de interfaces de acceso directo se adoptó porque la VM del switch no completaba el arranque con 17 interfaces.
+3. **VLAN 802.1Q:** la implementación anterior **no tenía VLANs** (`$config['vlans']`
+   vacío); usaba bridges sobre 12 adaptadores. La v2 implementa VLAN 10/20/40 reales
+   sobre un tronco hacia `SW-CORE`, y la zona de gestión en un puerto dedicado.
 
 Estas limitaciones están documentadas con transparencia en el `07-Resumen-Final.md`.

@@ -1,6 +1,15 @@
 # SierraNet Sinaloa — Proyecto Integrador ISP
 
-Laboratorio ISP funcional sobre GNS3 con pfSense, 3 proveedores, segmentación VLAN, servicios de red, FCAPS y documentación completa.
+Laboratorio ISP funcional sobre GNS3 con pfSense, 3 proveedores, segmentación VLAN
+802.1Q real, servicios de red, control de ancho de banda, FCAPS y documentación
+completa.
+
+> **Estado (28-nov-2026):** en migración a la arquitectura v2
+> (`docs/superpowers/specs/2026-11-28-arquitectura-v2-design.md`).
+> La v1 usaba bridges en lugar de switch y **no tenía VLANs, limiters ni reservas
+> DHCP**; los documentos marcados con aviso lo explican. Para el estado técnico
+> medido y el procedimiento de arranque, ver `ESTADO-Y-REANUDACION.md`.
+> Para el inventario real, `docs/inventario.md`.
 
 ## Estructura
 
@@ -14,86 +23,109 @@ D:\SierraNet-ISP\
 ├── 05-SLA-y-Mesa-de-Ayuda.md       ← Entregable 5: operación
 ├── 06-Registro-de-Incidencias.md   ← Entregable 4: incidencias
 ├── 07-Resumen-Final.md             ← Resultados y conclusiones
+├── ESTADO-Y-REANUDACION.md         ← Estado medido + arranque + credenciales
 ├── Evidencias/
 │   ├── capturas/     (120+ capturas: pfsense, isps, switch, servidores)
 │   ├── reportes/     (11 casos FCAPS, imágenes, aceleración)
 │   ├── dashboards/   (capturas del NOC)
+│   ├── configuracion/(config.xml respaldado de pfSense)
 │   └── diagramas/    (topología)
+├── docs/
+│   ├── inventario.md       ← inventario real extraído del .gns3
+│   ├── vlan-y-qos.md       ← diseño de VLAN y limitadores
+│   ├── guia-pfsense.md     ← instalación y configuración del router
+│   ├── guia-isps.md        ← routers proveedor
+│   └── guia-topologia-gns3.md
 ├── configs/
-│   ├── pfsense/      (conf.php, conf2.php, apply.php)
-│   ├── cloudinit/    (user-data de los 6 nodos Linux)
-│   ├── switch/       (scripts del switch)
-│   ├── servidores/   (docker-compose de NMS y servicios)
+│   ├── pfsense/
+│   │   ├── pfsense-v2.php  ← configuración completa idempotente (v2)
+│   │   └── retirados/      ← scripts peligrosos archivados
+│   ├── cloudinit/    (user-data de los nodos Linux)
+│   ├── servidores/   (noc.py, docker-compose)
 │   ├── clientes/     (reservas.csv)
-│   └── ssh/          (llaves)
+│   └── ipam.json     (fuente de verdad del direccionamiento)
 ├── scripts/
-│   ├── gns3_env.py         (cliente de la API de GNS3)
-│   ├── build_topology.py   (constructor de topología)
-│   ├── templates.py        (definición de plantillas)
-│   ├── tandas.py           (arranque por tandas)
-│   ├── seed_iso.py         (generador de ISOs cloud-init)
-│   ├── attach_seed.py      (montaje de seeds)
-│   ├── clients.py          (configuración de clientes)
-│   ├── fetch_images.py     (descarga de imágenes)
-│   └── pfsense_configure.py (API de pfSense)
+│   ├── tandas.py            (arranque por tandas)
+│   ├── verify_ipam.py       (valida el direccionamiento)
+│   ├── pf_verify_config.py  (valida el config.xml contra el modelo v2)
+│   ├── pf_dump_config.py    (respaldo del config.xml)
+│   ├── clients.py           (configuración de clientes)
+│   ├── nms_nic.py           (reenvío de puerto al frontend Zabbix)
+│   ├── vpcs_diag.ps1        (diagnóstico de sockets VPCS, solo lectura)
+│   ├── retirados/           (dedupe_vpcs.ps1, vpcs_dedupe.ps1)
+│   └── boot_noc.sh          (arranque completo del NOC)
 ├── gns3/             (proyecto e imágenes de GNS3)
+│   └── images/retiradas/   (12 ISOs seed obsoletas)
 ├── bitacoras/        (eventos.md, cambios.md)
-├── docs/             (guías de instalación y configuración)
-└── presentacion/     (presentacion.md — Marp)
+└── presentacion/     (presentacion.md + guion-demo.md)
 ```
 
 ## Arranque rápido del laboratorio
 
 ```powershell
-# 1. Servidor GNS3
 cd D:\SierraNet-ISP
-python -c "from scripts.gns3_env import start_server; print(start_server())"
 
-# 2. Verificar topología
-python scripts\build_topology.py --verify
+# 1. Comprobar RAM libre (necesita ~5 GB)
+powershell -NoProfile -Command "\$os=Get-CimInstance Win32_OperatingSystem; 'Libre: {0:N2} GB' -f (\$os.FreePhysicalMemory/1MB)"
 
-# 3. Arrancar por tandas
-python scripts\tandas.py --start A     # pfSense + ISPs
+# 2. Arrancar por tandas, en este orden
+python scripts\tandas.py --start A --wait 240     # pfSense + ISPs
+python scripts\tandas.py --start B --wait 30      # SW-CORE
+python scripts\tandas.py --start C --wait 420     # servidores
+python scripts\tandas.py --start D --wait 180     # 10 VPCS residenciales
+python scripts\tandas.py --start E --wait 60      # 2 VPCS de negocio
+
+# 3. Ver estado
 python scripts\tandas.py --status
 
 # 4. Parar todo
 python scripts\tandas.py --stop-all
 ```
 
+## Verificación
+
+```powershell
+python scripts\verify_ipam.py                    # direccionamiento coherente
+python scripts\pf_verify_config.py <config.xml>  # config.xml conforme al modelo v2
+```
+
 ## Credenciales del laboratorio (académico)
 
 | Equipo | Usuario | Contraseña / nota |
 |---|---|---|
-| pfSense | `admin` | (definida en la instalación) |
-| Servidores Ubuntu | `sierra` | `sierra2026` |
-| Servidores Ubuntu | `root` | `sierra2026` |
-| VMs Alpine (ISP/switch) | `root` | `sierra2026` |
+| pfSense | `admin` / `root` | `sierra2026` |
+| Servidores Ubuntu | `sierra` / `root` | `sierra2026` |
+| VMs Alpine (ISP) | `root` | `sierra2026` |
 | Grafana | `admin` | `sierra2026` |
-| Zabbix | `Admin` | (por defecto) |
+| Zabbix | `Admin` | `zabbix` |
 | SNMP | comunidad | `sierra2026` |
 
-> Credenciales de laboratorio académico. En producción usar un gestor de secretos.
+> Credenciales de laboratorio académico aislado. **No reutilizar en ningún sistema real.**
 
 ## Estado del proyecto
 
-| Entregable | Estado |
+| Componente | Estado |
 |---|---|
-| Documentos 00–07 | ✅ Completo |
-| Presentación Marp | ✅ Completo |
-| pfSense configurado | ✅ Verificado en vivo |
-| 3 ISP con NAT | ✅ Verificado (0 % pérdida) |
-| Balanceo + failover | ✅ Verificado |
-| Segmentación VLAN | ✅ Verificado en kernel |
-| 11 casos FCAPS | ✅ Documentados |
-| NOC (Zabbix/Grafana/ntopng) | ⚠️ Configurado, pendiente de captura en vivo |
-| Switch VLAN-aware | ⚠️ Sustituido por interfaces directas |
+| Documentos 00–07 | ✅ Completo, con correcciones de honestidad técnica |
+| Presentación + guion de demo | ✅ Completo |
+| pfSense configurado | ⚠️ v1 roto por 0 reglas; v2 lo reconfigura desde cero |
+| 3 ISP con NAT | ⚠️ Responden ping; no enrutan (falta `iptables`) |
+| Balanceo + failover | ⚠️ Grupo creado en v2; en v1 las reglas tenían `gw=-` |
+| Segmentación VLAN | ⚠️ v1 sin VLANs; v2 implementa VLAN 10/20/40 reales |
+| Control de ancho de banda | ⚠️ v1 inexistente; v2 crea 4 limiters |
+| 12 reservas DHCP | ⚠️ v1 sin `staticmap`; v2 las crea |
+| 11 casos FCAPS | ⚠️ Documentados; varios se apoyaban en servicios caídos |
+| NOC (Zabbix + NOC Python) | ✅ Implementado; Zabbix requiere reparar el NMS |
+| Grafana | ⚠️ En el host Windows, pendiente de configurar el datasource |
+| ntopng | ❌ No instalable (sin salida a Internet desde el laboratorio) |
+| Switch | ⚠️ v1 con bridges; v2 introduce `SW-CORE` nativo |
 
 ## Verificación del entregable
 
 ```bash
 # Chequeo de integridad del paquete documental
-ls 0*.md                    # 8 documentos
-ls Evidencias/reportes/caso-*.txt | wc -l   # 11 casos
+ls 0*.md                                     # 8 documentos
+ls Evidencias/reportes/caso-*.txt | wc -l    # 11 casos
 find Evidencias/capturas -name "*.png" | wc -l
 ```
 
@@ -124,3 +156,14 @@ vpcs_path = C:\Program Files\GNS3\vpcs\vpcs.exe
 > **Lección aprendida:** sin la sección `[VPCS]` el servidor devuelve
 > `409 "No path to a VPCS executable has been set"` y **ningún cliente VPCS arranca**.
 > La clave `vpcs_path` debe ir en `[VPCS]`, no en `[Server]`.
+
+## Reglas que no se pueden romper
+
+1. **Ningún `descr` de interfaz de pfSense lleva `-`, `_`, `.` ni espacio.** Un guion
+   hace que `pfctl` aborte la carga de **todas** las reglas (`pfctl -sr | wc -l` = 0).
+2. **No matar los procesos `vpcs` "duplicados".** Son 2 por nodo a propósito: uno
+   lleva el socket UDP del tráfico y otro la consola.
+3. **No ejecutar `configs/pfsense/retirados/ipmap.php` ni `bridgefix.php`.** Hacen
+   `$config['filter']['rule'] = array()` y borran todas las reglas.
+4. **No cerrar el proyecto GNS3 con nodos arrancados** sin `--stop-all` antes: deja
+   procesos huérfanos que consumen RAM.

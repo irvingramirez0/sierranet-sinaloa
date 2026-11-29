@@ -13,29 +13,39 @@ Este documento describe cada servicio desplegado, su configuración y las prueba
 | Firewall | pf_/pfSense | Todas las interfaces | ✅ Verificado |
 | SSH | OpenSSH | pfSense y servidores | ✅ Configurado |
 | SNMP | net-snmp | pfSense, servidores | ✅ Configurado |
-| iperf3 | iperf3 | SRV-SERVICIOS | ✅ Configurado |
-| Correo de alertas | Postfix | SRV-SERVICIOS | ✅ Configurado |
-| Balanceo / failover | pfSense gateway groups | WAN1/2/3 | ✅ Verificado |
+| iperf3 | iperf3 | SRV-SERVICIOS | ⚠️ Depende de recrear la VM (kernel panic) |
+| Correo de alertas | Postfix | SRV-SERVICIOS | ⚠️ Ídem |
+| Balanceo / failover | pfSense gateway groups | WAN1/2/3 | ⚠️ **Grupo creado en v2**; en la v1 las reglas tenían `gw=-` |
+| Control de ancho de banda | dummynet limiters | pfSense | ⚠️ **Creado en v2**; en la v1 no existía |
 
 ## 2. DHCP
 
 ### 2.1 Configuración
 
-pfSense ofrece DHCP en las 14 interfaces de acceso. Rangos `.100–.200` con reservas estáticas de 12 clientes:
+> **Corrección (28-nov-2026):** la versión anterior de esta tabla describía las
+> 14 interfaces del modelo de bridges y afirmaba que existían 12 reservas
+> estáticas. La auditoría comprobó que **`staticmap` estaba vacío**: las reservas
+> solo existían en `reservas.csv`, no en pfSense.
 
-| Interfaz | Subred | Rango dinámico | Reservas |
-|---|---|---|---|
-| opt3–opt12 (em8–em17) | 10.10.10.0/24 | .100–.200 | 10 (C-R01…C-R10) |
-| opt13–opt14 (em18–em19) | 10.10.20.0/24 | .100–.200 | 2 (C-N01, C-N02) |
-| lan (em7) | 10.10.30.0/24 | .100–.200 | — |
-| opt1 (em6) | 10.10.40.0/24 | .100–.200 | — |
+Modelo v2 (una interfaz de acceso por VLAN sobre el tronco al `SW-CORE`):
 
-Configuración generada en `configs/pfsense/conf2.php` (bloque `dhcpd`).
+| Interfaz | VLAN | Subred | Rango dinámico | Reservas |
+|---|---|---|---|---|
+| `vlan10` | 10 | 10.10.10.0/24 | .100–.150 | 10 (C-R01…C-R10) |
+| `vlan20` | 20 | 10.10.20.0/24 | .100–.120 | 2 (C-N01, C-N02) |
+| `vlan40` | 40 | 10.10.40.0/24 | .100–.150 | — |
+| `lan` (`em7`) | — | 10.10.30.0/24 | .100–.150 | — (NMS en IP fija) |
+
+Configuración generada en `configs/pfsense/pfsense-v2.php` (sección 5). Las 12
+reservas se crean como `staticmap` con la MAC de cada cliente, tomada de
+`configs/clientes/reservas.csv`.
 
 ### 2.2 Prueba
 
 ```bash
-# En pfSense: Status → DHCP Leases
+# En pfSense: Status → DHCP Leases, o por shell:
+grep -c staticmap /cf/conf/config.xml     # debe dar 12
+
 # En un cliente VPCS:
 ip dhcp
 show ip
@@ -159,17 +169,43 @@ snmpwalk -v2c -c sierra2026 10.10.40.1 1.3.6.1.2.1.1
 snmpwalk -v2c -c sierra2026 10.10.40.10 system
 ```
 
-## 9. Control de ancho de banda (Limiters)
+## 9. Control de ancho de banda (limiters)
 
-| Plan | Descarga | Subida | Clientes |
+> **Estado (28-nov-2026): diseñado e implementado en `pfsense-v2.php`, pendiente de
+> aplicar sobre el laboratorio.** Hasta esa fecha **no existía ningún limiter**:
+> `$config['limiters']` estaba vacío y la sección de abajo describía una intención,
+> no una configuración. El requisito 5.1 del enunciado exige este control.
+
+| Plan | Descarga | Clientes | Limiter |
 |---|---|---|---|
-| Hogar | 10 Mbps | 10 Mbps | C-R01 … C-R06 |
-| Hogar Plus | 20 Mbps | 5 Mbps | C-R07, C-R08 |
-| Negocio | 30 Mbps | 10 Mbps | C-N01, C-N02 |
-| Comunidad | 5 Mbps | 2 Mbps | C-R09, C-R10 |
+| Hogar | 10 Mbps | C-R01 … C-R06 | `LL_HOGAR` |
+| Hogar Plus | 20 Mbps | C-R07, C-R08 | `LL_HOGARPLUS` |
+| Negocio | 30 Mbps | C-N01, C-N02 | `LL_NEGOCIO` |
+| Comunidad | 5 Mbps | C-R09, C-R10 | `LL_COMUNIDAD` |
 
-Configuración por IP de cliente en `Firewall → Traffic Shaper → Limiters`.
-Prueba con iperf3 antes/después: `iperf3 -c 10.10.40.10 -t 10`.
+**Cómo está implementado** (`configs/pfsense/pfsense-v2.php`, sección 6):
+
+1. Cuatro *pipes* dummynet en `$config['limiters']['limiter']`, scheduler `wf2q+`,
+   AQM `droptail`.
+2. Una **regla de firewall por cliente** con `defaultqueue`/`ackqueue` apuntando a
+   su limiter. El límite es individual, no de segmento.
+3. Aplicación al kernel con `dnctl`, que viene compilado en pfSense 2.7.2 y no
+   necesita descargar ningún paquete.
+
+**Cómo se verifica** — con los contadores de dummynet, no con una métrica inventada:
+
+```sh
+dnctl pipe show            # 4 pipes con su BW limit
+dnctl queue show           # paquetes en cola y DROPS al superar la tasa
+pfctl -vvsr | grep LL_     # evaluaciones y paquetes por regla
+```
+
+**Limitación declarada:** VPCS no tiene `iperf3` ni agente de medición, así que no
+se puede producir una gráfica de Mbps por cliente. La evidencia es la cola y las
+gotas de dummynet al inundar el enlace de un cliente concreto. Si `iperf3` está
+disponible en SRV-SERVICIOS, se añade una medida real entre segmentos.
+
+Diseño completo en `docs/vlan-y-qos.md`.
 
 ## 10. Servicio omitido: proxy/caché (justificación)
 

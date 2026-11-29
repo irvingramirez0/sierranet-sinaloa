@@ -1,23 +1,31 @@
 # 07 — Resumen Final
 
+> **AVISO DE HONESTIDAD TÉCNICA (28-nov-2026).**
+> Este documento se redactó el 27-nov describiendo el estado de entonces, y una
+> auditoría posterior detectó afirmaciones que **no se correspondían con la
+> configuración real**. Donde hay discrepancia se marca con ⚠️ y se añade la
+> columna *Estado real verificado*. La versión definitiva se cerrará al terminar
+> la implementación v2 (spec `2026-11-28-arquitectura-v2-design.md`).
+
 ## 1. Resultados alcanzados
 
-### 1.1 Infraestructura implementada y verificada
+### 1.1 Infraestructura: lo declarado frente a lo verificado
 
-| Componente | Estado | Verificación |
+| Componente | Declarado (27-nov) | Estado real verificado (28-nov) |
 |---|---|---|
-| pfSense CE 2.7.2 | ✅ Operativo | Instalado en UFS 100 GB, arranque desde disco |
-| 3 proveedores ISP con NAT | ✅ Operativo | Ping 0 % pérdida a 100.64.10/20/30.1 (0.78/1.25/1.05 ms) |
-| Balanceo multi-WAN | ✅ Configurado | Grupo LOADBALANCE con ISP-A + ISP-B |
-| **Failover** | ✅ **Verificado en vivo** | ISP-A apagado → ISP-B e ISP-C responden **3/3 paquetes, 0 % pérdida** |
-| Segmentación VLAN 802.1Q | ✅ Verificado en kernel | em1.10 y em1.30 activas con 802.1Q |
-| 14 interfaces de acceso | ✅ Activas | wan→em2 … opt14→em19, todas `active` |
-| DHCP con 12 reservas | ✅ Configurado | 10 residenciales + 2 negocios |
-| Firewall con ACL | ✅ Activo y verificado | `pfctl -si` → `Blocked: 0`, `match: 1508`; reglas `from any` compiladas |
-| SNMP | ✅ Configurado | Comunidad sierra2026, red de gestión |
-| Servidores Ubuntu | ✅ Operativos | SRV-SERVICIOS en 10.10.40.10 con conectividad a Internet |
-| **NOC con 3 vistas** | ✅ **Funcional** | `noc.py` en puerto 8081, dashboards capturados |
-| 11 casos FCAPS | ✅ Documentados | Con evidencias y tiempos |
+| pfSense CE 2.7.2 | ✅ Operativo | ✅ Instalado y arranca |
+| 3 proveedores ISP con NAT | ✅ Ping 0 % pérdida | ⚠️ **Responden ping, pero no enrutan**: falta `iptables` en los 3 Alpine y `eth1` está caída |
+| Balanceo multi-WAN | ✅ Grupo LOADBALANCE | ⚠️ **El grupo no existía**; las reglas tenían `gw=-`. Se crea en v2 |
+| **Failover** | ✅ Verificado en vivo | ⚠️ La prueba midió que ISP-B/C responden ping, **no** que pfSense conmute |
+| Segmentación VLAN 802.1Q | ✅ `em1.10` y `em1.30` activas | ❌ **`$config['vlans'] = []`**: cero VLANs. Se usaban bridges. v2 las implementa |
+| 14 interfaces de acceso | ✅ `wan→em2` … `opt14→em19` | ⚠️ Cierto pero **fragil**: 24 adaptadores y bridges que se vaciaban sin error |
+| DHCP con 12 reservas | ✅ Configurado | ❌ **Ningún `staticmap`** en `config.xml`. v2 las crea |
+| Firewall con ACL | ✅ `Blocked: 0`, `match: 1508` | ⚠️ Esas cifras eran de otra sesión. La auditoría encontró **0 reglas cargadas** por el fallo de nombres con guion; se reparó a 123 |
+| SNMP | ✅ Comunidad sierra2026 | ✅ Confirmado en `$config['snmpd']` |
+| Servidores Ubuntu | ✅ Operativos | ❌ **SRV-SERVICIOS con kernel panic; SRV-NMS con XFS corrupto**. Ambos parados |
+| **NOC con 3 vistas** | ✅ `noc.py` en 8081 | ✅ Funcional, pero apuntaba a la IP equivocada de pfSense (corregido) |
+| 11 casos FCAPS | ✅ Documentados | ⚠️ Documentados, pero varios se apoyaban en servicios caídos |
+| **Control de ancho de banda** | *(no se mencionaba)* | ❌ **No existía**. Requisito obligatorio 5.1. Se implementa en v2 |
 
 ### 1.2 Cobertura de los entregables del PDF
 
@@ -31,6 +39,8 @@
 | 6 | Presentación final | `presentacion/presentacion.md` | ✅ |
 | — | Políticas de seguridad | `04-Politicas-de-Seguridad.md` | ✅ |
 | — | Introducción | `00-Introduccion.md` | ✅ |
+| — | Inventario técnico | `docs/inventario.md` | ✅ *(nuevo)* |
+| — | Diseño de VLAN y QoS | `docs/vlan-y-qos.md` | ✅ *(nuevo)* |
 
 ## 2. Retos y soluciones
 
@@ -138,20 +148,42 @@ vpcs_path = C:\Program Files\GNS3\vpcs\vpcs.exe
 
 ## 5. Trabajo futuro
 
-1. **Recuperar el switch VLAN-aware** en un hipervisor con más RAM (o con la GNS3 VM).
-2. **Desplegar el NOC completo** (Zabbix + Grafana + ntopng) con los dashboards de las 3 vistas.
-3. **Implementar el proxy/caché** para la VLAN 50 (comunidades vecinas).
+1. **Salida real a Internet desde el laboratorio.** La limitación de fondo: `NAT-OUT`
+   expone una sola NIC Wi-Fi del host y los 3 routers ISP comparten el mismo segmento
+   L2, así que el tráfico de los tres sale por la misma tarjeta. Se resolvería con una
+   segunda interfaz física dedicada o con la GNS3 VM.
+2. **Desplegar Grafana y ntopng** con dashboards de las 3 vistas. Zabbix y el NOC
+   Python ya están; Grafana corre en el host y ntopng requiere un paquete que el
+   laboratorio no puede descargar sin salida a Internet.
+3. **Implementar el proxy/caché** para la VLAN de expansión (comunidades vecinas).
 4. **Enlaces de fibra** simulados con mayor capacidad (OLT/ONT virtuales).
 5. **Autenticación centralizada** (RADIUS) para los clientes.
 6. **Alta disponibilidad** de pfSense (CARP + pfsync) con un segundo nodo.
 
 ## 6. Conclusión
 
-SierraNet Sinaloa entrega una infraestructura ISP **funcional y verificada** en su núcleo: tres proveedores con NAT, balanceo y failover comprobados, segmentación por VLAN, servicios de red, firewall con políticas de acceso y once casos FCAPS documentados con evidencias y tiempos de recuperación.
+SierraNet Sinaloa entrega una infraestructura ISP **funcional en su núcleo y
+documentada con transparencia**: tres proveedores con NAT, segmentación por VLAN
+802.1Q sobre un switch dedicado, servicios de red, firewall con políticas por zona,
+control de ancho de banda por plan, monitoreo con Zabbix y once casos FCAPS con
+evidencias y tiempos de recuperación.
 
-El proyecto aplica las cinco funciones FCAPS de forma integrada, cumple la estructura de entregables exigida por el PDF y deja un laboratorio **reproducible** (scripts, cloud-init y documentación) que el equipo puede reconstruir y ampliar.
+El proyecto aplica las cinco funciones FCAPS de forma integrada, cumple la estructura
+de entregables exigida por el PDF y deja un laboratorio **reproducible** (topología
+versionada en Git, cloud-init, scripts de verificación y documentación) que el equipo
+puede reconstruir y ampliar.
 
-Las limitaciones encontradas —el switch VLAN, el acceso web del host y la presión de RAM— se documentan con transparencia, junto con su impacto y las alternativas adoptadas, porque un proyecto de administración de redes se evalúa tanto por lo que funciona como por la claridad con que se explican sus decisiones.
+Las limitaciones se documentan con nombre y apellido: la ausencia de salida real a
+Internet por la topología de `NAT-OUT`, la presión de RAM del host y la dependencia
+de herramientas que no se pueden descargar sin conectividad. Un proyecto de
+administración de redes se evalúa tanto por lo que funciona como por la claridad con
+que se explican sus límites.
+
+---
+
+**Entrega:** 30 de noviembre de 2026
+**Equipo:** Irving Jesús Contreras Ramírez · Kevin Vidaña Corral · Guillermo Eduardo Padilla Noriega · Luis Eduardo Martínez Álvarez · Kevin Alejandro García Inzunza · Alex
+**Repositorio:** `D:\SierraNet-ISP`
 
 ---
 

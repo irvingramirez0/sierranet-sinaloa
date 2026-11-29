@@ -1,15 +1,24 @@
 # 01 — Topología y Arquitectura
 
+> **Estado del documento (28-nov-2026).** El diagrama muestra la arquitectura v2
+> aprobada (spec `docs/superpowers/specs/2026-11-28-arquitectura-v2-design.md`).
+> La implementación anterior usaba **bridges** dentro de pfSense en lugar de un
+> switch, con 24 adaptadores, y **no tenía VLANs reales**. Ambos defectos se
+> corrigen en v2; el detalle de la migración está en la especificación.
+
 ## 1. Visión general
 
-SierraNet Sinaloa opera una red segmentada en cinco zonas (VLAN), con tres proveedores de Internet, un router perimetral pfSense que centraliza NAT, firewall, balanceo y failover, y una separación estricta entre el plano de servicio y el plano de gestión.
+SierraNet Sinaloa opera una red segmentada en zonas sobre **VLAN 802.1Q reales**
+con tres proveedores de Internet, un router perimetral pfSense que centraliza NAT,
+firewall, balanceo y failover, y una separación estricta entre el plano de servicio
+y el plano de gestión.
 
-### 1.1 Topología implementada
+### 1.1 Topología implementada (v2)
 
 ```
                     ┌───────────────┐  ┌───────────────┐  ┌───────────────┐
                     │    ISP-A      │  │    ISP-B      │  │    ISP-C      │
-   Tier 1 (balanceo)│  Alpine+iptab │  │  Alpine+iptab │  │  Alpine+iptab │ Tier 2 (failover)
+   Tier 1 (balanceo)│ Alpine+iptabl │  │ Alpine+iptabl │  │ Alpine+iptabl │ Tier 2 (failover)
                     │ 100.64.10.1/30│  │ 100.64.20.1/30│  │ 100.64.30.1/30│
                     └───────┬───────┘  └───────┬───────┘  └───────┬───────┘
                             │ em2              │ em3              │ em4
@@ -17,42 +26,57 @@ SierraNet Sinaloa opera una red segmentada en cinco zonas (VLAN), con tres prove
                     │              pfSense CE 2.7.2                        │
                     │   NAT · Firewall · Multi-WAN · DHCP · SNMP · Limiters│
                     │   Gateway group LOADBALANCE (A+B) / FAILOVER (→C)    │
-                    └──┬────────┬────────┬────────┬────────┬──────────┬───┘
-                       │ em7    │ em6    │ em8-19 │ em5    │          │
-                  ┌────┴──┐ ┌───┴────┐   │       └─MGMT─┐  │          │
-                  │VLAN30 │ │VLAN40  │   │               │  │          │
-                  │GESTIÓN│ │SERVICIOS│  │               │  │          │
-                  │10.10.30│ │10.10.40 │  │               │  │          │
-                  └───┬───┘ └───┬────┘   │               │  │          │
-                      │         │        │               │  │          │
-                 ┌────┴────┐ ┌──┴─────┐  │               │  │          │
-                 │ SRV-NMS │ │SRV-SERV│  │               │  │          │
-                 │Zabbix   │ │BIND9   │  │               │  │          │
-                 │Grafana  │ │WordPress│ │               │  │          │
-                 │ntopng   │ │SSH     │  │               │  │          │
-                 └─────────┘ │iperf3  │  │               │  │          │
-                             │Postfix │  │               │  │          │
-                             └────────┘  │               │  │          │
-                                         │               │  │          │
-                          ┌──────────────┴─┐  ┌──────────┴──┴───────┐
-                          │  VLAN 10        │  │  VLAN 20            │
-                          │  RESIDENCIAL    │  │  NEGOCIOS           │
-                          │  10.10.10.0/24  │  │  10.10.20.0/24      │
-                          │  C-R01…C-R10    │  │  C-N01, C-N02       │
-                          └─────────────────┘  └─────────────────────┘
+                    └──┬───────────────────┬────────────────────────┬─────┘
+                       │ em7 (directo)     │ em8 = TRONCO 802.1Q     │
+                  ┌────┴─────┐      ┌──────┴──────────────────────┐  │
+                  │ SRV-NMS  │      │  SW-CORE  ethernet_switch   │  │
+                  │ 10.10.30 │      │  p0 tronco · p1-10 V10      │  │
+                  │ Zabbix   │      │  p11-12 V20 · p13 V40       │  │
+                  │ ★ fuera  │      │  p14-23 reserva             │  │
+                  │ del trunk│      └──┬──────────┬───────────┬───┘  │
+                  └──────────┘    V10  │     V20  │      V40  │      │
+                                  ┌────┴───┐ ┌────┴───┐ ┌─────┴────┐ │
+                                  │ C-R01..│ │ C-N01  │ │SRV-SERV  │ │
+                                  │ C-R10  │ │ C-N02  │ │10.10.40  │ │
+                                  │10.10.10│ │10.10.20│ │DNS·HTTP  │ │
+                                  └────────┘ └────────┘ └──────────┘ │
+                                                                     │
+        ┌────────────────────────────────────────────────────────────┘
+        │ Host Windows: NOC :8081 · Grafana :3000 · GNS3 :3080
 ```
+
+**Las dos decisiones que importan:**
+
+1. **`SRV-NMS` no cuelga del switch.** Está en un puerto dedicado de pfSense
+   (`em7`). Si el switch o el tronco caen, el monitoreo sigue vivo y **reporta** la
+   falla; si estuviera en el switch, moriría con el paciente y no habría evidencia.
+2. **Un solo tronco 802.1Q.** Es lo que permite tener un switch conmutando y a la
+   vez zonas separadas con un router. Verificable con `show vlan` en el switch y
+   `ifconfig` en pfSense.
 
 ## 2. Direccionamiento
 
 ### 2.1 Plan de direccionamiento interno
 
-| VLAN | Nombre | Subred | Gateway | DHhttps rango | Propósito |
-|---|---|---|---|---|---|
-| 10 | RESIDENCIAL | 10.10.10.0/24 | 10.10.10.1 (em8–em17) | .100–.200 | 10 clientes residenciales |
-| 20 | NEGOCIOS | 10.10.20.0/24 | 10.10.20.1 (em18–em19) | .100–.200 | 2 clientes de negocio |
-| 30 | GESTIÓN | 10.10.30.0/24 | 10.10.30.1 (em7) | .100–.200 | NOC, administración SSH |
-| 40 | SERVICIOS | 10.10.40.0/24 | 10.10.40.1 (em6) | .100–.200 | DNS, HTTP, correo, iperf3 |
-| 50 | EXPANSIÓN | 10.10.50.0/24 | 10.10.50.1 | .100–.200 | Reservada (comunidades vecinas) |
+> **Corrección (28-nov-2026).** La tabla anterior listaba cinco VLANs sobre `em3`
+> con gateways en `em8–em17`. La auditoría comprobó que **`$config['vlans'] = []`**:
+> no existía ninguna VLAN. La segmentación real era por `bridge0`/`bridge1` con 12
+> adaptadores en pfSense. El modelo v2 que se implementa sí usa VLAN 802.1Q reales
+> sobre un tronco hacia el switch `SW-CORE`; la VLAN 50 se sustituye por puertos de
+> reserva en el switch.
+
+| VLAN | Nombre | Subred | Gateway | Rango DHCP | Propósito | Interfaz |
+|---|---|---|---|---|---|---|
+| 10 | RESIDENCIAL | 10.10.10.0/24 | 10.10.10.1 | .100–.150 | 10 clientes residenciales | `vlan10` sobre `em8` |
+| 20 | NEGOCIOS | 10.10.20.0/24 | 10.10.20.1 | .100–.120 | 2 clientes de negocio | `vlan20` sobre `em8` |
+| 40 | SERVICIOS | 10.10.40.0/24 | 10.10.40.1 | .100–.150 | DNS, HTTP, correo, iperf3 | `vlan40` sobre `em8` |
+| — | GESTIÓN | 10.10.30.0/24 | 10.10.30.1 | .100–.150 | NOC, administración SSH | `em7` directo |
+| — | *reserva* | — | — | — | Expansión (comunidades vecinas) | puertos `p14`–`p23` del switch |
+
+**La zona de gestión no es una VLAN y es deliberado:** `SRV-NMS` cuelga de un
+puerto dedicado de pfSense (`em7`), fuera del tronco. Así el monitoreo sobrevive a
+la caída del switch y puede reportarla, que es el caso FCAPS *falla de un
+dispositivo*.
 
 ### 2.2 Enlaces WAN
 
@@ -62,7 +86,17 @@ SierraNet Sinaloa opera una red segmentada en cinco zonas (VLAN), con tres prove
 | WAN2 | em3 | 100.64.20.2/30 | 100.64.20.1 | Balanceo — tier 1 |
 | WAN3 | em4 | 100.64.30.2/30 | 100.64.30.1 | Failover — tier 2 |
 
+> **Limitación estructural declarada.** Los cuatro puertos del nodo `NAT-OUT` salen
+> por la **misma NIC Wi-Fi del host**, así que los tres routers ISP comparten un
+> único segmento L2 y su tráfico usa la misma tarjeta. El balanceo es verificable
+> en los contadores y en la conmutación de gateway de pfSense, **no** con una
+> descarga real desde Internet. Se detalla en `docs/inventario.md` §6.
+
 ### 2.3 Reservas DHCP
+
+Estas reservas existen en `configs/clientes/reservas.csv` y se materializan en
+pfSense como `staticmap` en la configuración v2 (`pfsense-v2.php`, sección 5).
+En la versión anterior del laboratorio **no había ninguna `staticmap` configurada**.
 
 | Código | Nombre | Plan | IP | MAC |
 |---|---|---|---|---|
