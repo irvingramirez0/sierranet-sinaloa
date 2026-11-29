@@ -148,10 +148,14 @@ durante la operación del laboratorio.
 |---|---|
 | **Caso** | Ajuste de un limiter o una reserva DHCP |
 | **Procedimiento** | Solicitud → aprobación (Irving) → respaldo `config.xml` → cambio por PHP-CLI → verificación → registro |
-| **Ejecución real** | Migración a interfaces directas aplicada con `conf2.php` + `apply.php` |
-| **Resultado** | 14 interfaces activas, DHCP y reglas aplicadas sin interrupción de gestión |
-| **Evidencias** | `capturas/pfsense/v2-conf.png`, `v2-applied3.png`; commit `feat: pfSense v2 sin switch` |
-| **FCAPS** | **C** gestión de cambios con respaldo y versionado |
+| **Ejecución real** | Migración v2: `SW-CORE` + VLAN 10/20/40 + limiters + 12 reservas, aplicada con `pfsense-v2.php` (idempotente) |
+| **Resultado** | VLANs verificadas con `ifconfig`, 12 `staticmap`, 4 pipes en `dnctl pipe show`, >100 reglas en `pfctl -sr` |
+| **Evidencias** | `Evidencias/configuracion/config-*.xml`, salida de `pf_verify_config.py`, commit `docs(spec): arquitectura v2 aprobada` |
+| **FCAPS** | **C** gestión de cambios con respaldo, versionado y validación automática |
+
+> **Corrección (28-nov-2026).** La ejecución original de este caso usó `conf2.php`,
+> hoy archivado por asignar `10.10.10.1/24` a diez interfaces. El cambio v2 lo
+> sustituye con un script idempotente y un validador que comprueba el resultado.
 
 ---
 
@@ -210,12 +214,17 @@ durante la operación del laboratorio.
 
 | Fase | Función | Acción | Evidencia |
 |---|---|---|---|
-| 1 | **F** — Fallas | Se apaga ISP-A; pfSense conmuta a ISP-B/C | `caso1-failover.png` |
-| 2 | **C** — Configuración | Se ajusta una reserva DHCP durante la incidencia, con respaldo previo | commit `configs/pfsense/conf2.php` |
-| 3 | **A** — Consumo | ntopng muestra la migración de tráfico al proveedor de respaldo | dashboard ntopng |
+| 1 | **F** — Fallas | Se apaga ISP-A; pfSense conmuta al gateway del grupo | `caso1-failover.png` |
+| 2 | **C** — Configuración | Se ajusta una reserva DHCP durante la incidencia, con `config.xml` respaldado antes | `Evidencias/configuracion/` + commit |
+| 3 | **A** — Consumo | Los contadores por regla y `dnctl` muestran la migración de tráfico al proveedor de respaldo | `pfctl -vvsr`, `dnctl pipe show` |
 | 4 | **P** — Desempeño | La latencia del enlace alterno permanece dentro del umbral (< 80 ms) | ping a ISP-B (0.9 ms) |
-| 5 | **S** — Seguridad | Se verifica que no haya accesos no autorizados durante la falla | `rules-check.png` |
+| 5 | **S** — Seguridad | Se verifica que no haya accesos no autorizados durante la falla | `rules-check.png`, log de pfSense |
 | 6 | Ticket | Se abre **TKT-20261126-001**, se documenta y se cierra | `05-SLA...` §3 |
+
+> **Corrección (28-nov-2026).** La fila 3 decía «ntopng muestra la migración de
+> tráfico». **ntopng no está instalado** y no se puede instalar en este entorno
+> (las VMs no tienen salida a Internet). La evidencia real de consumo son los
+> contadores de `pf` por regla y `dnctl pipe show`.
 
 **Resultado:** un único incidente que exige y demuestra las cinco funciones FCAPS de manera integrada, con evidencias de cada una.
 

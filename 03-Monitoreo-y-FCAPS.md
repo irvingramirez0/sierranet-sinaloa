@@ -156,18 +156,29 @@ Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las
 |---|---|
 | Inventario | `05-SLA-y-Mesa-de-Ayuda.md` §4 + `configs/clientes/reservas.csv` |
 | Configuración documentada | `configs/` (pfSense PHP-CLI, cloud-init, composes) |
-| Respaldos | `config.xml` + configs versionadas |
+| Respaldos | `config.xml` en `Evidencias/configuracion/` + `configs/` versionadas |
 | Registro de cambios | `bitacoras/cambios.md` + commits Git |
-| Control de versiones | Git local, 40+ commits |
+| Control de versiones | Git local, 40+ commits. **La topología (`.gns3`) se versiona desde el 28-nov**; antes estaba en `.gitignore` |
 | Procedimiento de cambio | `05-SLA...` §6 |
 
-**Cambio planificado demostrado:** la migración de switch a interfaces directas, aplicada con `conf2.php` + `apply.php` y registrada en la bitácora.
+**Cambio planificado demostrado:** la migración v2 —de los bridges dentro de
+pfSense a un switch `SW-CORE` con VLAN 802.1Q reales—, planificada en la
+especificación `2026-11-28-arquitectura-v2-design.md` y ejecutada con
+`configs/pfsense/pfsense-v2.php`, con respaldo previo y verificación mediante
+`pf_verify_config.py`.
+
+> **Corrección (28-nov-2026).** La versión anterior de este apartado presentaba como
+> «cambio planificado» la migración aplicada con `conf2.php`, que hoy está
+> **archivado** en `configs/pfsense/retirados/` porque asignaba `10.10.10.1/24` a
+> diez interfaces distintas. Además, el proyecto **no tenía ningún `config.xml`
+> respaldado**: el requisito de respaldos no estaba cubierto.
 
 ### 4.3 A — Accounting Management
 
 | Métrica | Fuente en este laboratorio |
 |---|---|
-| Consumo por cliente | Limiters de pfSense por IP |
+| Consumo por cliente | Reglas de firewall con limiter por IP (`pfctl -vvsr`) |
+| Cola y descartes por plan | `dnctl queue show` |
 | Tráfico por segmento | Contadores de interfaz en pfSense |
 | Utilización de enlaces | `pfctl -si` y estadísticas de interfaz |
 | Uso de proveedores | Contadores por gateway (LOADBALANCE) |
