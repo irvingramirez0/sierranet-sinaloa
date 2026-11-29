@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""
+SierraNet NOC — dashboard funcional sin dependencias externas.
+Sirve en el puerto 8081 con las 3 vistas exigidas:
+  1. Estado general (interfaces, WANs, servicios)
+  2. Mapa de topología
+  3. Alertas y métricas
+Uso: python3 noc.py
+"""
+import json
+import os
+import socket
+import subprocess
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PFSENSE = "10.10.40.1"
+SERVER = "10.10.40.10"
+PORTS = {"pfSense HTTPS": (PFSENSE, 443), "pfSense SSH": (PFSENSE, 22)}
+INTERFACES = [
+    ("WAN1-ISP-A", "em2", "100.64.10.2"),
+    ("WAN2-ISP-B", "em3", "100.64.20.2"),
+    ("WAN3-ISP-C", "em4", "100.64.30.2"),
+    ("GESTION", "em7", "10.10.30.1"),
+    ("SERVICIOS", "em6", "10.10.40.1"),
+    ("C-R01", "em8", "10.10.10.1"),
+    ("C-R09", "em16", "10.10.10.1"),
+    ("C-N01", "em18", "10.10.20.1"),
+]
+ISP_GATEWAYS = [("ISP-A", "100.64.10.1"), ("ISP-B", "100.64.20.1"), ("ISP-C", "100.64.30.1")]
+
+state = {"history": [], "started": time.time()}
+
+
+def ping(host, count=1, timeout=2):
+    """Ping sin depender de permisos."""
+    try:
+        r = subprocess.run(["ping", "-c", str(count), "-W", str(timeout), host],
+                           capture_output=True, timeout=10)
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
+def port_open(host, port, timeout=2):
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+def latency(host):
+    try:
+        r = subprocess.run(["ping", "-c", "3", "-W", "2", host],
+                           capture_output=True, text=True, timeout=15)
+        for line in r.stdout.split("\n"):
+            if "rtt min/avg/max" in line or "round-trip" in line:
+                return line.split("=")[1].strip().split("/")[1] + " ms"
+    except Exception:
+        pass
+    return "—"
+
+
+def collect():
+    wans = []
+    for name, ip in ISP_GATEWAYS:
+        up = ping(ip)
+        wans.append({"name": name, "ip": ip, "up": up, "latency": latency(ip) if up else "—"})
+    ifaces = [{"name": n, "dev": d, "ip": ip, "up": ping(ip)} for n, d, ip in INTERFACES]
+    services = [{"name": k, "host": h, "port": p, "up": port_open(h, p)} for k, (h, p) in PORTS.items()]
+    svc_local = {"HTTP NOC": True, "SNMP": port_open("127.0.0.1", 161, 1)}
+    data = {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "uptime_s": int(time.time() - state["started"]),
+        "wans": wans,
+        "interfaces": ifaces,
+        "services": services,
+        "local": svc_local,
+        "alerts": [],
+    }
+    for w in wans:
+        if not w["up"]:
+            data["alerts"].append({"sev": "CRITICA", "msg": f"Enlace {w['name']} caido ({w['ip']})"})
+    for i in ifaces:
+        if not i["up"]:
+            data["alerts"].append({"sev": "ALTA", "msg": f"Interfaz {i['name']} sin respuesta"})
+    for s in services:
+        if not s["up"]:
+            data["alerts"].append({"sev": "MEDIA", "msg": f"Servicio {s['name']} no accesible"})
+    state["history"].append({"ts": data["ts"], "alerts": len(data["alerts"])})
+    state["history"] = state["history"][-60:]
+    return data
+
+
+PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<title>SierraNet NOC</title><meta http-equiv="refresh" content="15">
+<style>
+:root{{--bg:#0b1220;--card:#131c2e;--fg:#e6edf7;--muted:#8b9bb4;--ok:#2ecc71;--bad:#e74c3c;
+--warn:#f39c12;--accent:#0ea5e9}}
+*{{box-sizing:border-box}}
+body{{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}}
+header{{padding:18px 26px;background:linear-gradient(90deg,#0a1526,#13233d);
+border-bottom:1px solid #1e2b42;display:flex;justify-content:space-between;align-items:center}}
+h1{{margin:0;font-size:21px;letter-spacing:.4px}}
+h1 span{{color:var(--accent)}}
+.meta{{color:var(--muted);font-size:13px;text-align:right}}
+main{{padding:22px 26px;display:grid;gap:20px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}}
+.card{{background:var(--card);border:1px solid #1e2b42;border-radius:12px;padding:16px 18px}}
+.card h2{{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}}
+.row{{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1a2438}}
+.row:last-child{{border:0}}
+.dot{{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}}
+.up{{background:var(--ok);box-shadow:0 0 8px var(--ok)}}
+.down{{background:var(--bad);box-shadow:0 0 8px var(--bad)}}
+.mono{{font-family:ui-monospace,Consolas,monospace;color:var(--muted);font-size:13px}}
+.alert{{padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:14px}}
+.sev-CRITICA{{background:#3a1414;border-left:4px solid var(--bad)}}
+.sev-ALTA{{background:#3a2a10;border-left:4px solid var(--warn)}}
+.sev-MEDIA{{background:#1a2a3a;border-left:4px solid var(--accent)}}
+.none{{color:var(--ok);font-weight:600}}
+.topo{{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.75;
+white-space:pre;color:#c7d6ea;overflow-x:auto}}
+.big{{font-size:30px;font-weight:700}}
+</style></head><body>
+<header><h1>SierraNet <span>NOC</span></h1>
+<div class="meta">{ts} · uptime {uptime}<br>auto-refresh 15 s</div></header>
+<main>
+<div class="grid">
+  <div class="card"><h2>1 · Estado general — Enlaces WAN</h2>{wans}</div>
+  <div class="card"><h2>1 · Estado general — Servicios</h2>{services}</div>
+  <div class="card"><h2>1 · Estado general — Disponibilidad</h2>
+    <div class="row"><span>WANs arriba</span><span class="big">{wan_up}/{wan_total}</span></div>
+    <div class="row"><span>Interfaces arriba</span><span class="big">{if_up}/{if_total}</span></div>
+    <div class="row"><span>Alertas vigentes</span><span class="big">{nalerts}</span></div>
+  </div>
+</div>
+<div class="card"><h2>2 · Mapa de topología</h2>
+<div class="topo">   ISP-A            ISP-B            ISP-C
+ 100.64.10.1/30   100.64.20.1/30   100.64.30.1/30
+      |                |                |
+      \\________________|________________/
+                       |
+            +-----------------------+
+            |   pfSense CE 2.7.2    |
+            |  NAT · FW · LB · DHCP |
+            +-----------+-----------+
+                        |
+   +----------+---------+---------+----------+
+   |          |                   |          |
+ VLAN 10    VLAN 20            VLAN 30    VLAN 40
+ RESIDENCIAL NEGOCIOS          GESTION   SERVICIOS
+ 10 clientes 2 clientes         NOC       DNS/HTTP
+</div></div>
+<div class="grid">
+  <div class="card"><h2>3 · Alertas vigentes</h2>{alerts}</div>
+  <div class="card"><h2>3 · Métricas operativas — Interfaces</h2>{ifaces}</div>
+</div>
+</main></body></html>"""
+
+
+def render(d):
+    def row(name, ok, extra=""):
+        cls = "up" if ok else "down"
+        return (f'<div class="row"><span><span class="dot {cls}"></span>{name}</span>'
+                f'<span class="mono">{extra}</span></div>')
+    wans = "".join(row(f"{w['name']} · {w['ip']}", w["up"], w["latency"]) for w in d["wans"])
+    services = "".join(row(f"{s['name']} · {s['host']}:{s['port']}", s["up"], "abierto" if s["up"] else "cerrado")
+                       for s in d["services"])
+    ifaces = "".join(row(f"{i['name']} ({i['dev']})", i["up"], i["ip"]) for i in d["interfaces"])
+    if d["alerts"]:
+        alerts = "".join(f'<div class="alert sev-{a["sev"]}"><b>{a["sev"]}</b> — {a["msg"]}</div>'
+                         for a in d["alerts"])
+    else:
+        alerts = '<div class="row"><span class="none">✓ Sin alertas — todos los sistemas operativos</span></div>'
+    up = lambda xs: sum(1 for x in xs if x["up"])
+    return PAGE.format(
+        ts=d["ts"],
+        uptime=f"{d['uptime_s']//3600}h{(d['uptime_s']%3600)//60}m",
+        wans=wans, services=services, ifaces=ifaces, alerts=alerts,
+        wan_up=up(d["wans"]), wan_total=len(d["wans"]),
+        if_up=up(d["interfaces"]), if_total=len(d["interfaces"]),
+        nalerts=len(d["alerts"]),
+    )
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/api/status":
+            body = json.dumps(collect(), indent=1).encode()
+            ctype = "application/json"
+        else:
+            body = render(collect()).encode()
+            ctype = "text/html; charset=utf-8"
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("NOC_PORT", "8081"))
+    print(f"SierraNet NOC en http://0.0.0.0:{port}")
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

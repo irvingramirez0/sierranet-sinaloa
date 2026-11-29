@@ -16,15 +16,15 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-PFSENSE = "10.10.40.1"
+PFSENSE = "10.10.30.1"
 SERVER = "10.10.40.10"
 PORTS = {"pfSense HTTPS": (PFSENSE, 443), "pfSense SSH": (PFSENSE, 22)}
 INTERFACES = [
-    ("WAN1-ISP-A", "em2", "100.64.10.2"),
-    ("WAN2-ISP-B", "em3", "100.64.20.2"),
-    ("WAN3-ISP-C", "em4", "100.64.30.2"),
+    ("WAN1ISPA", "em2", "100.64.10.2"),
+    ("WAN2ISPB", "em3", "100.64.20.2"),
+    ("WAN3ISPC", "em4", "100.64.30.2"),
     ("GESTION", "em7", "10.10.30.1"),
-    ("SERVICIOS", "em6", "10.10.40.1"),
+    ("VLAN40SRV", "em6", "10.10.40.1"),
     ("C-R01", "em8", "10.10.10.1"),
     ("C-R09", "em16", "10.10.10.1"),
     ("C-N01", "em18", "10.10.20.1"),

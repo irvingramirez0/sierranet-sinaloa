@@ -1,0 +1,97 @@
+{
+  "_leer": "Fuente de verdad del direccionamiento de SierraNet. verify_ipam.py valida el laboratorio contra este archivo. Cualquier IP nueva debe anadirse aqui ANTES de configurarla.",
+
+  "reservados": [
+    {"cidr": "0.0.0.0/8", "motivo": "no enrutable"},
+    {"cidr": "10.0.2.0/24", "motivo": "NAT interno de QEMU (eth1 de SRV-NMS y de las VMs)"},
+    {"cidr": "10.102.56.0/22", "motivo": "Wi-Fi del host Windows"},
+    {"cidr": "100.64.0.0/10", "motivo": "CGNAT: SOLO se usa en las WAN del ISP, nunca en LAN"},
+    {"cidr": "127.0.0.0/8", "motivo": "loopback"},
+    {"cidr": "169.254.0.0/16", "motivo": "APIPA"},
+    {"cidr": "192.168.56.0/24", "motivo": "VirtualBox Host-Only"},
+    {"cidr": "192.168.99.0/24", "motivo": "VirtualBox Host-Only que usa GNS3 para MGMT-HOST"},
+    {"cidr": "224.0.0.0/4", "motivo": "multicast"},
+    {"cidr": "240.0.0.0/4", "motivo": "reservado"}
+  ],
+
+  "puertos_reservados": [
+    {"rango": "5000-10000", "motivo": "rango de consolas de GNS3 (gns3_server.ini)"},
+    {"rango": "10000-20000", "motivo": "rango UDP de enlaces de GNS3 (gns3_server.ini)"},
+    {"rango": "3080", "motivo": "API del servidor GNS3"},
+    {"rango": "5900-5906", "motivo": "VNC de QEMU en GNS3"},
+    {"rango": "28080", "motivo": "hostfwd al frontend de Zabbix (NIC inyectado)"},
+    {"rango": "10050-10051", "motivo": "agente y server de Zabbix (dentro del rango UDP de GNS3: vigilar)"},
+    {"rango": "161", "motivo": "SNMP"},
+    {"rango": "22", "motivo": "SSH"},
+    {"rango": "53", "motivo": "DNS"}
+  ],
+
+  "dispositivos": [
+    {
+      "device": "PFSENSE", "iface": "em2", "ip": "100.64.10.2", "pfx": 30,
+      "rol": "WAN1 enlace ISP-A", "gateway": "100.64.10.1", "nota": "CGNAT intencional"
+    },
+    {
+      "device": "PFSENSE", "iface": "em3", "ip": "100.64.20.2", "pfx": 30,
+      "rol": "WAN2 enlace ISP-B", "gateway": "100.64.20.1", "nota": "CGNAT intencional"
+    },
+    {
+      "device": "PFSENSE", "iface": "em4", "ip": "100.64.30.2", "pfx": 30,
+      "rol": "WAN3 enlace ISP-C", "gateway": "100.64.30.1", "nota": "CGNAT intencional"
+    },
+    {
+      "device": "PFSENSE", "iface": "em7", "ip": "10.10.30.1", "pfx": 24,
+      "rol": "LAN de gestion", "nota": "sin gateway: es el router"
+    },
+    {
+      "device": "PFSENSE", "iface": "bridge0 (em8-em17)", "ip": "10.10.10.1", "pfx": 24,
+      "rol": "LAN residencial (segmento unico, 10 clientes)", "nota": "bridged"
+    },
+    {
+      "device": "PFSENSE", "iface": "bridge1 (em18-em19)", "ip": "10.10.20.1", "pfx": 24,
+      "rol": "LAN negocios (2 clientes)", "nota": "bridged"
+    },
+    {
+      "device": "PFSENSE", "iface": "em6", "ip": "10.10.40.1", "pfx": 24,
+      "rol": "LAN de servicios"
+    },
+
+    {"device": "ISP-A", "iface": "eth0", "ip": "100.64.10.1", "pfx": 30, "rol": "router ISP-A"},
+    {"device": "ISP-B", "iface": "eth0", "ip": "100.64.20.1", "pfx": 30, "rol": "router ISP-B"},
+    {"device": "ISP-C", "iface": "eth0", "ip": "100.64.30.1", "pfx": 30, "rol": "router ISP-C"},
+
+    {"device": "SRV-NMS", "iface": "eth0", "ip": "10.10.30.10", "pfx": 24,
+     "rol": "Zabbix 7.0.32 LTS", "gateway": "10.10.30.1"},
+    {"device": "SRV-SERVICIOS", "iface": "eth0", "ip": "10.10.40.10", "pfx": 24,
+     "rol": "DNS/HTTP/SSH", "gateway": "10.10.40.1"}
+  ],
+
+  "clientes": [
+    {"device": "C-R01", "ip": "10.10.10.101", "mac": "02:00:00:00:10:01", "plan": "Hogar", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em8"},
+    {"device": "C-R02", "ip": "10.10.10.102", "mac": "02:00:00:00:10:02", "plan": "Hogar", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em9"},
+    {"device": "C-R03", "ip": "10.10.10.103", "mac": "02:00:00:00:10:03", "plan": "Hogar", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em10"},
+    {"device": "C-R04", "ip": "10.10.10.104", "mac": "02:00:00:00:10:04", "plan": "Hogar", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em11"},
+    {"device": "C-R05", "ip": "10.10.10.105", "mac": "02:00:00:00:10:05", "plan": "Hogar", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em12"},
+    {"device": "C-R06", "ip": "10.10.10.106", "mac": "02:00:00:00:10:06", "plan": "Hogar", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em13"},
+    {"device": "C-R07", "ip": "10.10.10.107", "mac": "02:00:00:00:10:07", "plan": "HogarPlus", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em14"},
+    {"device": "C-R08", "ip": "10.10.10.108", "mac": "02:00:00:00:10:08", "plan": "HogarPlus", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em15"},
+    {"device": "C-R09", "ip": "10.10.10.109", "mac": "02:00:00:00:10:09", "plan": "Comunidad", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em16"},
+    {"device": "C-R10", "ip": "10.10.10.110", "mac": "02:00:00:00:10:10", "plan": "Comunidad", "segmento_ip": "10.10.10.1", "segmento_pfx": 24, "puerto": "em17"},
+    {"device": "C-N01", "ip": "10.10.20.101", "mac": "02:00:00:00:20:01", "plan": "Negocio", "segmento_ip": "10.10.20.1", "segmento_pfx": 24, "puerto": "em18"},
+    {"device": "C-N02", "ip": "10.10.20.102", "mac": "02:00:00:00:20:02", "plan": "Negocio", "segmento_ip": "10.10.20.1", "segmento_pfx": 24, "puerto": "em19"}
+  ],
+
+  "pools_dhcp": [
+    {"interface": "opt3 (bridge0)", "segmento": "10.10.10.0/24", "desde": "10.10.10.100", "hasta": "10.10.10.200"},
+    {"interface": "opt13 (bridge1)", "segmento": "10.10.20.0/24", "desde": "10.10.20.100", "hasta": "10.10.20.200"},
+    {"interface": "lan", "segmento": "10.10.30.0/24", "desde": "10.10.30.100", "hasta": "10.10.30.200"},
+    {"interface": "opt1", "segmento": "10.10.40.0/24", "desde": "10.10.40.100", "hasta": "10.10.40.200"}
+  ],
+
+  "obsoleto": [
+    {"ip": "10.10.30.250", "motivo": "switch VLAN eliminado de la topologia; solo aparece en configs/switch/setup-switch.sh"},
+    {"ip": "10.10.50.1", "motivo": "VLAN 50 de expansion documentada pero no implementada"},
+    {"ip": "10.10.50.0/24", "motivo": "VLAN 50 de expansion documentada pero no implementada"},
+    {"ip": "10.0.2.15", "motivo": "IP que asigna el NAT de QEMU a eth1 de SRV-NMS; NO es direccionamiento del ISP"}
+  ]
+}

@@ -4,9 +4,15 @@ gns3/images/**/*.img
 gns3/images/**/*.qcow2
 gns3/images/**/*.gz
 gns3/images/**/*.md5sum
-gns3/projects/
 gns3/configs/
 gns3/appliances/*.gns3a
+
+# Del proyecto GNS3 SÍ se versiona la definición de topología (.gns3):
+# es el unico artefacto que reproduce el laboratorio. Los qcow2 y los logs
+# no se versionan porque son binarios y se regeneran.
+gns3/projects/*/project-files/
+gns3/projects/*/*.pcap
+!gns3/projects/*/*.gns3
 
 # Python
 __pycache__/
@@ -33,3 +39,10 @@ configs/ssh/sierranet_ed25519
 # GNS3 firmware
 *.fd
 *.fd.md5sum
+
+# Capturas de diagnostico temporal (no son evidencia final)
+cap/
+
+# Respaldos binarios de VM (no versionar; van a mano en respaldos/)
+respaldos/*.qcow2
+respaldos/**/*.qcow2

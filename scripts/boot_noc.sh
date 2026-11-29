@@ -94,5 +94,35 @@ for i in $(seq 1 60); do
 done
 [ "$OK" = "0" ] && echo "  AVISO: Zabbix no responde aun; revisa 'systemctl is-active mysqld' en la consola (5906)"
 
+sep "6. Clientes (10 VPCS)"
+# Los VPCS arrancan despues de pfSense y del NMS para que los puertos de
+# consola no esten tomados por los proxies del servidor GNS3.
+# Se usa tandas.py (nunca "start_clients.py": ese archivo no existe).
+python "$REPO/scripts/tandas.py" --start D --wait 180 || echo "  AVISO: la tanda D no arranco completa"
+
+sep "6a. Direccionamiento de los VPCS"
+# clients.py lee reservas.csv y aplica "ip <ip>/24 <gw>" por la consola real
+# del nodo (la obtiene por API). Antes este paso apuntaba a un archivo
+# inexistente y los clientes se quedaban sin IP.
+python "$REPO/scripts/clients.py" --apply || echo "  AVISO: no se pudieron aplicar las IPs a los VPCS"
+
+sep "6b. Control de VPCS"
+# CORRECCION (auditoria 2026-11-28): la version anterior de este script abortaba
+# si habia mas de 10 procesos vpcs.exe, dando por hecho que los duplicados eran
+# un fallo. NO LO ES: GNS3 2.2.61 lanza DOS procesos por nodo, uno se queda con
+# el socket UDP (por donde viaja el trafico via ubridge) y el otro con el TCP de
+# la consola. Matar "el sobrante" rompe el ping al 100 % de perdida.
+#
+# El chequeo correcto no es contar procesos, sino comprobar que cada nodo tiene
+# un proceso con socket UDP. Eso es lo que hace vpcs_diag.ps1 (solo lectura).
+if [ -f "$REPO/scripts/vpcs_diag.ps1" ]; then
+  echo "  diagnostico de sockets (solo lectura):"
+  powershell -NoProfile -File "$REPO/scripts/vpcs_diag.ps1" 2>/dev/null | tail -20
+else
+  NV=$(powershell -NoProfile -Command "(Get-Process vpcs -ErrorAction SilentlyContinue | Measure-Object).Count" | tr -d '[:space:]')
+  echo "  procesos vpcs: ${NV:-0} (esperado ~2 por nodo: uno UDP, uno consola)"
+fi
+echo "  NOTA: no ejecutar dedupe_vpcs.ps1 ni vpcs_dedupe.ps1 (retirados)."
+
 sep "FIN"
 echo "Captura las vistas con: python $REPO/scripts/zabbix_capture.py"
