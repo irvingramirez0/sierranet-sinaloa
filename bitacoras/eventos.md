@@ -75,3 +75,27 @@
 - El nodo cloud de GNS3 no entrega tráfico bidireccional con el host → administración por consola VNC y PHP-CLI.
 - El switch VLAN-aware se sustituyó por interfaces directas (decisión documentada).
 - Las capturas del NOC en vivo dependen de la disponibilidad de SRV-NMS.
+
+---
+
+## 2026-11-28 20:00–21:00 — Auditoría de arquitectura y parada limpia
+
+| Hora | Evento | Resultado |
+|---|---|---|
+| 20:35 | Respaldo de `.gns3`, `ipam.json`, `reservas.csv`, `noc.py`, `bridge3.php` | `respaldos/2026-11-28/`, 5 archivos |
+| 20:36 | Inventario de procesos huérfanos | 20 `vpcs` (205 MB) + 17 `ubridge` (~200 MB) |
+| 20:37 | `POST /projects/<uuid>/close` | Liberó **todos** los procesos: 0 `vpcs`, 0 `ubridge`, 0 `qemu` |
+| 20:40 | Reescritura de `ESTADO-Y-REANUDACION.md` | Estado medido y procedimiento de arranque |
+| 20:45 | Corrección de `noc.py` | IP de pfSense y nombres de interfaz |
+| 20:50 | `ipam.json` al modelo v2 + `verify_ipam.py` | 17 OK, 0 errores |
+| 21:00 | Revisión de `pfsense-v2.php` | 4 defectos propios detectados y corregidos |
+
+**Observación:** cerrar el proyecto con la API es más limpio que matar procesos por
+nombre. Los 20 procesos `vpcs` y los 17 `ubridge` desaparecieron sin intervención
+manual, lo que confirma que el "problema de zombis" era en realidad un cierre
+incompleto del proyecto.
+
+**Corrección de un diagnóstico previo:** `boot_noc.sh` abortaba cuando contaba más
+de 10 procesos `vpcs`. Esa comprobación partía de una premisa falsa y habría
+bloqueado un laboratorio perfectamente sano. Sustituida por `vpcs_diag.ps1`, que
+comprueba lo que importa: que cada nodo tenga un proceso con socket UDP.
