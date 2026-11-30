@@ -453,6 +453,72 @@ def check_seeds_cloudinit(esq: dict) -> list[str]:
     return fallos
 
 
+# --- 10. el router en marcha -------------------------------------------------
+
+def leer_vga(c) -> str:
+    """Texto exacto de la consola del invitado, sin OCR.
+
+    Vuelca por el monitor QEMU el bufer de texto de la VGA (0xb8000, 80x25,
+    un caracter ASCII y un atributo por celda). Es lo que la pantalla MUESTRA,
+    sin recortes ni lectura optica: el 29-nov se diagnosticaron "bugs del XML"
+    sobre lineas truncadas por la consola.
+    """
+    destino = RAIZ / "cap" / "_vga.bin"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    if destino.exists():
+        destino.unlink()
+    ruta = str(destino).replace("\\", "/")
+    c.comando_monitor(f"pmemsave 0xb8000 4000 {ruta}", espera=1.0)
+    if not destino.exists():
+        return ""
+    d = destino.read_bytes()
+    destino.unlink()
+    filas = []
+    for fila in range(0, 4000, 160):
+        filas.append("".join(
+            chr(d[i]) if 32 <= d[i] < 127 else " "
+            for i in range(fila, min(fila + 160, len(d)), 2)).rstrip())
+    return "\n".join(filas)
+
+
+def check_vivo() -> list[str]:
+    """Lee el md5 real de /cf/conf/config.xml en el router y lo compara.
+
+    pf_comparar_config.py NO compara nada: imprime el md5 del host, hace una
+    captura y pide que lo mires a ojo. Aqui se lee el md5 del router del bufer
+    de texto de su consola y se compara en Python, sin OCR. La captura se deja
+    igualmente como evidencia.
+    """
+    import hashlib
+    try:
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        from canal import Canal
+    except Exception as e:
+        return [f"no se pudo cargar canal.py: {e}"]
+
+    esperado = hashlib.md5(XML.read_bytes()).hexdigest()
+    try:
+        c = Canal("PFSENSE")
+        c.shell("clear", pausa=0.55, espera=0.8)
+        c.shell("md5 /cf/conf/config.xml", pausa=0.55, espera=4.0)
+        texto = leer_vga(c)
+        destino = c.captura("cap/v4_vivo_md5.png")
+    except SystemExit as e:
+        return [f"el router no responde (¿detenido?): {e}"]
+
+    m = re.search(r"MD5 \(/cf/conf/config\.xml\) = ([0-9a-f]{32})", texto)
+    if m is None:
+        return [f"no se pudo leer el md5 del router en su consola; "
+                f"revisa {destino}"]
+    obtenido = m.group(1)
+    if obtenido != esperado:
+        return [f"el config del router NO es el del host: router {obtenido}, "
+                f"host {esperado} (captura: {destino})"]
+
+    print(f"        md5 del router: {obtenido} (captura: {destino})")
+    return []
+
+
 # --- main -------------------------------------------------------------------
 
 def main() -> int:
@@ -488,6 +554,9 @@ def main() -> int:
         ("ping -c en Windows", check_ping_c(SCRIPTS)),
         ("seeds de cloud-init", check_seeds_cloudinit(esq)),
     ]
+
+    if a.vivo:
+        cheques.append(("router en marcha", check_vivo()))
 
     todos = []
     for nombre, fallos in cheques:
