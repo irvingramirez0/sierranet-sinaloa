@@ -1,5 +1,5 @@
 {
- "md5": "68a163aee1aa8ba6d61744e29a4c5eb9",
+ "md5": "c1aa976fe4a8ec0a654aa183f85f5a0c",
  "reservados": [
   {
    "cidr": "0.0.0.0/8",
@@ -55,7 +55,8 @@
   "NOC: fuente de datos": "API de Zabbix por el reenvío 28080",
   "Zabbix web (reenvío)": "28080",
   "Grafana": "30001",
-  "Grupo de gateway por defecto": "SIERRANET_LOADBALANCE"
+  "Grupo de gateway por defecto": "SIERRANET_LOADBALANCE",
+  "SNMP: interfaz de escucha": "lan"
  },
  "subredes": [
   {

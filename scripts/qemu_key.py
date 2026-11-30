@@ -56,6 +56,15 @@ SHIFTED = {
 
 
 def tecla(ch: str) -> str | None:
+    # Compatibilidad con los nombres de evento del monitor QEMU. Sin esto,
+    # no habia forma de enviar ctrl-c, y ctrl-c es la unica tecla que saca a
+    # `more` (el paginador de FreeBSD) cuando ha secuestrado el teclado: el
+    # prompt deja de ejecutar ordenes aunque las letras se vean en pantalla.
+    if ch in ("ctrl-c", "ctrl-u", "ctrl-d", "ctrl-z", "ctrl-l", "ctrl-a",
+              "ctrl-e", "ctrl-w", "ctrl-r", "esc", "tab", "backspace",
+              "delete", "ret", "spc", "up", "down", "left", "right",
+              "home", "end", "pgup", "pgdn", "kp_enter"):
+        return ch
     if ch.isdigit():
         return ch
     if ch.isalpha():

@@ -102,6 +102,57 @@ del socket. C-R01 funcionó en una iteración y dejó de responder tras el reini
 Es una limitación del entorno de virtualización, no de la configuración de red.
 Los servidores, ISPs y el propio NMS se monitorean con datos reales.
 
+### Incidencia resuelta (2026-11-30): SNMP no escuchaba aunque bsnmpd corría
+
+**Síntoma.** Zabbix reportaba `cannot retrieve OID ... from [[10.10.30.1]:161]:
+timed out`. En el router, `pgrep bsnmpd` **sí** encontraba el proceso, así que
+parecía un problema de red o de ACL. No lo era.
+
+**Causa raíz, en dos capas.**
+
+1. `<snmpd>` del `config.xml` no tenía `<bindip>`. pfSense abre UDP/161 solo si
+   ese campo existe (`up.inc:4039-4043` migra el viejo `bindlan` a `bindip`), y
+   su valor es el **nombre lógico** de la interfaz (`lan`), no una IP.
+2. Aun con `<bindip>`, el archivo efectivo `/var/etc/snmpd.conf` seguía sin la
+   línea que abre el socket de red. Tenía únicamente
+   `begemotSnmpdLocalPortStatus."/var/run/snmpd.sock" = 1` — el socket local,
+   que explica por qué el proceso vivía sin escuchar en la red. Faltaba
+   `begemotSnmpdPortStatus."<ip>".161 = 1`. Además traía
+   `begemotSnmpdCommunityDisable = 1` y `begemotSnmpdCommunityString.0.1 =
+   $(read)` (lee de stdin, queda vacía).
+
+**Arreglo.**
+
+- `ESQUEMA.md` §1 declara `SNMP: interfaz de escucha = lan`;
+  `gen_pfsense_config.py` la escribe como `<bindip>` y `verificar_todo.py` la
+  comprueba (`check_snmp`, 6 tests: sin bindip, bindip con IP, comunidad
+  distinta, sin enable, sin sección).
+- `scripts/pf_fix_snmp.sh` escribe `/etc/snmpd.conf` completo — puerto,
+  comunidad, `CommunityDisable = 0` y los módulos `pf`/`netgraph`/`hostres` — y
+  reinicia bsnmpd. Se ejecuta desde un ISO montado, sin teclear en la consola.
+
+**Verificado en vivo.** `sockstat`: `root bsnmpd 88848 7 udp4 *:161 *:*`.
+Zabbix: `snmp_available = 1` y `zabbix[host,snmp,available] = 1`; llegan datos
+reales (`pfsense.rules.count = 100`, `pfsense.pf.status = 1`,
+`pfsense.state.table.count = 12`).
+
+**Reparación de la plantilla.** El LLD `Network interfaces discovery` de
+`PFSense by SNMP` estaba guardado como *dependent item* (`type=18`) con
+`snmp_oid` vacío y `delay=0`, un valor que la propia API rechaza
+(`value must be 0`): por eso **nunca se ejecutó** (`lastclock`, `nextcheck` en
+NULL). Se corrigió en la plantilla a SNMP walk (`type=20`) con
+`discovery[{#IFDESCR},…,{#IFNAME},…,{#IFALIAS},…]`; `{#SNMPINDEX}` lo añade
+Zabbix y **no** debe declararse. Las dependencias del host se regeneraron
+desconectando y reconectando la plantilla: los items pasaron de 0 a 21 con dato.
+
+**Límite que queda, declarado.** Los 4 items `*.walk` de la plantilla siguen con
+`nextcheck = NULL` pese a que el resto de items SNMP del mismo host sí se
+ejecutan; `task.create` los acepta pero el servidor no los encola. Por eso los 26
+prototipos *dependent* (que consume `net.if.walk`) todavía no producen items por
+interfaz, y el NOC sigue mostrando el estado de la red sin esas métricas. No se
+oculta: el NOC declara `fuente: zabbix` y muestra lo que hay.
+
+
 ## 2. Las tres vistas del NOC
 
 ### Vista 1 — Estado general de la red

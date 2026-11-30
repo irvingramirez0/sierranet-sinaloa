@@ -42,6 +42,7 @@ configs/ssh/sierranet_ed25519
 
 # Capturas de diagnostico temporal (no son evidencia final)
 cap/
+Evidencias/tmp/
 
 # Respaldos binarios de VM (no versionar; van a mano en respaldos/)
 respaldos/*.qcow2

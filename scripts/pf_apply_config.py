@@ -150,10 +150,20 @@ def main() -> int:
     print("   Si no coincide, este script NO debe recargar: el archivo es otro.")
     print("   (La comprobacion automatica se hace con --apply tras confirmar.)")
 
-    print("6) borrar el cache y recargar")
+    print("6) borrar el cache y aplicar la config")
     c.shell("rm /tmp/config.cache", pausa=0.55, espera=1.0)
-    c.shell("cd /etc", pausa=0.55, espera=1.0)
-    c.shell("./rc.reload_all", pausa=0.55, espera=60.0)
+    # OJO: /etc/rc.reload_all NO EXISTE en pfSense CE 2.7.2 (verificado en el
+    # router el 2026-11-30: "/etc/rc.reload_all: Command not found"; en /etc
+    # solo hay el binario /etc/rc). El script anterior hacia `cd /etc` y
+    # `./rc.reload_all`, que fallaba en silencio: la config se copiaba pero
+    # NUNCA se aplicaba, y el sintoma era identico a "el XML esta mal".
+    #
+    # Tampoco basta reiniciar php-fpm: snmpd sigue con /var/etc/snmpd.conf
+    # viejo. Lo que SI relee todo es reiniciar el sistema; para no depender
+    # de teclas, se hace por monitor con `system_reset`.
+    print("   (system_reset por monitor: relee /cf/conf/config.xml al arrancar)")
+    c.comando_monitor("system_reset", espera=3.0)
+    print("   -> el router tarda ~2 min en volver; espera antes de verificar")
     c.captura("cap/v2/apply_reload.png")
 
     print("\n6) verificar que pfSense NO reescribio el config")

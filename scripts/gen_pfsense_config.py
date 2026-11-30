@@ -84,6 +84,7 @@ class Tablas:
     gestion_prefijo: str
     gestion_descr: str
     snmp: str
+    snmp_bindip: str
     dns: str
     hostname: str
     dominio: str
@@ -128,6 +129,16 @@ def construir_tablas(esq: dict) -> Tablas:
 
     snmp = next(c["contrasena"] for c in esq["credenciales"]
                 if "SNMP" in c["sistema"])
+    # Interfaz logica donde bsnmpd abre UDP/161 (campo <bindip>).
+    snmp_bindip = esq["identificadores"]["SNMP: interfaz de escucha"]
+    # El bindip es un NOMBRE LOGICO de interfaz, no una IP ni un emN: pfSense
+    # busca la interfaz por esa clave en $config['interfaces']. Si se escribe
+    # la IP, bsnmpd arranca pero no abre el puerto.
+    if not any(s["if_logica"] == snmp_bindip for s in esq["subredes"]):
+        raise SystemExit(
+            f'ESQUEMA.md: "SNMP: interfaz de escucha" = {snmp_bindip!r} no es '
+            f'ninguna interfaz logica de la seccion 2: '
+            f'{[s["if_logica"] for s in esq["subredes"]]}')
     dns = next(d["bind"] for d in esq["dns"]
                if "DNS" in d["servicio"] and " " not in d["bind"])
     hostname, _, dominio = esq["identificadores"]["Dominio interno"].partition(".")
@@ -142,8 +153,8 @@ def construir_tablas(esq: dict) -> Tablas:
         gestion_if=gest["if_fisica"], gestion_ip=gest["ip"],
         gestion_prefijo=str(gest["prefijo"]),
         gestion_descr=gest["descr"] or gest["zona"].upper(),
-        snmp=snmp, dns=dns, hostname=hostname, dominio=dominio,
-        admin_usuario=admin)
+        snmp=snmp, snmp_bindip=snmp_bindip, dns=dns, hostname=hostname,
+        dominio=dominio, admin_usuario=admin)
 
 
 # ---------------------------------------------------------------------------
@@ -414,10 +425,22 @@ def poner_reglas(raiz: ET.Element, t: Tablas) -> None:
 
 
 def poner_snmp(raiz: ET.Element, t: Tablas) -> None:
+    """SNMP v2c escuchando en la interfaz de gestion.
+
+    OJO (bug real, verificado en up.inc:4039-4043):
+        pfSense decide donde abre UDP/161 con $config['snmpd']['bindip'],
+        que guarda el NOMBRE LOGICO de la interfaz ("lan"), no una IP.
+        Sin ese campo, bsnmpd arranca y aparece en pgrep, pero solo abre el
+        socket local /var/run/snmpd.sock (begemotSnmpdLocalPortStatus en
+        /var/etc/snmpd.conf) y nunca crea begemotSnmpdPortStatus.<ip>.161.
+        Sintoma: Zabbix recibe "cannot retrieve OID ... timed out" y los
+        cientos de items de interfaz se quedan sin dato aunque existan.
+    """
     sn = limpiar(raiz, "snmpd")
     txt(sn, "syslocation", "SierraNet Culiacan")
     txt(sn, "syscontact", "Operaciones SierraNet")
     txt(sn, "rocommunity", t.snmp)
+    txt(sn, "bindip", t.snmp_bindip)
     vacio(sn, "enable")
 
 

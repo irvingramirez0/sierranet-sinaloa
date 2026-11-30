@@ -97,6 +97,19 @@ class Canal:
         self.key("ret", pausa)
         time.sleep(espera)
 
+    def desbloquear(self, intentos: int = 3) -> None:
+        """Recupera el teclado si el paginador (`more`) lo ha secuestrado.
+
+        Sintoma tipico: las letras aparecen en pantalla pero nada se ejecuta,
+        porque el enter se lo come el paginador en vez del shell. `q` no
+        siempre basta (el paginador de pfSense no lo respeta cuando la salida
+        llego ya completa); ctrl-c si.
+        """
+        for _ in range(intentos):
+            self.key("ctrl-c", pausa=0.6)
+            time.sleep(0.4)
+        self.key("ret", pausa=1.0)
+
     # -- pantalla -----------------------------------------------------------
     def captura(self, destino: str | pathlib.Path, espera: float = 2.0) -> pathlib.Path:
         destino = pathlib.Path(destino)

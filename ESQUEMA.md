@@ -22,6 +22,13 @@
 | Zabbix web (reenvío) | 28080 |
 | Grafana | 30001 |
 | Grupo de gateway por defecto | SIERRANET_LOADBALANCE |
+| SNMP: interfaz de escucha | lan |
+
+**`SNMP: interfaz de escucha`** es el campo `<bindip>` de `<snmpd>`. pfSense
+solo abre UDP/161 cuando ese campo existe (`up.inc:4039-4043` migra el viejo
+`bindlan` a `bindip`). Sin él, bsnmpd arranca, aparece en `pgrep`, pero deja
+abierto **solo** el socket local `/var/run/snmpd.sock`: Zabbix recibe timeout y
+los 442 items de interfaz se quedan sin dato aunque existan.
 
 ## 2. Subredes
 

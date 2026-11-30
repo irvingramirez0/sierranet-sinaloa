@@ -779,6 +779,46 @@ def check_noc(esq) -> list[str]:
     return fallos
 
 
+def check_snmp(root: ET.Element, esq) -> list[str]:
+    """<snmpd> debe tener bindip y la comunidad del esquema.
+
+    OJO (bug real, verificado en up.inc:4039-4043):
+        pfSense abre UDP/161 solo si $config['snmpd']['bindip'] existe. Sin
+        ese campo bsnmpd arranca y aparece en pgrep, pero deja abierto
+        unicamente /var/run/snmpd.sock. Zabbix recibe timeout en cada item de
+        interfaz y se queda con 442 items sin dato, sin que nada avise.
+
+    El bindip es el NOMBRE LOGICO de la interfaz ("lan"), no una IP ni un emN.
+    """
+    sn = root.find("snmpd")
+    if sn is None:
+        return ["no existe <snmpd>: SNMP no arrancara"]
+
+    fallos = []
+    bindip = (sn.findtext("bindip") or "").strip()
+    if not bindip:
+        fallos.append(
+            "<snmpd> sin <bindip>: bsnmpd arranca pero no abre UDP/161 "
+            "(Zabbix recibe timeout en todos los items de interfaz)")
+    else:
+        logicas = {s["if_logica"] for s in esq["subredes"]}
+        if bindip not in logicas:
+            fallos.append(
+                f"<bindip>{bindip}</bindip> no es una interfaz logica del "
+                f"esquema: debe ser una de {sorted(logicas)}")
+
+    comunidad = (sn.findtext("rocommunity") or "").strip()
+    esperada = next((c["contrasena"] for c in esq["credenciales"]
+                     if "SNMP" in c["sistema"]), None)
+    if esperada and comunidad != esperada:
+        fallos.append(
+            f"<rocommunity> es {comunidad!r}; el esquema declara {esperada!r}")
+
+    if sn.find("enable") is None:
+        fallos.append("<snmpd> sin <enable>: el servicio no arranca")
+    return fallos
+
+
 # --- main -------------------------------------------------------------------
 
 def main() -> int:
@@ -817,6 +857,7 @@ def main() -> int:
         ("seeds de cloud-init", check_seeds_cloudinit(esq)),
         ("md5 de las imagenes", check_md5_imagenes(esq)),
         ("NOC lee de Zabbix", check_noc(esq)),
+        ("SNMP bindip y comunidad", check_snmp(root, esq)),
     ]
 
     if a.vivo:

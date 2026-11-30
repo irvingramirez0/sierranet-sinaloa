@@ -386,3 +386,79 @@ def test_noc_con_zabbix_es_verde(tmp_path, monkeypatch):
         encoding="utf-8")
     monkeypatch.setattr(V, "RAIZ", tmp_path)
     assert V.check_noc(None) == []
+
+
+# --- SNMP -------------------------------------------------------------------
+#
+# Contexto del bug (2026-11-30): Zabbix daba timeout contra 10.10.30.1:161 y
+# 461 de sus 467 items no habian recibido nunca un dato. La causa no era la
+# red: <snmpd> no tenia <bindip>, y sin ese campo bsnmpd solo abre el socket
+# local /var/run/snmpd.sock (up.inc:4039-4043). El proceso SI aparece en
+# pgrep, por eso el fallo parecia de red y no de configuracion.
+
+ESQ_SNMP = {
+    "subredes": [
+        {"if_logica": "lan", "zona": "Gestion"},
+        {"if_logica": "vlan10", "zona": "Residencial"},
+        {"if_logica": "wan", "zona": "WAN1"},
+    ],
+    "credenciales": [
+        {"sistema": "SNMP v2c (comunidad)", "contrasena": "sierra2026"},
+    ],
+}
+
+SNMPD_OK = ("<pfsense><snmpd><syslocation>SierraNet Culiacan</syslocation>"
+            "<rocommunity>sierra2026</rocommunity>"
+            "<bindip>lan</bindip><enable></enable></snmpd></pfsense>")
+
+
+def test_snmp_bien_configurado_es_verde():
+    root = ET.fromstring(SNMPD_OK)
+    assert V.check_snmp(root, ESQ_SNMP) == []
+
+
+def test_snmp_sin_bindip_es_rojo():
+    """El bug real: el proceso arranca pero no abre UDP/161."""
+    root = ET.fromstring(
+        "<pfsense><snmpd><rocommunity>sierra2026</rocommunity>"
+        "<enable></enable></snmpd></pfsense>")
+    fallos = V.check_snmp(root, ESQ_SNMP)
+    assert fallos, "sin <bindip> debe dar ROJO"
+    texto = " ".join(fallos)
+    assert "bindip" in texto
+    assert "161" in texto, "el mensaje debe nombrar el puerto que no se abre"
+
+
+def test_snmp_con_ip_en_vez_de_interfaz_logica_es_rojo():
+    """<bindip> guarda 'lan', no '10.10.30.1' ni 'em7'."""
+    root = ET.fromstring(
+        "<pfsense><snmpd><rocommunity>sierra2026</rocommunity>"
+        "<bindip>10.10.30.1</bindip><enable></enable></snmpd></pfsense>")
+    fallos = V.check_snmp(root, ESQ_SNMP)
+    assert fallos, "una IP en <bindip> debe dar ROJO"
+    assert "10.10.30.1" in " ".join(fallos)
+
+
+def test_snmp_con_comunidad_equivocada_es_rojo():
+    root = ET.fromstring(
+        "<pfsense><snmpd><rocommunity>public</rocommunity>"
+        "<bindip>lan</bindip><enable></enable></snmpd></pfsense>")
+    fallos = V.check_snmp(root, ESQ_SNMP)
+    assert fallos, "una comunidad distinta a la del esquema debe dar ROJO"
+    assert "public" in " ".join(fallos)
+
+
+def test_snmp_sin_enable_es_rojo():
+    root = ET.fromstring(
+        "<pfsense><snmpd><rocommunity>sierra2026</rocommunity>"
+        "<bindip>lan</bindip></snmpd></pfsense>")
+    fallos = V.check_snmp(root, ESQ_SNMP)
+    assert fallos, "sin <enable> snmpd no arranca"
+    assert "enable" in " ".join(fallos)
+
+
+def test_snmp_sin_seccion_es_rojo():
+    root = ET.fromstring("<pfsense></pfsense>")
+    fallos = V.check_snmp(root, ESQ_SNMP)
+    assert fallos, "sin <snmpd> no hay SNMP"
+    assert "snmpd" in " ".join(fallos)

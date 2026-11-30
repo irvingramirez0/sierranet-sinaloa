@@ -18,7 +18,7 @@
       <descr>System Administrator</descr>
       <scope>system</scope>
       <groupname>admins</groupname>
-      <bcrypt-hash>$2b$10$x1.nMCkbRczL9oVJS06XQeM1uLetA8P9mAqqOnL/On8I5r5G37MbW</bcrypt-hash>
+      <bcrypt-hash>$2b$10$64ri5TC0CGgRzFFu8/DPVeK37tiMnkUv2UpS24B/HJJoaPKQwFK0O</bcrypt-hash>
       <uid>0</uid>
     </user>
     <group>
@@ -565,6 +565,7 @@
     <syslocation>SierraNet Culiacan</syslocation>
     <syscontact>Operaciones SierraNet</syscontact>
     <rocommunity>sierra2026</rocommunity>
+    <bindip>lan</bindip>
     <enable />
   </snmpd>
 </pfsense>
