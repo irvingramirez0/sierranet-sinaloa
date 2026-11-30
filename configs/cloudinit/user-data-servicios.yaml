@@ -1,5 +1,15 @@
 #cloud-config
 # SierraNet — Servidor de servicios (VLAN 40)
+#
+# Interfaces (deducido del .gns3 real, verificable con `ip -br link` en la VM):
+#   adapter 0, MAC 0c:09:98:09:00:00 -> MGMT-HOST, es ens3
+#   adapter 1, MAC 0c:09:98:09:00:01 -> SW-CORE p13 (VLAN 40), es ens4
+# La IP de servicios (10.10.40.10) va en el adapter 1; si se pone en el 0 el
+# servidor queda sin direccionamiento en la VLAN 40.
+#
+# Las zonas de BIND9 se crean en runcmd, no en write_files: write_files corre
+# antes y /etc/bind/zones todavía no existe, así que cloud-init fallaba y no
+# aplicaba el resto.
 hostname: srv-servicios
 manage_etc_hosts: true
 chpasswd:
@@ -13,7 +23,6 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     groups: [docker]
-    ssh_authorized_keys: []
 package_update: true
 packages:
   - curl
@@ -35,7 +44,9 @@ write_files:
       network:
         version: 2
         ethernets:
-          ens3:
+          # La IP de servicios va en el adaptador de la VLAN 40 (adapter 1),
+          # no en el adaptador de gestión (adapter 0). Ver la cabecera.
+          ens4:
             addresses: [10.10.40.10/24]
             routes:
               - to: default
@@ -54,26 +65,8 @@ write_files:
       };
   - path: /etc/bind/named.conf.local
     content: |
-      zone "sierranet.mx" { type master; file "/etc/bind/zones/db.sierranet.mx"; };
+      zone "sierranet.lan" { type master; file "/etc/bind/zones/db.sierranet.lan"; };
       zone "40.10.10.in-addr.arpa" { type master; file "/etc/bind/zones/db.40.10.10.in-addr.arpa"; };
-  - path: /etc/bind/zones/db.sierranet.mx
-    content: |
-      $TTL 3600
-      @ IN SOA ns1.sierranet.mx. admin.sierranet.mx. (2026112601 3600 900 604800 300)
-      @        IN NS  ns1.sierranet.mx.
-      @        IN A   10.10.40.10
-      ns1      IN A   10.10.40.10
-      www      IN A   10.10.40.10
-      portal   IN A   10.10.40.10
-      correo   IN A   10.10.40.10
-      nms      IN A   10.10.30.10
-  - path: /etc/bind/zones/db.40.10.10.in-addr.arpa
-    content: |
-      $TTL 3600
-      @ IN SOA ns1.sierranet.mx. admin.sierranet.mx. (2026112601 3600 900 604800 300)
-      @   IN NS  ns1.sierranet.mx.
-      10  IN PTR ns1.sierranet.mx.
-      10  IN PTR www.sierranet.mx.
   - path: /etc/snmp/snmpd.conf
     content: |
       rocommunity sierra2026 10.10.30.0/24
@@ -112,7 +105,29 @@ write_files:
         wp_data: {}
 runcmd:
   - netplan apply || true
+  # Las zonas se crean aquí, no en write_files: write_files corre antes y
+  # /etc/bind/zones todavía no existe, así que cloud-init fallaba al escribir.
   - mkdir -p /etc/bind/zones
+  - |
+    cat > /etc/bind/zones/db.sierranet.lan <<'EOF'
+    $TTL 3600
+    @ IN SOA ns1.sierranet.lan. admin.sierranet.lan. (2026112901 3600 900 604800 300)
+    @        IN NS  ns1.sierranet.lan.
+    @        IN A   10.10.40.10
+    ns1      IN A   10.10.40.10
+    www      IN A   10.10.40.10
+    portal   IN A   10.10.40.10
+    correo   IN A   10.10.40.10
+    nms      IN A   10.10.30.10
+    EOF
+  - |
+    cat > /etc/bind/zones/db.40.10.10.in-addr.arpa <<'EOF'
+    $TTL 3600
+    @ IN SOA ns1.sierranet.lan. admin.sierranet.lan. (2026112901 3600 900 604800 300)
+    @   IN NS  ns1.sierranet.lan.
+    10  IN PTR ns1.sierranet.lan.
+    10  IN PTR www.sierranet.lan.
+    EOF
   - systemctl enable --now bind9
   - systemctl enable --now snmpd
   - sed -i 's/^inet_interfaces = all/inet_interfaces = loopback-only/' /etc/postfix/main.cf
