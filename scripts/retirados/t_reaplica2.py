@@ -1,0 +1,25 @@
+import sys
+import time
+sys.path.insert(0, r'D:\SierraNet-ISP\scripts')
+from canal import Canal
+
+c = Canal('PFSENSE')
+c.comando_monitor('change ide1-cd0 D:/SierraNet-ISP/gns3/images/pfsense-v2.iso', 1.5)
+c.shell('umount /mnt/cd', pausa=0.5, espera=1.5)
+c.shell('mount -t cd9660 /dev/cd0 /mnt/cd', pausa=0.5, espera=2.0)
+c.shell('cd /mnt/cd', pausa=0.5, espera=1.0)
+c.shell('ls', pausa=0.5, espera=1.5)
+c.captura('cap/v2/w0_iso.png')
+c.shell('cp pfsense-v2.xml /cf/conf/config.xml', pausa=0.5, espera=2.5)
+c.shell('wc -c /cf/conf/config.xml', pausa=0.5, espera=1.5)
+c.captura('cap/v2/w1_copia.png')
+print('copiado; limpiando vlans rotas')
+c.shell('ifconfig vlan10_10 destroy', pausa=0.5, espera=1.2)
+c.shell('ifconfig vlan20_20 destroy', pausa=0.5, espera=1.2)
+c.shell('ifconfig vlan40_40 destroy', pausa=0.5, espera=1.2)
+c.shell('rm /tmp/config.cache', pausa=0.5, espera=1.0)
+c.shell('cd /etc', pausa=0.5, espera=1.0)
+print('recargando...')
+c.shell('./rc.reload_all', pausa=0.5, espera=50.0)
+c.captura('cap/v2/w2_reload.png')
+print('ok')
