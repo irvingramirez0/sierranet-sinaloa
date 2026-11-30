@@ -1,0 +1,710 @@
+{
+ "md5": "58ec5679b32d30178db3f93f679f0f70",
+ "identificadores": {
+  "Proyecto GNS3": "SierraNet-ISP",
+  "UUID del proyecto": "92661fd2-83c8-470e-beaf-480a60bf631b",
+  "API GNS3": "http://127.0.0.1:3080/v2",
+  "Dominio interno": "sierranet.lan",
+  "Consolas GNS3 TCP": "40000-45000",
+  "Enlaces GNS3 UDP": "45000-49000",
+  "VNC de las QEMU": "5900-5911",
+  "Monitores QEMU": "20000-30000",
+  "NOC Python": "8081",
+  "Zabbix web (reenvío)": "28080",
+  "Grafana": "30001"
+ },
+ "subredes": [
+  {
+   "zona": "Residencial",
+   "vlan": 10,
+   "cidr": "10.10.10.0/24",
+   "ip": "10.10.10.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "vlan10",
+   "if_fisica": "em8.10",
+   "pool_desde": "10.10.10.120",
+   "pool_hasta": "10.10.10.200"
+  },
+  {
+   "zona": "Negocios",
+   "vlan": 20,
+   "cidr": "10.10.20.0/24",
+   "ip": "10.10.20.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "vlan20",
+   "if_fisica": "em8.20",
+   "pool_desde": "10.10.20.110",
+   "pool_hasta": "10.10.20.200"
+  },
+  {
+   "zona": "Servicios",
+   "vlan": 40,
+   "cidr": "10.10.40.0/24",
+   "ip": "10.10.40.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "vlan40",
+   "if_fisica": "em8.40",
+   "pool_desde": "10.10.40.100",
+   "pool_hasta": "10.10.40.200"
+  },
+  {
+   "zona": "Gestion",
+   "vlan": null,
+   "cidr": "10.10.30.0/24",
+   "ip": "10.10.30.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "lan",
+   "if_fisica": "em7",
+   "pool_desde": "10.10.30.100",
+   "pool_hasta": "10.10.30.200"
+  },
+  {
+   "zona": "WAN1",
+   "vlan": null,
+   "cidr": "100.64.10.0/30",
+   "ip": "100.64.10.2",
+   "prefijo": 30,
+   "gw_nombre": "GW_ISPA",
+   "gw_ip": "100.64.10.1",
+   "if_logica": "wan",
+   "if_fisica": "em2",
+   "pool_desde": null,
+   "pool_hasta": null
+  },
+  {
+   "zona": "WAN2",
+   "vlan": null,
+   "cidr": "100.64.20.0/30",
+   "ip": "100.64.20.2",
+   "prefijo": 30,
+   "gw_nombre": "GW_ISPB",
+   "gw_ip": "100.64.20.1",
+   "if_logica": "wan2",
+   "if_fisica": "em3",
+   "pool_desde": null,
+   "pool_hasta": null
+  },
+  {
+   "zona": "WAN3",
+   "vlan": null,
+   "cidr": "100.64.30.0/30",
+   "ip": "100.64.30.2",
+   "prefijo": 30,
+   "gw_nombre": "GW_ISPC",
+   "gw_ip": "100.64.30.1",
+   "if_logica": "wan3",
+   "if_fisica": "em4",
+   "pool_desde": null,
+   "pool_hasta": null
+  }
+ ],
+ "nodos": [
+  {
+   "nombre": "PFSENSE",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 768,
+   "adaptadores": 9,
+   "mac": "0c:12:23:9c:00:00"
+  },
+  {
+   "nombre": "ISP-A",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 192,
+   "adaptadores": 2,
+   "mac": "0c:6e:53:43:00:00"
+  },
+  {
+   "nombre": "ISP-B",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 192,
+   "adaptadores": 2,
+   "mac": "0c:c3:1b:f0:00:00"
+  },
+  {
+   "nombre": "ISP-C",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 192,
+   "adaptadores": 2,
+   "mac": "0c:c6:4a:6a:00:00"
+  },
+  {
+   "nombre": "SW-CORE",
+   "tipo": "ethernet_switch",
+   "vcpu": null,
+   "ram_mb": null,
+   "adaptadores": 24,
+   "mac": null
+  },
+  {
+   "nombre": "SRV-NMS",
+   "tipo": "qemu",
+   "vcpu": 2,
+   "ram_mb": 2048,
+   "adaptadores": 1,
+   "mac": "0c:87:f8:a5:00:00"
+  },
+  {
+   "nombre": "SRV-SERVICIOS",
+   "tipo": "qemu",
+   "vcpu": 2,
+   "ram_mb": 1024,
+   "adaptadores": 2,
+   "mac": "0c:09:98:09:00:00"
+  },
+  {
+   "nombre": "C-R01..C-R10",
+   "tipo": "vpcs",
+   "vcpu": null,
+   "ram_mb": 0,
+   "adaptadores": 1,
+   "mac": null
+  },
+  {
+   "nombre": "C-N01, C-N02",
+   "tipo": "vpcs",
+   "vcpu": null,
+   "ram_mb": 0,
+   "adaptadores": 1,
+   "mac": null
+  },
+  {
+   "nombre": "NAT-OUT",
+   "tipo": "cloud",
+   "vcpu": null,
+   "ram_mb": null,
+   "adaptadores": 4,
+   "mac": null
+  },
+  {
+   "nombre": "MGMT-HOST",
+   "tipo": "cloud",
+   "vcpu": null,
+   "ram_mb": null,
+   "adaptadores": 2,
+   "mac": null
+  }
+ ],
+ "switch": [
+  {
+   "puerto": "p0",
+   "modo": "dot1q",
+   "vlan": 1,
+   "nodo": "PFSENSE"
+  },
+  {
+   "puerto": "p1",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R01"
+  },
+  {
+   "puerto": "p2",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R02"
+  },
+  {
+   "puerto": "p3",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R03"
+  },
+  {
+   "puerto": "p4",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R04"
+  },
+  {
+   "puerto": "p5",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R05"
+  },
+  {
+   "puerto": "p6",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R06"
+  },
+  {
+   "puerto": "p7",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R07"
+  },
+  {
+   "puerto": "p8",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R08"
+  },
+  {
+   "puerto": "p9",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R09"
+  },
+  {
+   "puerto": "p10",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R10"
+  },
+  {
+   "puerto": "p11",
+   "modo": "access",
+   "vlan": 20,
+   "nodo": "C-N01"
+  },
+  {
+   "puerto": "p12",
+   "modo": "access",
+   "vlan": 20,
+   "nodo": "C-N02"
+  },
+  {
+   "puerto": "p13",
+   "modo": "access",
+   "vlan": 40,
+   "nodo": "SRV-SERVICIOS"
+  }
+ ],
+ "clientes": [
+  {
+   "host": "C-R01",
+   "ip": "10.10.10.101",
+   "mac": "02:00:00:00:10:01",
+   "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p1",
+   "vlan": 10
+  },
+  {
+   "host": "C-R02",
+   "ip": "10.10.10.102",
+   "mac": "02:00:00:00:10:02",
+   "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p2",
+   "vlan": 10
+  },
+  {
+   "host": "C-R03",
+   "ip": "10.10.10.103",
+   "mac": "02:00:00:00:10:03",
+   "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p3",
+   "vlan": 10
+  },
+  {
+   "host": "C-R04",
+   "ip": "10.10.10.104",
+   "mac": "02:00:00:00:10:04",
+   "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p4",
+   "vlan": 10
+  },
+  {
+   "host": "C-R05",
+   "ip": "10.10.10.105",
+   "mac": "02:00:00:00:10:05",
+   "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p5",
+   "vlan": 10
+  },
+  {
+   "host": "C-R06",
+   "ip": "10.10.10.106",
+   "mac": "02:00:00:00:10:06",
+   "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p6",
+   "vlan": 10
+  },
+  {
+   "host": "C-R07",
+   "ip": "10.10.10.107",
+   "mac": "02:00:00:00:10:07",
+   "plan": "HogarPlus",
+   "limiter": "LL_HOGARPLUS",
+   "puerto": "p7",
+   "vlan": 10
+  },
+  {
+   "host": "C-R08",
+   "ip": "10.10.10.108",
+   "mac": "02:00:00:00:10:08",
+   "plan": "HogarPlus",
+   "limiter": "LL_HOGARPLUS",
+   "puerto": "p8",
+   "vlan": 10
+  },
+  {
+   "host": "C-R09",
+   "ip": "10.10.10.109",
+   "mac": "02:00:00:00:10:09",
+   "plan": "Comunidad",
+   "limiter": "LL_COMUNIDAD",
+   "puerto": "p9",
+   "vlan": 10
+  },
+  {
+   "host": "C-R10",
+   "ip": "10.10.10.110",
+   "mac": "02:00:00:00:10:10",
+   "plan": "Comunidad",
+   "limiter": "LL_COMUNIDAD",
+   "puerto": "p10",
+   "vlan": 10
+  },
+  {
+   "host": "C-N01",
+   "ip": "10.10.20.101",
+   "mac": "02:00:00:00:20:01",
+   "plan": "Negocio",
+   "limiter": "LL_NEGOCIO",
+   "puerto": "p11",
+   "vlan": 20
+  },
+  {
+   "host": "C-N02",
+   "ip": "10.10.20.102",
+   "mac": "02:00:00:00:20:02",
+   "plan": "Negocio",
+   "limiter": "LL_NEGOCIO",
+   "puerto": "p12",
+   "vlan": 20
+  }
+ ],
+ "limiters": [
+  {
+   "nombre": "LL_HOGAR",
+   "mbps": 10,
+   "cola": 50,
+   "clientes": [
+    "C-R01",
+    "C-R02",
+    "C-R03",
+    "C-R04",
+    "C-R05",
+    "C-R06"
+   ]
+  },
+  {
+   "nombre": "LL_HOGARPLUS",
+   "mbps": 20,
+   "cola": 50,
+   "clientes": [
+    "C-R07",
+    "C-R08"
+   ]
+  },
+  {
+   "nombre": "LL_COMUNIDAD",
+   "mbps": 5,
+   "cola": 25,
+   "clientes": [
+    "C-R09",
+    "C-R10"
+   ]
+  },
+  {
+   "nombre": "LL_NEGOCIO",
+   "mbps": 30,
+   "cola": 50,
+   "clientes": [
+    "C-N01",
+    "C-N02"
+   ]
+  }
+ ],
+ "reglas": [
+  {
+   "orden": 1,
+   "interfaz": "vlan10",
+   "accion": "block",
+   "proto": "tcp",
+   "origen": "any",
+   "destino": "10.10.30.0/24",
+   "puerto_destino": 22,
+   "descr": "SIERRANET_BLOCK_SSH_RES"
+  },
+  {
+   "orden": 2,
+   "interfaz": "vlan20",
+   "accion": "block",
+   "proto": "tcp",
+   "origen": "any",
+   "destino": "10.10.30.0/24",
+   "puerto_destino": 22,
+   "descr": "SIERRANET_BLOCK_SSH_NEG"
+  },
+  {
+   "orden": 3,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.101",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010101"
+  },
+  {
+   "orden": 4,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.102",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010102"
+  },
+  {
+   "orden": 5,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.103",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010103"
+  },
+  {
+   "orden": 6,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.104",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010104"
+  },
+  {
+   "orden": 7,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.105",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010105"
+  },
+  {
+   "orden": 8,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.106",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010106"
+  },
+  {
+   "orden": 9,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.107",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010107"
+  },
+  {
+   "orden": 10,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.108",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010108"
+  },
+  {
+   "orden": 11,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.109",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010109"
+  },
+  {
+   "orden": 12,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.10.110",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101010110"
+  },
+  {
+   "orden": 13,
+   "interfaz": "vlan20",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.20.101",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101020101"
+  },
+  {
+   "orden": 14,
+   "interfaz": "vlan20",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "10.10.20.102",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_LIMIT_101020102"
+  },
+  {
+   "orden": 15,
+   "interfaz": "vlan10",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "any",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_PASS_RESIDENCIAL"
+  },
+  {
+   "orden": 16,
+   "interfaz": "vlan20",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "any",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_PASS_NEGOCIOS"
+  },
+  {
+   "orden": 17,
+   "interfaz": "vlan40",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "any",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_PASS_SERVICIOS"
+  },
+  {
+   "orden": 18,
+   "interfaz": "lan",
+   "accion": "pass",
+   "proto": "any",
+   "origen": "any",
+   "destino": "any",
+   "puerto_destino": null,
+   "descr": "SIERRANET_PASS_GESTION"
+  }
+ ],
+ "credenciales": [
+  {
+   "sistema": "pfSense WebGUI y SSH",
+   "usuario": "admin",
+   "contrasena": "sierra2026"
+  },
+  {
+   "sistema": "pfSense root (consola)",
+   "usuario": "root",
+   "contrasena": "sierra2026"
+  },
+  {
+   "sistema": "SRV-NMS root",
+   "usuario": "root",
+   "contrasena": "zabbix"
+  },
+  {
+   "sistema": "SRV-NMS web (Zabbix)",
+   "usuario": "Admin",
+   "contrasena": "zabbix"
+  },
+  {
+   "sistema": "SRV-SERVICIOS",
+   "usuario": "sierra",
+   "contrasena": "sierra2026"
+  },
+  {
+   "sistema": "SRV-SERVICIOS root",
+   "usuario": "root",
+   "contrasena": "sierra2026"
+  },
+  {
+   "sistema": "ISP-A, ISP-B, ISP-C",
+   "usuario": "root",
+   "contrasena": "sierra2026"
+  },
+  {
+   "sistema": "SNMP v2c (comunidad)",
+   "usuario": "-",
+   "contrasena": "sierra2026"
+  },
+  {
+   "sistema": "Grafana",
+   "usuario": "admin",
+   "contrasena": "sierra2026"
+  }
+ ],
+ "dns": [
+  {
+   "servicio": "DNS autoritativo",
+   "maquina": "SRV-SERVICIOS",
+   "puerto": "53/udp,53/tcp",
+   "bind": "10.10.40.10"
+  },
+  {
+   "servicio": "HTTP",
+   "maquina": "SRV-SERVICIOS",
+   "puerto": "80/tcp",
+   "bind": "10.10.40.10"
+  },
+  {
+   "servicio": "HTTPS",
+   "maquina": "SRV-SERVICIOS",
+   "puerto": "443/tcp",
+   "bind": "10.10.40.10"
+  },
+  {
+   "servicio": "SSH",
+   "maquina": "SRV-SERVICIOS",
+   "puerto": "22/tcp",
+   "bind": "10.10.40.10"
+  },
+  {
+   "servicio": "SSH",
+   "maquina": "pfSense",
+   "puerto": "22/tcp",
+   "bind": "10.10.30.1 (bloqueado desde VLAN 10 y 20)"
+  },
+  {
+   "servicio": "SNMP",
+   "maquina": "pfSense",
+   "puerto": "161/udp",
+   "bind": "10.10.30.1"
+  },
+  {
+   "servicio": "Zabbix server",
+   "maquina": "SRV-NMS",
+   "puerto": "10051/tcp",
+   "bind": "10.10.30.10"
+  }
+ ]
+}
