@@ -145,12 +145,68 @@ NULL). Se corrigió en la plantilla a SNMP walk (`type=20`) con
 Zabbix y **no** debe declararse. Las dependencias del host se regeneraron
 desconectando y reconectando la plantilla: los items pasaron de 0 a 21 con dato.
 
-**Límite que queda, declarado.** Los 4 items `*.walk` de la plantilla siguen con
-`nextcheck = NULL` pese a que el resto de items SNMP del mismo host sí se
-ejecutan; `task.create` los acepta pero el servidor no los encola. Por eso los 26
-prototipos *dependent* (que consume `net.if.walk`) todavía no producen items por
-interfaz, y el NOC sigue mostrando el estado de la red sin esas métricas. No se
-oculta: el NOC declara `fuente: zabbix` y muestra lo que hay.
+### Incidencia resuelta (2026-11-30, segunda pasada): los walk no ejecutaban
+
+Arriba quedó escrito que los 4 items `*.walk` "no se encolaban" y que
+`nextcheck` estaba en `NULL`. **Eso era un diagnóstico falso.** `nextcheck` no
+existe en la API de Zabbix 6+: se leía como `None` para todos los items del
+sistema, no solo para los walks. Se daba por roto lo que en realidad no se
+estaba midiendo.
+
+La causa real eran **dos bugs independientes**.
+
+**Bug 1 — `history='0'` en los cuatro walks.** Un item SNMP `walk[...]` con
+`history='0'` **nunca se ejecuta**: el poller lo descarta en silencio. No hay
+error, no hay `state=1`, no hay rastro en el log que lo delate; `lastclock` se
+queda en `0` y nada más. Por eso el síntoma parecía "solo los walks". Se aisló
+con una prueba controlada en el mismo host, mismo `delay=15s`, mismo OID:
+
+| Item | `history` | Resultado a los 30 s |
+|---|---|---|
+| `_prueba.walk.hist` | `1h` | `lastclock=1796057214`, `.1.3.6.1.2.1.2.2.1.8.1 = INTEGER: 2` |
+| `net.if.walk` (heredado) | `0` | `lastclock=0` durante 150 s |
+
+Era herencia de la plantilla. Arreglo: `history=7d` en los cuatro.
+
+**Bug 2 — la regla LLD mezclaba los dos mecanismos de descubrimiento.** Tenía
+a la vez:
+
+- `snmp_oid = discovery[{#IFDESCR},OID,{#IFNAME},OID,{#IFALIAS},OID]` — donde
+  Zabbix hace el walk y entrega **JSON ya formado**, y
+- el preprocesamiento `SNMP walk to JSON` (`type=29`), que espera la salida
+  **cruda** del walk para convertirla.
+
+El segundo no puede parsear la salida del primero, de ahí
+`Preprocessing failed … 1. Failed: invalid OID format` y `state=1`. La regla
+**sí sondeaba y sí traía datos** (se ven `em0`, `em1`… dentro del propio mensaje
+de error); lo que fallaba era el paso siguiente. Arreglo: quedarse con el
+mecanismo del preprocesamiento, que es el diseño de la plantilla oficial —
+`snmp_oid = walk[<los 6 OIDs que el propio preprocesamiento declara>]`.
+
+**Verificado en vivo, laboratorio completo encendido.** Los cuatro walks
+ejecutan (`net.if.walk lastclock=1796057477`) y la LLD genera **208 items por
+interfaz, 208 con dato**, sobre las 8 interfaces del esquema v2:
+
+| Interfaz | Items | Estado operativo |
+|---|---|---|
+| `em2(WAN1ISPA)` | 26 | 1 (up) |
+| `em3(WAN2ISPB)` | 26 | 1 (up) |
+| `em4(WAN3ISPC)` | 26 | 1 (up) |
+| `em7(GESTION)` | 26 | 1 (up) |
+| `em8()` | 26 | 1 (up) |
+| `em8.10(VLAN10RES)` | 26 | 1 (up) |
+| `em8.20(VLAN20NEG)` | 26 | 1 (up) |
+| `em8.40(VLAN40SRV)` | 26 | 1 (up) |
+
+Es el reparto del esquema v2 (tres WAN, gestión en puerto dedicado, tres VLAN
+sobre el tronco), no el del esquema viejo. Arreglo reproducible en
+`scripts/zbx_fix_lld.py` (idempotente, con `--check`).
+
+> **Lección para el proyecto.** Los dos bugs compartían una propiedad: fallaban
+> **sin error visible**. Un `history=0` no deja rastro y un preprocesamiento que
+> recibe el formato equivocado se reporta como "not supported" en un campo que
+> es fácil no mirar. Antes de concluir "el servidor no lo encola", hay que
+> comprobar que el campo que se está leyendo existe en esta versión de la API.
 
 
 ## 2. Las tres vistas del NOC
