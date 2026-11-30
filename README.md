@@ -38,7 +38,7 @@ D:\SierraNet-ISP\
 │   └── guia-topologia-gns3.md
 ├── configs/
 │   ├── pfsense/
-│   │   ├── pfsense-v2.php  ← configuración completa idempotente (v2)
+│   │   ├── pfsense-v2.xml (via pf_apply_config.py)  ← configuración completa idempotente (v2)
 │   │   └── retirados/      ← scripts peligrosos archivados
 │   ├── cloudinit/    (user-data de los nodos Linux)
 │   ├── servidores/   (noc.py, docker-compose)

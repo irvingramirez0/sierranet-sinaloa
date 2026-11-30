@@ -9,7 +9,7 @@ LIMITACION: phply implementa PHP 5. Un archivo que use sintaxis de PHP 7+
 los scripts son PHP 5 compatible, que es lo que corre pfSense 2.7.
 
 USO
-  python -I scripts\\php_lint.py configs\\pfsense\\pfsense-v2.php
+  python -I scripts\\php_lint.py configs\\pfsense\\pfsense-v2.xml (via pf_apply_config.py)
 """
 from __future__ import annotations
 

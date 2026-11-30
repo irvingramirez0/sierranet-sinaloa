@@ -30,7 +30,7 @@ Capa 4 — Auditoría           Logs de pfSense + Zabbix + bitácoras
 
 **Principio aplicado:** los clientes (residencial y negocios) nunca alcanzan el plano de administración; solo la zona de gestión puede administrar pfSense y los servidores.
 
-**Implementación real** (`configs/pfsense/pfsense-v2.php`, sección 7): dos reglas
+**Implementación real** (`configs/pfsense/pfsense-v2.xml`, sección 7): dos reglas
 `block` en las VLAN 10 y 20 con destino `10.10.30.0/24` puerto `tcp/22`, colocadas
 **antes** de los `pass` porque pf evalúa arriba abajo y la primera coincidencia
 gana. Sin `protocol => tcp` la regla se descarta silenciosamente.

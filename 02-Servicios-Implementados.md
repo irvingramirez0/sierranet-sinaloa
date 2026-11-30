@@ -36,7 +36,7 @@ Modelo v2 (una interfaz de acceso por VLAN sobre el tronco al `SW-CORE`):
 | `vlan40` | 40 | 10.10.40.0/24 | .100–.150 | — |
 | `lan` (`em7`) | — | 10.10.30.0/24 | .100–.150 | — (NMS en IP fija) |
 
-Configuración generada en `configs/pfsense/pfsense-v2.php` (sección 5). Las 12
+Configuración generada en `configs/pfsense/pfsense-v2.xml` (sección 5). Las 12
 reservas se crean como `staticmap` con la MAC de cada cliente, tomada de
 `configs/clientes/reservas.csv`.
 
@@ -171,7 +171,7 @@ snmpwalk -v2c -c sierra2026 10.10.40.10 system
 
 ## 9. Control de ancho de banda (limiters)
 
-> **Estado (28-nov-2026): diseñado e implementado en `pfsense-v2.php`, pendiente de
+> **Estado (28-nov-2026): diseñado e implementado en `pfsense-v2.xml`, pendiente de
 > aplicar sobre el laboratorio.** Hasta esa fecha **no existía ningún limiter**:
 > `$config['limiters']` estaba vacío y la sección de abajo describía una intención,
 > no una configuración. El requisito 5.1 del enunciado exige este control.
@@ -183,7 +183,7 @@ snmpwalk -v2c -c sierra2026 10.10.40.10 system
 | Negocio | 30 Mbps | C-N01, C-N02 | `LL_NEGOCIO` |
 | Comunidad | 5 Mbps | C-R09, C-R10 | `LL_COMUNIDAD` |
 
-**Cómo está implementado** (`configs/pfsense/pfsense-v2.php`, sección 6):
+**Cómo está implementado** (`configs/pfsense/pfsense-v2.xml`, sección 6):
 
 1. Cuatro *pipes* dummynet en `$config['limiters']['limiter']`, scheduler `wf2q+`,
    AQM `droptail`.

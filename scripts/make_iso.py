@@ -7,12 +7,12 @@ Los scripts seed_iso.py existentes generan ISOs NoCloud con nombres fijos
 
 USO
   python -I scripts\\make_iso.py --out gns3\\images\\pfsense-v2.iso ^
-      configs\\pfsense\\pfsense-v2.php
+      configs\\pfsense\\pfsense-v2.xml (via pf_apply_config.py)
 
 VERIFICACION EN pfSense
   mount -t cd9660 /dev/cd0 /mnt/cd
   ls /mnt/cd
-  php -f /mnt/cd/pfsense-v2.php
+  python -I scripts/pf_apply_config.py --config configs/pfsense/pfsense-v2.xml --apply
 """
 from __future__ import annotations
 

@@ -95,7 +95,7 @@ dispositivo*.
 ### 2.3 Reservas DHCP
 
 Estas reservas existen en `configs/clientes/reservas.csv` y se materializan en
-pfSense como `staticmap` en la configuración v2 (`pfsense-v2.php`, sección 5).
+pfSense como `staticmap` en la configuración v2 (`pfsense-v2.xml`, sección 5).
 En la versión anterior del laboratorio **no había ninguna `staticmap` configurada**.
 
 | Código | Nombre | Plan | IP | MAC |

@@ -88,7 +88,7 @@
 | 20:40 | Reescritura de `ESTADO-Y-REANUDACION.md` | Estado medido y procedimiento de arranque |
 | 20:45 | Corrección de `noc.py` | IP de pfSense y nombres de interfaz |
 | 20:50 | `ipam.json` al modelo v2 + `verify_ipam.py` | 17 OK, 0 errores |
-| 21:00 | Revisión de `pfsense-v2.php` | 4 defectos propios detectados y corregidos |
+| 21:00 | Revisión de `pfsense-v2.xml` | 4 defectos propios detectados y corregidos |
 
 **Observación:** cerrar el proyecto con la API es más limpio que matar procesos por
 nombre. Los 20 procesos `vpcs` y los 17 `ubridge` desaparecieron sin intervención

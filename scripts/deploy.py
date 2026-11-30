@@ -23,7 +23,7 @@ LIMITACION CONOCIDA
 
 USO
   python -I scripts/deploy.py --node PFSENSE --cmd "php -f /mnt/x.php" ^
-      --file configs/pfsense/pfsense-v2.php
+      --file configs/pfsense/pfsense-v2.xml (via pf_apply_config.py)
   python -I scripts/deploy.py --node PFSENSE --cmd "sh /mnt/script.sh" ^
       --file scripts/pf_recover.sh --show
 """

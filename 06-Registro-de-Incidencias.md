@@ -148,7 +148,7 @@ durante la operación del laboratorio.
 |---|---|
 | **Caso** | Ajuste de un limiter o una reserva DHCP |
 | **Procedimiento** | Solicitud → aprobación (Irving) → respaldo `config.xml` → cambio por PHP-CLI → verificación → registro |
-| **Ejecución real** | Migración v2: `SW-CORE` + VLAN 10/20/40 + limiters + 12 reservas, aplicada con `pfsense-v2.php` (idempotente) |
+| **Ejecución real** | Migración v2: `SW-CORE` + VLAN 10/20/40 + limiters + 12 reservas, aplicada con `pfsense-v2.xml` (idempotente) |
 | **Resultado** | VLANs verificadas con `ifconfig`, 12 `staticmap`, 4 pipes en `dnctl pipe show`, >100 reglas en `pfctl -sr` |
 | **Evidencias** | `Evidencias/configuracion/config-*.xml`, salida de `pf_verify_config.py`, commit `docs(spec): arquitectura v2 aprobada` |
 | **FCAPS** | **C** gestión de cambios con respaldo, versionado y validación automática |

@@ -85,7 +85,7 @@ especificación `docs/superpowers/specs/2026-11-28-arquitectura-v2-design.md`.
    nombres de interfaz con guion.
 5. **`ipam.json`:** modelo v2 con `SW-CORE` y VLAN 10/20/40. Validado 17/17 OK.
 6. **`verify_ipam.py`:** acepta dispositivos sin IP de gestión (switch L2).
-7. **`pfsense-v2.php`:** configuración completa e idempotente. Cuatro defectos
+7. **`pfsense-v2.xml`:** configuración completa e idempotente. Cuatro defectos
    encontrados y corregidos en su propia revisión: `block` después de `pass`,
    `descr` duplicado, gateways borrados con el grupo aún referenciándolos, y
    `block` sin `protocol tcp`.
@@ -96,7 +96,7 @@ especificación `docs/superpowers/specs/2026-11-28-arquitectura-v2-design.md`.
 
 | Prueba | Resultado |
 |---|---|
-| Sintaxis PHP de `pfsense-v2.php` | ✅ 0 errores (parser phply) |
+| Sintaxis PHP de `pfsense-v2.xml` | ✅ 0 errores (parser phply) |
 | Sintaxis de `boot_noc.sh` | ✅ `bash -n` limpio |
 | `verify_ipam.py` sobre el IPAM v2 | ✅ 17 OK, 0 avisos, 0 errores |
 | `pf_verify_config.py` con XML conforme | ✅ 9 OK, 0 fallos |

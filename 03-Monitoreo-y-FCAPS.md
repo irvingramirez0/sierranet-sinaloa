@@ -164,7 +164,7 @@ Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las
 **Cambio planificado demostrado:** la migración v2 —de los bridges dentro de
 pfSense a un switch `SW-CORE` con VLAN 802.1Q reales—, planificada en la
 especificación `2026-11-28-arquitectura-v2-design.md` y ejecutada con
-`configs/pfsense/pfsense-v2.php`, con respaldo previo y verificación mediante
+`configs/pfsense/pfsense-v2.xml`, con respaldo previo y verificación mediante
 `pf_verify_config.py`.
 
 > **Corrección (28-nov-2026).** La versión anterior de este apartado presentaba como

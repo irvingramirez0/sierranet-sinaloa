@@ -28,7 +28,7 @@
 > de consola se ejecuta con los números viejos, **todo el direccionamiento queda
 > desplazado**.
 
-Asignación correcta (se puede hacer en el asistente o dejar que `pfsense-v2.php`
+Asignación correcta (se puede hacer en el asistente o dejar que `pfsense-v2.xml`
 la escriba):
 
 ```
@@ -48,16 +48,16 @@ vlan1 (em8, tag 20) → 10.10.20.1/24   VLAN20NEG
 vlan2 (em8, tag 40) → 10.10.40.1/24   VLAN40SRV
 ```
 
-## 3. Configuración (por consola con `pfsense-v2.php`)
+## 3. Configuración (por consola con `pfsense-v2.xml`)
 
 > **Cambio de método (28-nov-2026).** La versión anterior de esta guía explicaba
 > cómo hacerlo a mano por la interfaz web, y la sección de VLANs describía un
 > modelo sobre `em3` que **nunca se aplicó**. La configuración real se aplica con
-> `configs/pfsense/pfsense-v2.php`, que es idempotente y versionado.
+> `configs/pfsense/pfsense-v2.xml`, que es idempotente y versionado.
 
 ```sh
 # En la consola de pfSense, opción 8 (Shell), con el ISO montado:
-php -f /mnt/cd/pfsense-v2.php
+python -I scripts/pf_apply_config.py --config configs/pfsense/pfsense-v2.xml --apply
 rm -f /tmp/config.cache
 /etc/rc.reload_all
 ```
@@ -157,7 +157,7 @@ Reservas estáticas (LAN10/LAN20):
 
 > **Corrección (28-nov-2026).** Esta sección describía cuatro limiters que
 > **nunca se configuraron** (`$config['limiters']` estaba vacío). La tabla de
-> abajo es el diseño que aplica `configs/pfsense/pfsense-v2.php`; se verifica con
+> abajo es el diseño que aplica `configs/pfsense/pfsense-v2.xml`; se verifica con
 > `dnctl pipe show`, no por la interfaz web.
 >
 > **Además, los nombres llevan guion bajo, no guion.** Un guion en el nombre de un
