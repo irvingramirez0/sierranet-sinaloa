@@ -89,3 +89,135 @@ def test_gns3_modificado_es_rojo(tmp_path, monkeypatch):
     fallos = V.check_gns3({"nodos": [], "switch": []})
     assert fallos
     assert any("21" in f for f in fallos)
+
+
+# --- Tests de los VERDE-en-falso que encontro la revision de la Task 3 -------
+
+def _xml(interfaces="", gateways="", dhcpd="", dnshaper=""):
+    return ET.fromstring(
+        f"<pfsense><interfaces>{interfaces}</interfaces>"
+        f"<gateways>{gateways}</gateways>"
+        f"<dhcpd>{dhcpd}</dhcpd>"
+        f"<dnshaper>{dnshaper}</dnshaper>"
+        f"<filter><rule><type>pass</type></rule></filter></pfsense>")
+
+
+def test_wan_sin_gateway_es_rojo():
+    """C1: una WAN con IP y sin <gateway> dejaba VERDE global."""
+    root = _xml(
+        interfaces="<wan><enable/><if>em2</if><ipaddr>100.64.10.2</ipaddr>"
+                   "<subnet>30</subnet></wan>",
+        gateways="<gateway_item><name>GW_ISPA</name>"
+                 "<gateway>100.64.10.1</gateway></gateway_item>")
+    fallos = V.check_gateway(root, None)
+    assert fallos
+    assert "ningun <gateway>" in " ".join(fallos)
+
+
+def test_wan_cruzada_a_otro_gateway_es_rojo():
+    """C1b: WAN1 apuntando a GW_ISPB es un nombre valido pero equivocado."""
+    esq = {"subredes": [
+        {"if_logica": "wan", "cidr": "100.64.10.0/30", "gw_nombre": "GW_ISPA"},
+        {"if_logica": "wan2", "cidr": "100.64.20.0/30", "gw_nombre": "GW_ISPB"},
+    ]}
+    root = _xml(
+        interfaces="<wan><enable/><if>em2</if><ipaddr>100.64.10.2</ipaddr>"
+                   "<subnet>30</subnet><gateway>GW_ISPB</gateway></wan>",
+        gateways="<gateway_item><name>GW_ISPA</name>"
+                 "<gateway>100.64.10.1</gateway></gateway_item>"
+                 "<gateway_item><name>GW_ISPB</name>"
+                 "<gateway>100.64.20.1</gateway></gateway_item>")
+    fallos = V.check_gateway(root, esq)
+    assert fallos
+    assert "GW_ISPB" in " ".join(fallos)
+
+
+def test_defaultgw_vacio_es_rojo():
+    """C2: <defaultgw4/> vacio daba VERDE y no da ruta."""
+    root = _xml(gateways="<gateway_item><name>GW_ISPA</name>"
+                         "<gateway>100.64.10.1</gateway></gateway_item>"
+                         "<defaultgw4/>")
+    fallos = V.check_defaultgw(root)
+    assert fallos
+    assert "vacio" in " ".join(fallos)
+
+
+def test_defaultgw_que_no_existe_es_rojo():
+    """C2b: <defaultgw4>NO_EXISTE</defaultgw4> daba VERDE."""
+    root = _xml(gateways="<gateway_item><name>GW_ISPA</name>"
+                         "<gateway>100.64.10.1</gateway></gateway_item>"
+                         "<defaultgw4>NO_EXISTE</defaultgw4>")
+    assert V.check_defaultgw(root)
+
+
+def test_defaultgw_a_un_grupo_es_verde():
+    """El grupo LOADBALANCE es un default valido."""
+    root = _xml(gateways="<gateway_item><name>GW_ISPA</name>"
+                         "<gateway>100.64.10.1</gateway></gateway_item>"
+                         "<gateway_group><name>SIERRANET_LOADBALANCE</name>"
+                         "<item>GW_ISPA|1|</item></gateway_group>"
+                         "<defaultgw4>SIERRANET_LOADBALANCE</defaultgw4>")
+    assert V.check_defaultgw(root) == []
+
+
+def test_pool_no_confunde_ultimo_octeto_de_otra_subred():
+    """C3: una IP de otra subred con el mismo ultimo octeto daba ROJO en falso."""
+    root = ET.fromstring(
+        "<pfsense><dhcpd><vlan10>"
+        "<range><from>10.10.10.100</from><to>10.10.10.150</to></range>"
+        "<staticmap><ipaddr>10.10.20.120</ipaddr></staticmap>"
+        "</vlan10></dhcpd></pfsense>")
+    assert V.check_pool_dhcp(root, None) == []
+
+
+def test_pool_con_ip_invalida_da_rojo_y_no_revienta():
+    """C3b: una IP malformada lanzaba ValueError y tumbaba main()."""
+    root = ET.fromstring(
+        "<pfsense><dhcpd><vlan10>"
+        "<range><from>10.10.10.100</from><to>10.10.10.150</to></range>"
+        "<staticmap><ipaddr>foo</ipaddr></staticmap>"
+        "</vlan10></dhcpd></pfsense>")
+    fallos = V.check_pool_dhcp(root, None)
+    assert fallos
+    assert "invalida" in " ".join(fallos)
+
+
+def test_reserva_que_roba_ip_del_router_es_rojo():
+    """I2: una reserva con la IP de pfSense daba VERDE."""
+    esq = {
+        "subredes": [{"ip": "10.10.10.1", "gw_ip": None,
+                      "pool_desde": "10.10.10.120", "pool_hasta": "10.10.10.200",
+                      "if_logica": "vlan10", "cidr": "10.10.10.0/24"}],
+        "clientes": [{"host": "C-R01", "ip": "10.10.10.101",
+                      "mac": "02:00:00:00:10:01"}],
+        "dns": [],
+    }
+    root = ET.fromstring(
+        '<pfsense><dhcpd><vlan10><staticmap>'
+        '<mac>02:00:00:00:10:01</mac><ipaddr>10.10.10.1</ipaddr>'
+        '</staticmap></vlan10></dhcpd></pfsense>')
+    fallos = V.check_ips_ajenas(root, esq)
+    assert fallos
+    assert "router o servidor" in " ".join(fallos)
+
+
+def test_dnshaper_con_tasa_equivocada_es_rojo():
+    """I3: un limiter con 999 Gb pasaba como correcto."""
+    esq = {"limiters": [{"nombre": "LL_HOGAR", "mbps": 10}]}
+    root = ET.fromstring(
+        '<pfsense><dnshaper><queue><name>LL_HOGAR</name><number>1</number>'
+        '<enabled>on</enabled><bandwidth><item><bw>999</bw>'
+        '<bwscale>Gb</bwscale></item></bandwidth></queue></dnshaper></pfsense>')
+    fallos = V.check_dnshaper(root, esq)
+    assert len(fallos) >= 2, f"esperaba tasa y escala malas, dio {fallos}"
+    assert any("999" in f for f in fallos)
+    assert any("Mb" in f for f in fallos)
+
+
+def test_ping_c_multilinea_y_sin_espacio():
+    """M1: ping -c1 y la forma multilinea se escapaban."""
+    import tempfile
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "a.py").write_text('os.system("ping -c1 h")', encoding="utf-8")
+    (d / "b.py").write_text('run(["ping",\n    "-c", "1"])', encoding="utf-8")
+    assert len(V.check_ping_c(d)) == 2

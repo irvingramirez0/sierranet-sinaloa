@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import pathlib
 import re
@@ -83,8 +84,13 @@ def check_gns3(esq: dict) -> list[str]:
 
 def check_switch(esq: dict) -> list[str]:
     if not esq:
-        return []
-    d = json.loads(GNS3.read_text(encoding="utf-8"))
+        return ["no hay esquema cargado: no se puede comprobar el switch"]
+    if not GNS3.exists():
+        return [f"no existe {GNS3}"]
+    try:
+        d = json.loads(GNS3.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return [f"el .gns3 no es JSON valido: {e}"]
     T = d["topology"]
     sw = next((n for n in T["nodes"] if n["node_type"] == "ethernet_switch"), None)
     if sw is None:
@@ -111,28 +117,85 @@ def check_switch(esq: dict) -> list[str]:
 # --- 4. gateway de interfaz es un NOMBRE ------------------------------------
 
 def check_gateway(root: ET.Element, esq) -> list[str]:
-    nombres = {g.findtext("name") for g in root.findall("./gateways/gateway_item")}
+    """Cada interfaz con IP y WAN debe llevar un <gateway> que sea un NOMBRE
+    declarado en <gateway_item>. pfSense compara con $gateway['name']
+    (gwlb.inc:1563-1569); una IP ahi deja la interfaz sin ruta por defecto.
+
+    Comprueba tres cosas que antes dejaban pasar un XML roto:
+      - que la interfaz TENGA <gateway> (si no, no hay ruta)
+      - que ese nombre este declarado
+      - que la interfaz no apunte al gateway de OTRA subred
+    """
     fallos = []
+    # Filtrar None: un gateway_item sin <name> hacia reventar sorted()
+    nombres = {g.findtext("name") for g in root.findall("./gateways/gateway_item")}
+    nombres.discard(None)
+
+    # Subred de cada interfaz segun el propio XML
+    if esq:
+        red_de_if = {s["if_logica"]: s["cidr"] for s in esq["subredes"]}
+        gw_de_if = {s["if_logica"]: s["gw_nombre"] for s in esq["subredes"]}
+    else:
+        red_de_if, gw_de_if = {}, {}
+
     for i in root.findall("./interfaces/*"):
+        ip = i.findtext("ipaddr")
         gw = i.findtext("gateway")
+        es_wan = i.tag in ("wan", "wan2", "wan3") or i.tag.startswith("wan")
+
         if not gw:
+            if ip and es_wan:
+                fallos.append(
+                    f"interfaz {i.tag}: tiene IP {ip} pero ningun <gateway>. "
+                    f"Sin el no se instala la ruta por defecto")
             continue
+
         if gw not in nombres:
             fallos.append(
                 f"interfaz {i.tag}: <gateway>{gw}</gateway> no es un nombre "
                 f"declarado en gateway_item ({sorted(nombres)}). "
                 f"pfSense compara con name (gwlb.inc:1565)")
+            continue
+
+        # El nombre debe ser el de SU subred, no el de otra WAN
+        if gw_de_if.get(i.tag) and gw != gw_de_if[i.tag]:
+            fallos.append(
+                f"interfaz {i.tag}: apunta a {gw} pero el esquema dice "
+                f"{gw_de_if[i.tag]} para {red_de_if[i.tag]}")
     return fallos
 
 
 # --- 5. existe defaultgw4 ---------------------------------------------------
 
 def check_defaultgw(root: ET.Element) -> list[str]:
+    """Debe existir <defaultgw4> con un valor que sea un nombre declarado.
+
+    Una etiqueta vacia o que apunte a un gateway inexistente no da ruta por
+    defecto: comprobarlo evita el VERDE en falso.
+    """
     gws = root.find("gateways")
     if gws is None:
         return ["no hay <gateways>"]
-    if gws.find("defaultgw4") is None and gws.find("defaultgw") is None:
+
+    nodo = gws.find("defaultgw4")
+    if nodo is None:
+        nodo = gws.find("defaultgw")
+    if nodo is None:
         return ["falta <defaultgw4>: sin el no hay ruta por defecto"]
+
+    valor = (nodo.text or "").strip()
+    if not valor:
+        return ["<defaultgw4> esta vacio: no da ruta por defecto"]
+
+    declarados = {g.findtext("name") for g in gws.findall("gateway_item")}
+    declarados.discard(None)
+    grupos = {g.findtext("name") for g in gws.findall("gateway_group")}
+    grupos.discard(None)
+
+    if valor not in declarados and valor not in grupos:
+        return [
+            f"<defaultgw4>{valor}</defaultgw4> no es un gateway ni un grupo "
+            f"declarado (gateways: {sorted(declarados)}, grupos: {sorted(grupos)})"]
     return []
 
 
@@ -157,6 +220,29 @@ def check_dnshaper(root: ET.Element, esq) -> list[str]:
                 f"limiter {nombre or '?'}: <queue><pipe> anidado. Debe ser "
                 f"<queue><name>...</name></queue>")
 
+    # Validar la tasa: un limiter con el nombre correcto y 999 Gb no limita
+    for q in colas:
+        nombre = q.findtext("name")
+        bw = q.findtext("./bandwidth/item/bw")
+        escala = q.findtext("./bandwidth/item/bwscale")
+        if not bw:
+            fallos.append(f"limiter {nombre or '?'}: sin <bandwidth><item><bw>")
+            continue
+        if escala != "Mb":
+            fallos.append(
+                f"limiter {nombre or '?'}: bwscale={escala!r}; debe ser 'Mb'")
+        if esq and nombre:
+            esperado = next((l["mbps"] for l in esq["limiters"]
+                             if l["nombre"] == nombre), None)
+            if esperado is not None:
+                try:
+                    if int(bw) != esperado:
+                        fallos.append(
+                            f"limiter {nombre}: {bw} Mbps en el XML; "
+                            f"el esquema dice {esperado}")
+                except ValueError:
+                    fallos.append(f"limiter {nombre}: bw no numerico ({bw!r})")
+
     if esq:
         esperados = {l["nombre"] for l in esq["limiters"]}
         reales = {q.findtext("name") for q in colas if q.findtext("name")}
@@ -170,12 +256,18 @@ def check_dnshaper(root: ET.Element, esq) -> list[str]:
 # --- 7. ninguna estatica dentro de un pool ----------------------------------
 
 def check_pool_dhcp(root: ET.Element, esq) -> list[str]:
+    """Ninguna reserva estatica puede caer dentro del pool dinamico.
+
+    Compara la IP COMPLETA, no el ultimo octeto: dos subredes distintas pueden
+    compartir el ultimo octeto y antes daba ROJO en falso. Tambien informa si
+    el pool del XML no coincide con el del esquema.
+    """
     dh = root.find("dhcpd")
     if dh is None:
-        return []
+        return ["no hay <dhcpd>: no habria DHCP"]
     fallos = []
     for v in dh:
-        if v.tag == "dhcpd":
+        if v.tag == "dhcpd" or not isinstance(v.tag, str):
             continue
         rango = v.find("range")
         if rango is None:
@@ -184,49 +276,97 @@ def check_pool_dhcp(root: ET.Element, esq) -> list[str]:
         if not f or not t:
             continue
         try:
-            a = int(f.split(".")[-1]); b = int(t.split(".")[-1])
+            a = ipaddress.ip_address(f)
+            b = ipaddress.ip_address(t)
         except ValueError:
+            fallos.append(f"{v.tag}: el rango {f}-{t} no son IPs validas")
             continue
+
         for m in v.findall("staticmap"):
             ip = m.findtext("ipaddr")
             if not ip:
                 continue
-            o = int(ip.split(".")[-1])
+            try:
+                o = ipaddress.ip_address(ip)
+            except ValueError:
+                fallos.append(
+                    f"{v.tag}: la reserva tiene una IP invalida: {ip!r}")
+                continue
             if a <= o <= b:
                 fallos.append(
                     f"{v.tag}: la reserva {ip} esta DENTRO del pool {f}-{t}. "
                     f"pfSense podria entregarla a otro cliente")
+
+        # El pool del XML debe coincidir con el del esquema
+        if esq:
+            esperado = next((s for s in esq["subredes"]
+                             if s["if_logica"] == v.tag), None)
+            if esperado and esperado["pool_desde"]:
+                if f != esperado["pool_desde"] or t != esperado["pool_hasta"]:
+                    fallos.append(
+                        f"{v.tag}: el pool del XML es {f}-{t}; el esquema dice "
+                        f'{esperado["pool_desde"]}-{esperado["pool_hasta"]}')
     return fallos
 
 
 # --- 8. el XML no inventa IPs ni MACs ---------------------------------------
 
 def check_ips_ajenas(root: ET.Element, esq: dict) -> list[str]:
+    """Cada staticmap debe usar una IP y una MAC que el esquema asigne a ESE
+    cliente en concreto, y su IP no puede ser la de un router ni la de un
+    servidor.
+
+    Antes solo miraba que la IP estuviera en el conjunto de conocidas: dejaba
+    pasar una reserva que robaba la IP del router o la de otro cliente.
+    """
     if not esq:
-        return []
-    conocidas = set()
-    macs = set()
+        return ["no hay esquema cargado: no se puede comprobar las IPs"]
+
+    ips_de_host = {c["ip"]: c["host"] for c in esq["clientes"]}
+    mac_de_host = {c["host"]: c["mac"].lower() for c in esq["clientes"]}
+
+    # IPs que NO pueden ser de un cliente, aunque esten en el esquema
+    reservadas = set()
     for s in esq["subredes"]:
-        conocidas.add(s["ip"])
+        reservadas.add(s["ip"])                 # el propio pfSense
         if s["gw_ip"]:
-            conocidas.add(s["gw_ip"])
+            reservadas.add(s["gw_ip"])          # el ISP
         if s["pool_desde"]:
-            conocidas.add(s["pool_desde"])
+            reservadas.add(s["pool_desde"])
         if s["pool_hasta"]:
-            conocidas.add(s["pool_hasta"])
-    for c in esq["clientes"]:
-        conocidas.add(c["ip"])
-        macs.add(c["mac"].lower())
-    for n in esq["nodos"]:
-        if n.get("mac"):
-            macs.add(n["mac"].lower())
+            reservadas.add(s["pool_hasta"])
+    for d in esq.get("dns", []):
+        if d.get("bind") and " " not in d["bind"]:
+            reservadas.add(d["bind"])           # servidores
 
     fallos = []
     for m in root.findall(".//staticmap"):
-        mac, ip = m.findtext("mac"), m.findtext("ipaddr")
-        if ip and ip not in conocidas:
+        mac = (m.findtext("mac") or "").lower()
+        ip = m.findtext("ipaddr")
+        host = (m.findtext("hostname") or "").strip()
+
+        if ip and ip in reservadas:
+            fallos.append(
+                f"la reserva {ip} ({host or '?'}) usa la IP de un router o "
+                f"servidor: no puede asignarse a un cliente")
+            continue
+
+        if ip and ip not in ips_de_host:
             fallos.append(f"staticmap con IP {ip} que no esta en el esquema")
-        if mac and mac.lower() not in macs:
+            continue
+
+        if ip and host and host in mac_de_host:
+            esperada = mac_de_host[host]
+            if mac and mac != esperada:
+                fallos.append(
+                    f"{host}: MAC {mac} en el XML; el esquema dice {esperada}")
+            esperada_ip = next((c["ip"] for c in esq["clientes"]
+                                if c["host"] == host), None)
+            if esperada_ip and ip != esperada_ip:
+                fallos.append(
+                    f"{host}: IP {ip} en el XML; el esquema dice {esperada_ip}")
+
+        if mac and mac not in mac_de_host.values():
             fallos.append(f"staticmap con MAC {mac} que no esta en el esquema")
     return fallos
 
@@ -235,7 +375,12 @@ def check_ips_ajenas(root: ET.Element, esq: dict) -> list[str]:
 
 def check_ping_c(directorio: pathlib.Path) -> list[str]:
     fallos = []
-    patron = re.compile(r'ping["\']?\s*,\s*["\']-c["\']|ping -c ')
+    # Cubre ["ping","-c",...] (una o varias lineas), ping -c 1, ping  -c 1 y
+    # ping -c1. Antes se escapaban la forma sin espacio y la multilinea.
+    patron = re.compile(
+        r"""["']ping["']\s*,\s*\n?\s*"-c\""""
+        r"""|ping\s+-c\d"""
+        r"""|ping\s+-c\s""")
     propio = pathlib.Path(__file__).resolve()
     for f in sorted(pathlib.Path(directorio).rglob("*.py")):
         if "retirados" in f.parts:
@@ -250,11 +395,15 @@ def check_ping_c(directorio: pathlib.Path) -> list[str]:
             etiqueta = f.relative_to(RAIZ)
         except ValueError:
             etiqueta = f
-        for i, linea in enumerate(f.read_text(encoding="utf-8",
-                                               errors="replace").splitlines(), 1):
-            if patron.search(linea):
-                fallos.append(f"{etiqueta}:{i} usa ping -c "
-                              f"(en Windows es ping -n)")
+        # Se aplica al archivo completo, no linea a linea: la forma
+        # ["ping",\n "-c", ...] abarca dos lineas y antes se escapaba.
+        texto = f.read_text(encoding="utf-8", errors="replace")
+        for m in patron.finditer(texto):
+            i = texto[:m.start()].count("\n") + 1
+            if m.group(0).lstrip().startswith("#"):
+                continue
+            fallos.append(f"{etiqueta}:{i} usa ping -c "
+                          f"(en Windows es ping -n)")
     return fallos
 
 
@@ -267,7 +416,19 @@ def main() -> int:
     a = ap.parse_args()
 
     esq = cargar_esquema()
-    root = ET.parse(XML).getroot()
+
+    if not XML.exists():
+        print(f"ROJO  config.xml")
+        print(f"        - no existe {XML}")
+        print("\nROJO: 1 fallo(s). No apliques nada.")
+        return 1
+    try:
+        root = ET.parse(XML).getroot()
+    except ET.ParseError as e:
+        print(f"ROJO  config.xml")
+        print(f"        - el XML no esta bien formado: {e}")
+        print("\nROJO: 1 fallo(s). No apliques nada.")
+        return 1
 
     cheques = [
         ("esquema.json fresco", check_esquema_json_fresco(esq)),
