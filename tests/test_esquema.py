@@ -91,3 +91,23 @@ def test_check_detecta_divergencia_y_archivo_ausente(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", [
         "esquema_a_json.py", "--md", str(md), "--out", str(out), "--check"])
     assert E.main() == 0, "--check con el JSON correcto debe devolver 0"
+
+
+def test_generador_escribe_gateway_por_nombre(tmp_path):
+    import subprocess
+    salida = tmp_path / "out.xml"
+    r = subprocess.run(
+        [sys.executable, "-I", str(RAIZ / "scripts" / "gen_pfsense_config.py"),
+         "--base", str(RAIZ / "respaldos" / "config-default-pfsense-2.7.2.xml"),
+         "--out", str(salida), "--password", "sierra2026"],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    import xml.etree.ElementTree as ET
+    root = ET.parse(salida).getroot()
+    nombres = {g.findtext("name") for g in root.findall("./gateways/gateway_item")}
+    for i in root.findall("./interfaces/*"):
+        gw = i.findtext("gateway")
+        if gw:
+            assert gw in nombres, f"{i.tag}: gateway {gw} no es un nombre"
+    assert root.find("./gateways/defaultgw4") is not None, "falta defaultgw4"
+    assert root.find("filter_rules") is None, "filter_rules no es seccion de pfSense"
