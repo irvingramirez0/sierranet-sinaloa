@@ -101,6 +101,10 @@ def parsear(md: str) -> dict:
             "if_fisica": r["Interfaz física"],
             "pool_desde": _guion(r["Pool desde"]),
             "pool_hasta": _guion(r["Pool hasta"]),
+            # Opcionales: las tablas antiguas no las tenian. Sin ellas el
+            # generador derivaba el descr y el grupo de forma implicita.
+            "descr": _guion(r.get("Descr", "-")),
+            "grupo": _guion(r.get("Grupo", "-")),
         }
         for r in t.get("2", [])
     ]

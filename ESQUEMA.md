@@ -23,15 +23,20 @@
 
 ## 2. Subredes
 
-| Zona | VLAN | CIDR | IP pfSense | Prefijo | Gateway nombre | Gateway IP | Interfaz lógica | Interfaz física | Pool desde | Pool hasta |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Residencial | 10 | 10.10.10.0 | 10.10.10.1 | 24 | - | - | vlan10 | em8.10 | 10.10.10.120 | 10.10.10.200 |
-| Negocios | 20 | 10.10.20.0 | 10.10.20.1 | 24 | - | - | vlan20 | em8.20 | 10.10.20.110 | 10.10.20.200 |
-| Servicios | 40 | 10.10.40.0 | 10.10.40.1 | 24 | - | - | vlan40 | em8.40 | 10.10.40.100 | 10.10.40.200 |
-| Gestion | - | 10.10.30.0 | 10.10.30.1 | 24 | - | - | lan | em7 | 10.10.30.100 | 10.10.30.200 |
-| WAN1 | - | 100.64.10.0 | 100.64.10.2 | 30 | GW_ISPA | 100.64.10.1 | wan | em2 | - | - |
-| WAN2 | - | 100.64.20.0 | 100.64.20.2 | 30 | GW_ISPB | 100.64.20.1 | wan2 | em3 | - | - |
-| WAN3 | - | 100.64.30.0 | 100.64.30.2 | 30 | GW_ISPC | 100.64.30.1 | wan3 | em4 | - | - |
+| Zona | VLAN | CIDR | IP pfSense | Prefijo | Gateway nombre | Gateway IP | Interfaz lógica | Interfaz física | Pool desde | Pool hasta | Descr | Grupo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Residencial | 10 | 10.10.10.0 | 10.10.10.1 | 24 | - | - | vlan10 | em8.10 | 10.10.10.120 | 10.10.10.200 | VLAN10RES | - |
+| Negocios | 20 | 10.10.20.0 | 10.10.20.1 | 24 | - | - | vlan20 | em8.20 | 10.10.20.110 | 10.10.20.200 | VLAN20NEG | - |
+| Servicios | 40 | 10.10.40.0 | 10.10.40.1 | 24 | - | - | vlan40 | em8.40 | 10.10.40.100 | 10.10.40.200 | VLAN40SRV | - |
+| Gestion | - | 10.10.30.0 | 10.10.30.1 | 24 | - | - | lan | em7 | 10.10.30.100 | 10.10.30.200 | GESTION | - |
+| WAN1 | - | 100.64.10.0 | 100.64.10.2 | 30 | GW_ISPA | 100.64.10.1 | wan | em2 | - | - | WAN1ISPA | SIERRANET_LOADBALANCE |
+| WAN2 | - | 100.64.20.0 | 100.64.20.2 | 30 | GW_ISPB | 100.64.20.1 | wan2 | em3 | - | - | WAN2ISPB | SIERRANET_LOADBALANCE |
+| WAN3 | - | 100.64.30.0 | 100.64.30.2 | 30 | GW_ISPC | 100.64.30.1 | wan3 | em4 | - | - | WAN3ISPC | SIERRANET_FAILOVER |
+
+**`Descr`** es el nombre de la interfaz en pfSense: sin guion, guion bajo, punto
+ni espacio en ningún caso (un separador aborta la carga de todas las reglas).
+**`Grupo`** dice a qué grupo de gateway pertenece cada WAN; es la fuente del
+balanceo, no el orden de las filas. Las VLAN y la gestión llevan `-`.
 
 El tronco 802.1Q es **em8**. La gestión **no** es una VLAN: cuelga del puerto
 dedicado `em7`, para que el NMS siga viendo el router si el switch cae.

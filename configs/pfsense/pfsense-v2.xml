@@ -18,7 +18,7 @@
       <descr>System Administrator</descr>
       <scope>system</scope>
       <groupname>admins</groupname>
-      <bcrypt-hash>$2b$10$zmh7b8nTJAOWnqpv/I1uc.d83zSe70k1YXpK9J3hd9XYKxxrhsj5i</bcrypt-hash>
+      <bcrypt-hash>$2b$10$HHHnPDAfp7XtOUqg45G2ouE8n89d9Yy/cDza2e0/Sas0yxUBv865S</bcrypt-hash>
       <uid>0</uid>
     </user>
     <group>
@@ -43,7 +43,7 @@
     <wan>
       <enable />
       <if>em2</if>
-      <descr>WAN1</descr>
+      <descr>WAN1ISPA</descr>
       <ipaddr>100.64.10.2</ipaddr>
       <subnet>30</subnet>
       <gateway>GW_ISPA</gateway>
@@ -51,7 +51,7 @@
     <wan2>
       <enable />
       <if>em3</if>
-      <descr>WAN2</descr>
+      <descr>WAN2ISPB</descr>
       <ipaddr>100.64.20.2</ipaddr>
       <subnet>30</subnet>
       <gateway>GW_ISPB</gateway>
@@ -59,7 +59,7 @@
     <wan3>
       <enable />
       <if>em4</if>
-      <descr>WAN3</descr>
+      <descr>WAN3ISPC</descr>
       <ipaddr>100.64.30.2</ipaddr>
       <subnet>30</subnet>
       <gateway>GW_ISPC</gateway>
@@ -123,7 +123,7 @@
       <name>GW_ISPA</name>
       <weight>1</weight>
       <ipprotocol>inet</ipprotocol>
-      <descr>SIERRANET Enlace WAN1</descr>
+      <descr>SIERRANET Enlace WAN1ISPA</descr>
     </gateway_item>
     <gateway_item>
       <interface>wan2</interface>
@@ -131,7 +131,7 @@
       <name>GW_ISPB</name>
       <weight>1</weight>
       <ipprotocol>inet</ipprotocol>
-      <descr>SIERRANET Enlace WAN2</descr>
+      <descr>SIERRANET Enlace WAN2ISPB</descr>
     </gateway_item>
     <gateway_item>
       <interface>wan3</interface>
@@ -139,7 +139,7 @@
       <name>GW_ISPC</name>
       <weight>1</weight>
       <ipprotocol>inet</ipprotocol>
-      <descr>SIERRANET Enlace WAN3</descr>
+      <descr>SIERRANET Enlace WAN3ISPC</descr>
     </gateway_item>
     <gateway_group>
       <name>SIERRANET_LOADBALANCE</name>

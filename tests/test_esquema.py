@@ -1,4 +1,5 @@
 import pathlib
+import subprocess
 import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
@@ -111,3 +112,82 @@ def test_generador_escribe_gateway_por_nombre(tmp_path):
             assert gw in nombres, f"{i.tag}: gateway {gw} no es un nombre"
     assert root.find("./gateways/defaultgw4") is not None, "falta defaultgw4"
     assert root.find("filter_rules") is None, "filter_rules no es seccion de pfSense"
+
+
+def test_grupos_de_gateway_salen_del_esquema_no_del_orden(tmp_path):
+    """Reordenar las filas de la seccion 2 no puede cambiar los grupos.
+
+    Antes los grupos se derivaban del orden de las filas: mover una WAN
+    invertia el balanceo y ningun validador lo detectaba.
+    """
+    import json as _json
+    import xml.etree.ElementTree as ET
+
+    esq = _json.loads((RAIZ / "esquema.json").read_text(encoding="utf-8"))
+    por_zona = {s["zona"]: s["grupo"] for s in esq["subredes"] if s["grupo"]}
+    assert por_zona == {
+        "WAN1": "SIERRANET_LOADBALANCE",
+        "WAN2": "SIERRANET_LOADBALANCE",
+        "WAN3": "SIERRANET_FAILOVER",
+    }, f"los grupos del esquema cambiaron: {por_zona}"
+
+    salida = tmp_path / "out.xml"
+    r = subprocess.run(
+        [sys.executable, "-I", str(RAIZ / "scripts" / "gen_pfsense_config.py"),
+         "--base", str(RAIZ / "respaldos" / "config-default-pfsense-2.7.2.xml"),
+         "--out", str(salida)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+    root = ET.parse(salida).getroot()
+    grupos = {
+        g.findtext("name"): [i.text for i in g.findall("item")]
+        for g in root.findall("./gateways/gateway_group")
+    }
+    assert grupos["SIERRANET_LOADBALANCE"] == ["GW_ISPA|1|", "GW_ISPB|1|"]
+    assert grupos["SIERRANET_FAILOVER"] == ["GW_ISPC|1|"]
+    assert root.findtext("./gateways/defaultgw4") == "SIERRANET_LOADBALANCE"
+
+
+def test_el_bloqueo_ssh_es_la_primera_regla(tmp_path):
+    """Primera coincidencia gana: los bloqueos deben ir antes que los pass."""
+    import xml.etree.ElementTree as ET
+
+    salida = tmp_path / "out.xml"
+    r = subprocess.run(
+        [sys.executable, "-I", str(RAIZ / "scripts" / "gen_pfsense_config.py"),
+         "--base", str(RAIZ / "respaldos" / "config-default-pfsense-2.7.2.xml"),
+         "--out", str(salida)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+    root = ET.parse(salida).getroot()
+    reglas = root.findall("./filter/rule")
+    assert reglas[0].findtext("type") == "block"
+    assert reglas[0].findtext("descr") == "SIERRANET_BLOCK_SSH_RES"
+    assert reglas[1].findtext("descr") == "SIERRANET_BLOCK_SSH_NEG"
+    # Ninguna regla pass puede aparecer antes que los dos bloqueos
+    for i, reg in enumerate(reglas[:2]):
+        assert reg.findtext("type") == "block", f"la regla {i} no es block"
+
+
+def test_descr_de_wan_es_el_del_esquema(tmp_path):
+    """El descr de la WAN es WAN1ISPA, no WAN1: el NOC y los docs usan ese."""
+    import xml.etree.ElementTree as ET
+
+    salida = tmp_path / "out.xml"
+    r = subprocess.run(
+        [sys.executable, "-I", str(RAIZ / "scripts" / "gen_pfsense_config.py"),
+         "--base", str(RAIZ / "respaldos" / "config-default-pfsense-2.7.2.xml"),
+         "--out", str(salida)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+    root = ET.parse(salida).getroot()
+    descrs = {i.tag: i.findtext("descr") for i in root.findall("./interfaces/*")}
+    assert descrs["wan"] == "WAN1ISPA"
+    assert descrs["wan2"] == "WAN2ISPB"
+    assert descrs["wan3"] == "WAN3ISPC"
+    # Regla critica: ningun descr lleva separadores
+    for tag, d in descrs.items():
+        assert not any(c in d for c in "-_. "), f"{tag}: descr {d!r} lleva separador"

@@ -1,5 +1,5 @@
 {
- "md5": "58ec5679b32d30178db3f93f679f0f70",
+ "md5": "2b5e5234f281f9453a2d2bd5364e6ef2",
  "identificadores": {
   "Proyecto GNS3": "SierraNet-ISP",
   "UUID del proyecto": "92661fd2-83c8-470e-beaf-480a60bf631b",
@@ -25,7 +25,9 @@
    "if_logica": "vlan10",
    "if_fisica": "em8.10",
    "pool_desde": "10.10.10.120",
-   "pool_hasta": "10.10.10.200"
+   "pool_hasta": "10.10.10.200",
+   "descr": "VLAN10RES",
+   "grupo": null
   },
   {
    "zona": "Negocios",
@@ -38,7 +40,9 @@
    "if_logica": "vlan20",
    "if_fisica": "em8.20",
    "pool_desde": "10.10.20.110",
-   "pool_hasta": "10.10.20.200"
+   "pool_hasta": "10.10.20.200",
+   "descr": "VLAN20NEG",
+   "grupo": null
   },
   {
    "zona": "Servicios",
@@ -51,7 +55,9 @@
    "if_logica": "vlan40",
    "if_fisica": "em8.40",
    "pool_desde": "10.10.40.100",
-   "pool_hasta": "10.10.40.200"
+   "pool_hasta": "10.10.40.200",
+   "descr": "VLAN40SRV",
+   "grupo": null
   },
   {
    "zona": "Gestion",
@@ -64,7 +70,9 @@
    "if_logica": "lan",
    "if_fisica": "em7",
    "pool_desde": "10.10.30.100",
-   "pool_hasta": "10.10.30.200"
+   "pool_hasta": "10.10.30.200",
+   "descr": "GESTION",
+   "grupo": null
   },
   {
    "zona": "WAN1",
@@ -77,7 +85,9 @@
    "if_logica": "wan",
    "if_fisica": "em2",
    "pool_desde": null,
-   "pool_hasta": null
+   "pool_hasta": null,
+   "descr": "WAN1ISPA",
+   "grupo": "SIERRANET_LOADBALANCE"
   },
   {
    "zona": "WAN2",
@@ -90,7 +100,9 @@
    "if_logica": "wan2",
    "if_fisica": "em3",
    "pool_desde": null,
-   "pool_hasta": null
+   "pool_hasta": null,
+   "descr": "WAN2ISPB",
+   "grupo": "SIERRANET_LOADBALANCE"
   },
   {
    "zona": "WAN3",
@@ -103,7 +115,9 @@
    "if_logica": "wan3",
    "if_fisica": "em4",
    "pool_desde": null,
-   "pool_hasta": null
+   "pool_hasta": null,
+   "descr": "WAN3ISPC",
+   "grupo": "SIERRANET_FAILOVER"
   }
  ],
  "nodos": [

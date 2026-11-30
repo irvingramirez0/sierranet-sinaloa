@@ -92,7 +92,7 @@ class Tablas:
 def construir_tablas(esq: dict) -> Tablas:
     """Traduce esquema.json a las tuplas que usan las funciones de abajo.
 
-    wans     (logica, dev, descr, ip, prefijo, gw_ip, nombre_gw)
+    wans     (logica, dev, descr, ip, prefijo, gw_ip, nombre_gw, grupo)
     vlans    (logica, tag, descr, ip, prefijo, pool_desde, pool_hasta)
     reservas (host, mac, ip, logica)
     limiters (nombre, mbps, cola, descripcion)
@@ -100,11 +100,15 @@ def construir_tablas(esq: dict) -> Tablas:
     wans, vlans = [], []
     for s in esq["subredes"]:
         if s["if_logica"].startswith("wan"):
-            wans.append((s["if_logica"], s["if_fisica"], s["zona"].upper(),
-                         s["ip"], str(s["prefijo"]), s["gw_ip"], s["gw_nombre"]))
+            # El descr sale del esquema (columna Descr), no de la zona: la
+            # zona se llama "WAN1" pero la interfaz en pfSense es "WAN1ISPA".
+            wans.append((s["if_logica"], s["if_fisica"],
+                         s["descr"] or s["zona"].upper(),
+                         s["ip"], str(s["prefijo"]), s["gw_ip"], s["gw_nombre"],
+                         s["grupo"]))
         elif s["vlan"] is not None:
             vlans.append((s["if_logica"], str(s["vlan"]),
-                          f"VLAN{s['vlan']}{SUFIJO_VLAN[s['zona']]}",
+                          s["descr"] or f"VLAN{s['vlan']}{SUFIJO_VLAN[s['zona']]}",
                           s["ip"], str(s["prefijo"]),
                           s["pool_desde"], s["pool_hasta"]))
 
@@ -134,7 +138,7 @@ def construir_tablas(esq: dict) -> Tablas:
         planes=planes, reglas=esq["reglas"], tronco=tronco,
         gestion_if=gest["if_fisica"], gestion_ip=gest["ip"],
         gestion_prefijo=str(gest["prefijo"]),
-        gestion_descr=gest["zona"].upper(),
+        gestion_descr=gest["descr"] or gest["zona"].upper(),
         snmp=snmp, dns=dns, hostname=hostname, dominio=dominio,
         admin_usuario=admin)
 
@@ -221,7 +225,7 @@ def poner_system(raiz: ET.Element, password_hash: str, t: Tablas) -> None:
 def poner_interfaces(raiz: ET.Element, t: Tablas) -> None:
     ifs = limpiar(raiz, "interfaces")
 
-    for logica, dev, descr, ip, pref, _gw_ip, nombre_gw in t.wans:
+    for logica, dev, descr, ip, pref, _gw_ip, nombre_gw, _grupo in t.wans:
         n = ET.SubElement(ifs, logica)
         vacio(n, "enable")
         txt(n, "if", dev)
@@ -271,7 +275,7 @@ def poner_vlans(raiz: ET.Element, t: Tablas) -> None:
 
 def poner_gateways(raiz: ET.Element, t: Tablas) -> None:
     gws = limpiar(raiz, "gateways")
-    for logica, _dev, descr, _ip, _pref, gw_ip, nombre in t.wans:
+    for logica, _dev, descr, _ip, _pref, gw_ip, nombre, _grupo in t.wans:
         gi = ET.SubElement(gws, "gateway_item")
         txt(gi, "interface", logica)
         txt(gi, "gateway", gw_ip)
@@ -280,15 +284,16 @@ def poner_gateways(raiz: ET.Element, t: Tablas) -> None:
         txt(gi, "ipprotocol", "inet")
         txt(gi, "descr", f"{MARCA} Enlace {descr}")
 
-    # El esquema no separa los grupos: se derivan del orden de las WAN. Las
-    # dos primeras reparten carga y el resto queda de respaldo, que es el
-    # diseno documentado (LOADBALANCE A+B, FAILOVER -> C).
-    grupos = []
-    if len(t.wans) >= 2:
-        grupos.append((f"{MARCA}_LOADBALANCE", [w[6] for w in t.wans[:2]]))
-    resto = [w[6] for w in t.wans[2:]]
-    if resto:
-        grupos.append((f"{MARCA}_FAILOVER", resto))
+    # Los miembros se agrupan por la columna Grupo del esquema (seccion 2).
+    # Antes se derivaban del ORDEN de las filas: reordenar la tabla invertia
+    # el balanceo y los validadores no lo detectaban.
+    grupos: list[tuple[str, list[str]]] = []
+    vistos: dict[str, list[str]] = {}
+    for w in t.wans:
+        if w[7]:
+            vistos.setdefault(w[7], []).append(w[6])
+    for nombre_grupo, miembros in vistos.items():
+        grupos.append((nombre_grupo, miembros))
 
     for gname, miembros in grupos:
         gg = ET.SubElement(gws, "gateway_group")
@@ -364,7 +369,11 @@ def poner_reglas(raiz: ET.Element, t: Tablas) -> None:
     <wan>/<wan2>/<wan3> dentro de <interfaces>.
     """
     fl = limpiar(raiz, "filter")
-    for r in t.reglas:
+    # Ordenar por la columna Orden, no por la posicion fisica de las filas:
+    # "primera coincidencia gana" y los dos bloqueos de SSH tienen que ir antes
+    # que cualquier pass. Si alguien mueve una fila de la seccion 7, el orden
+    # de la regla no cambia.
+    for r in sorted(t.reglas, key=lambda x: x.get("orden") or 0):
         n = ET.SubElement(fl, "rule")
         txt(n, "type", r["accion"])
         txt(n, "interface", r["interfaz"])
