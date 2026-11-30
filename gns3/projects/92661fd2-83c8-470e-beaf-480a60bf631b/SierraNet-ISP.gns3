@@ -1337,7 +1337,7 @@
                             "type": "ethernet"
                         },
                         {
-                            "name": "Conexión de red Bluetooth",
+                            "name": "Conexi\u00f3n de red Bluetooth",
                             "special": false,
                             "type": "ethernet"
                         },
@@ -1424,7 +1424,7 @@
                             "type": "ethernet"
                         },
                         {
-                            "name": "Conexión de red Bluetooth",
+                            "name": "Conexi\u00f3n de red Bluetooth",
                             "special": false,
                             "type": "ethernet"
                         },

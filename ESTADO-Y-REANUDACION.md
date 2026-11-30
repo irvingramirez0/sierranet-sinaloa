@@ -1,6 +1,6 @@
 # Estado técnico y procedimiento de arranque — SierraNet
 
-> **Fecha:** 28 de noviembre de 2026, 20:40
+> **Fecha:** 29 de noviembre de 2026, 21:50
 > **Propósito:** que cualquiera (tú dentro de 3 días, o el jurado) sepa en 2 minutos
 > en qué estado está el laboratorio y cómo levantarlo sin repetir los errores.
 
@@ -8,17 +8,40 @@
 
 ## 1. Estado actual, medido
 
+> **Fecha de la medición:** 29 de noviembre de 2026, 21:50.
+> **La fuente de verdad es `ESQUEMA.md`**, no este archivo. Aquí solo está el
+> estado del laboratorio en el momento de la última medición.
+
 | Comprobación | Resultado | Cómo se verificó |
 |---|---|---|
-| Proyecto GNS3 | `closed` | `curl /v2/projects` |
-| Procesos `vpcs` | **0** (había 20 huérfanos, 205 MB) | `Get-Process vpcs` |
-| Procesos `ubridge` | **0** (había 17) | `Get-Process ubridge` |
-| Procesos `qemu` | **0** | `Get-Process qemu-system-x86_64` |
-| RAM del host libre | 0,94 GB (juego abierto) | `Win32_OperatingSystem` |
-| `ping 10.10.10.101` | 100 % pérdida (todo parado) | — |
+| Proyecto GNS3 | `opened` | `curl /v2/projects` |
+| Nodos arrancados | **12** de 21 | API `/nodes` |
+| Nodos parados | 9 (SRV-SERVICIOS y 8 VPCS) | API `/nodes` |
+| RAM del host libre | 1,20 GB | `Win32_OperatingSystem` |
+| Config del router | md5 `38926e56…` = el del host | `md5 /cf/conf/config.xml` |
+| VLAN en el router | `em8.10`, `em8.20`, `em8.40` activas, 802.1q | `ifconfig` |
+| Ruta por defecto | `default 100.64.10.1 UGS em2` | `netstat -rn` |
+| Limiters en el kernel | 4 pipes: 10, 20, 5, 30 Mbit/s | `dnctl pipe show` |
+| Reglas cargadas | 116 | `pfctl -sr > /tmp/p.txt` + `wc -l` |
 
-**Conclusión:** el laboratorio está **detenido y limpio**. No hay procesos
-huérfanos. Es el mejor punto de partida posible para la reconstrucción v2.
+**Conclusión:** el router tiene la configuración buena y **funciona**: hay
+ruta por defecto, las tres VLAN son reales y los cuatro limiters existen en
+el kernel. Los nodos parados son los que no hacen falta para el router; se
+arrancan con `boot_noc.sh`.
+
+**No hay salida real a Internet desde el laboratorio.** Es una limitación
+declarada del entorno (una sola NIC Wi-Fi, los tres ISP comparten segmento
+L2), no un defecto de configuración.
+
+## 1.1 Cómo se comprueba hoy
+
+```bash
+python -I scripts/esquema_a_json.py --check   # el JSON coincide con el esquema
+python -I scripts/verificar_todo.py           # VERDE o ROJO, 10 comprobaciones
+python -I scripts/verificar_todo.py --vivo    # ademas, contra el router
+```
+
+Ninguna configuración se aplica sin `VERDE`.
 
 ## 2. Requisito de RAM antes de arrancar
 
@@ -94,6 +117,7 @@ Basado en incidentes reales de este proyecto:
 | `ping` 100 % pérdida pero las IPs son correctas | Nombres de interfaz con guion → `pfctl` carga 0 reglas | Renombrar sin separadores, `rm /tmp/config.cache && /etc/rc.reload_all` |
 | 2 procesos `vpcs` por nodo | **Normal**: uno lleva UDP, otro la consola | **No matarlos.** Matar uno rompe el ping |
 | Puertos de consola que no coinciden con la API | Desincronización de GNS3 | Cerrar y reabrir el proyecto |
+| Un comando de consola llega corrupto | `canal.py` teclea rápido | Repetirlo comprobando el eco; 0,55 s por tecla |
 | Zabbix inaccesible desde el host | El reenvío de puerto se pierde al reiniciar la VM | `python scripts\nms_nic.py` |
 | MySQL con socket huérfano en SRV-SERVICIOS | Apagón abrupto | `rm /var/run/mysqld/mysqld.sock` y reiniciar |
 
