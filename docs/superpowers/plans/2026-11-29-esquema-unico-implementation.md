@@ -1847,16 +1847,44 @@ Al final de `scripts/esquema_a_json.py`, antes de `main`:
 
 ```python
 def exportar(datos: dict, raiz: pathlib.Path) -> None:
-    """Escribe los archivos derivados que consumen otros scripts."""
+    """Escribe los archivos derivados que consumen otros scripts.
+
+    OJO: verify_ipam.py lee las claves "dispositivos" y "clientes". Si aqui solo
+    se escribiera "subredes", ese script se quedaria sin dispositivos y daria
+    VERDE en falso (cero elementos que comprobar). Por eso "dispositivos" se
+    emite con la forma que verify_ipam.py espera: device, iface, ip, pfx,
+    gateway, rol.
+    """
+    dispositivos = []
+    for s in datos["subredes"]:
+        dispositivos.append({
+            "device": "PFSENSE",
+            "iface": s["if_fisica"],
+            "ip": s["ip"],
+            "pfx": s["prefijo"],
+            "rol": s["zona"],
+            "gateway": s["gw_ip"],
+        })
+    for c in datos["clientes"]:
+        dispositivos.append({
+            "device": c["host"],
+            "iface": c["puerto"],
+            "ip": c["ip"],
+            "pfx": 24,
+            "rol": f'Cliente VLAN {c["vlan"]}',
+            "gateway": None,
+        })
+
     ipam = {
         "_leer": "GENERADO desde ESQUEMA.md. No editar a mano.",
         "subredes": datos["subredes"],
+        "dispositivos": dispositivos,
         "clientes": datos["clientes"],
         "nodos": datos["nodos"],
         "switch": datos["switch"],
     }
-    (raiz / "configs" / "ipam.json").write_text(
-        json.dumps(ipam, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (raiz / "configs" / "ipam.json").write_bytes(
+        (json.dumps(ipam, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 
     cabecera = ["codigo", "nombre", "plan", "vlan", "ip", "mac"]
     ruta = raiz / "configs" / "clientes" / "reservas.csv"
