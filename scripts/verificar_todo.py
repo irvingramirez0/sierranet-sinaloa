@@ -407,6 +407,52 @@ def check_ping_c(directorio: pathlib.Path) -> list[str]:
     return fallos
 
 
+def check_seeds_cloudinit(esq: dict) -> list[str]:
+    """Cada VM de cloud-init debe montar un ISO que sea un seed de verdad.
+
+    Detectado en la Task 7: SRV-SERVICIOS montaba seed-noc-v2.iso, que solo
+    contenia noc.py y diag.py. Aunque el user-data fuera perfecto, la VM nunca
+    lo habria aplicado. Un ISO con los nombres equivocados es invisible hasta
+    que la VM arranca sin configuracion.
+    """
+    if not GNS3.exists():
+        return [f"no existe {GNS3}"]
+    try:
+        d = json.loads(GNS3.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return [f"el .gns3 no es JSON valido: {e}"]
+
+    # VMs que esperan seed de cloud-init. pfSense usa su propio config.xml.
+    esperan = {"ISP-A", "ISP-B", "ISP-C", "SRV-SERVICIOS"}
+    fallos = []
+    for n in d["topology"]["nodes"]:
+        if n["name"] not in esperan:
+            continue
+        iso = n.get("properties", {}).get("cdrom_image")
+        if not iso:
+            fallos.append(f"{n['name']}: no tiene CD-ROM de cloud-init")
+            continue
+        ruta = RAIZ / "gns3" / "images" / iso
+        if not ruta.exists():
+            fallos.append(f"{n['name']}: el ISO {iso} no existe")
+            continue
+        try:
+            import pycdlib
+            import io as _io
+            c = pycdlib.PyCdlib()
+            c.open(str(ruta))
+            buf = _io.BytesIO()
+            c.get_file_from_iso_fp(buf, joliet_path="/user-data")
+            c.close()
+        except ImportError:
+            continue  # sin pycdlib no se puede comprobar; no es un fallo del ISO
+        except Exception:
+            fallos.append(
+                f"{n['name']}: el ISO {iso} no contiene user-data: no es un "
+                f"seed de cloud-init")
+    return fallos
+
+
 # --- main -------------------------------------------------------------------
 
 def main() -> int:
@@ -440,6 +486,7 @@ def main() -> int:
         ("pool DHCP", check_pool_dhcp(root, esq)),
         ("IPs ajenas", check_ips_ajenas(root, esq)),
         ("ping -c en Windows", check_ping_c(SCRIPTS)),
+        ("seeds de cloud-init", check_seeds_cloudinit(esq)),
     ]
 
     todos = []

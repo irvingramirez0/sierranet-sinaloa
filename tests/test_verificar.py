@@ -221,3 +221,44 @@ def test_ping_c_multilinea_y_sin_espacio():
     (d / "a.py").write_text('os.system("ping -c1 h")', encoding="utf-8")
     (d / "b.py").write_text('run(["ping",\n    "-c", "1"])', encoding="utf-8")
     assert len(V.check_ping_c(d)) == 2
+
+
+def test_vm_de_cloudinit_con_iso_que_no_es_seed_es_rojo(tmp_path, monkeypatch):
+    """Task 7: SRV-SERVICIOS montaba seed-noc-v2.iso, que son scripts sueltos.
+
+    Aunque el user-data fuera perfecto, la VM nunca lo habria aplicado.
+    """
+    import json as _json
+    import pycdlib
+
+    iso = tmp_path / "malo.iso"
+    c = pycdlib.PyCdlib()
+    c.new(interchange_level=3, vol_ident="X", joliet=3, rock_ridge="1.09")
+    datos = b"print('hola')\n"
+    import io as _io
+    c.add_fp(_io.BytesIO(datos), len(datos), "/NOC.;1",
+             rr_name="noc.py", joliet_path="/noc.py")
+    # write() ANTES de close(): despues del close el objeto no esta inicializado
+    c.write(str(iso))
+    c.close()
+
+    gns3 = {
+        "topology": {
+            "nodes": [
+                {"name": "SRV-SERVICIOS", "node_type": "qemu",
+                 "properties": {"cdrom_image": "malo.iso"}},
+            ],
+            "links": [],
+        }
+    }
+    falso = tmp_path / "p.gns3"
+    falso.write_text(_json.dumps(gns3), encoding="utf-8")
+
+    monkeypatch.setattr(V, "GNS3", falso)
+    monkeypatch.setattr(V, "RAIZ", tmp_path)
+    (tmp_path / "gns3" / "images").mkdir(parents=True)
+    (tmp_path / "gns3" / "images" / "malo.iso").write_bytes(iso.read_bytes())
+
+    fallos = V.check_seeds_cloudinit(None)
+    assert fallos
+    assert "no contiene user-data" in " ".join(fallos)
