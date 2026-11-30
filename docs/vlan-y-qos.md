@@ -58,15 +58,19 @@ Orden de evaluación (pfSense evalúa de arriba abajo, primera coincidencia gana
 
 | # | Zona | Acción | Destino | Propósito |
 |---|---|---|---|---|
-| 1 | `VLAN10RES` | pass | any | Clientes residenciales a Internet y servicios |
-| 2 | `VLAN20NEG` | pass | any | Negocios a Internet y servicios |
-| 3 | `VLAN40SRV` | pass | any | Servidores a Internet (actualizaciones) |
-| 4 | `GESTION` | pass | any | Administración total (plano de gestión) |
-| 5 | `VLAN10RES` | **block** | `10.10.30.0/24` puerto 22 | Impide que un cliente administre el plano de gestión |
-| 6 | `VLAN20NEG` | **block** | `10.10.30.0/24` puerto 22 | Ídem para negocios |
-| 7 | `VLAN10RES` | **block** | `10.10.10.0/24` | Anti-spoofing automático de pfSense |
+| 1 | `VLAN10RES` | **block** | `10.10.30.0/24` puerto 22 | Impide que un cliente administre el plano de gestión |
+| 2 | `VLAN20NEG` | **block** | `10.10.30.0/24` puerto 22 | Ídem para negocios |
+| 3-14 | `VLAN10RES`, `VLAN20NEG` | pass | any + limiter | Cada cliente con su tasa |
+| 15 | `VLAN10RES` | pass | any | Comodín residencial |
+| 16 | `VLAN20NEG` | pass | any | Comodín negocios |
+| 17 | `VLAN40SRV` | pass | any | Servidores accesibles |
+| 18 | `GESTION` | pass | any | Administración total (plano de gestión) |
 
-La regla 5 y 6 son el **incidente de seguridad demostrable** del requisito FCAPS S:
+**El orden importa: primera coincidencia gana.** Los dos bloqueos van
+*primero*. Si un `pass any` de zona fuera antes —como estaba escrito aquí en
+una versión anterior— el bloqueo nunca se aplicaría.
+
+Las reglas 1 y 2 son el **incidente de seguridad demostrable** del requisito FCAPS S:
 un cliente intenta `ssh admin@10.10.30.1` y recibe *timeout*, mientras el NMS sí
 puede.
 

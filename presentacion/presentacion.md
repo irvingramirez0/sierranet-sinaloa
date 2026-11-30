@@ -47,9 +47,9 @@ Tecnológico Nacional de México — Campus ITCuliacán
 |---|---|
 | Mínimo 10 clientes, población potencial 200 | 12 clientes activos (10 residenciales + 2 negocios) |
 | 3 proveedores de Internet | ISP-A + ISP-B (balanceo), ISP-C (failover) |
-| Inalámbrico + fibra | Troncal segmentado en 5 VLAN |
+| Inalámbrico + fibra | Tronco 802.1Q con 3 VLAN reales + LAN de gestión |
 | FCAPS integrado | 11 casos operativos documentados |
-| NOC con 3 vistas | Zabbix + Grafana + ntopng |
+| NOC con 3 vistas | Zabbix (10 hosts, 9 triggers) + NOC propio |
 
 **Irving Contreras** — Jefe de proyecto
 
@@ -81,10 +81,10 @@ Cada rol con responsabilidades documentadas y evidenciables.
                 ┌───────────────────────┐
                 │   pfSense CE 2.7.2    │
                 │ NAT·Firewall·LB·DHCP  │
-                │     24 interfaces     │
+                │   9 adaptadores      │
                 └───────────┬───────────┘
         ┌───────────┬───────┴───────┬────────────┐
-     VLAN 10     VLAN 20         VLAN 30      VLAN 40
+     VLAN 10        VLAN 20          VLAN 40   (gestión: em7)
    RESIDENCIAL  NEGOCIOS        GESTIÓN      SERVICIOS
    10 clientes  2 clientes       NOC          DNS/HTTP
 ```
@@ -196,7 +196,7 @@ Control con **Limiters** de pfSense por IP de cliente.
 |---|---|---|
 | 1 | **F** | Se apaga ISP-A; pfSense conmuta |
 | 2 | **C** | Ajuste de reserva DHCP con respaldo previo |
-| 3 | **A** | ntopng muestra migración de tráfico |
+| 3 | **A** | Los contadores por regla de pfSense muestran el consumo |
 | 4 | **P** | Latencia del enlace alterno < 80 ms |
 | 5 | **S** | Se verifica ausencia de accesos no autorizados |
 

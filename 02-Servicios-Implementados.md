@@ -57,7 +57,7 @@ Evidencia: `Evidencias/capturas/pfsense/cfg-20-dhcp.png`
 
 ### 3.1 Zonas configuradas
 
-- **Directa:** `sierranet.mx` — SOA, NS, A para ns1, www, portal, correo, nms.
+- **Directa:** `sierranet.lan` — SOA, NS, A para ns1, www, portal, correo, nms.
 - **Inversa:** `40.10.10.in-addr.arpa` — PTR de 10.10.40.10.
 - **Forwarders:** 8.8.8.8 y 1.1.1.1.
 - **ACL:** `allow-query { 10.10.0.0/16; }`.
@@ -68,15 +68,15 @@ Evidencia: `Evidencias/capturas/pfsense/cfg-20-dhcp.png`
 |---|---|
 | `/etc/bind/named.conf.options` | Opciones, forwarders, listen-on |
 | `/etc/bind/named.conf.local` | Declaración de zonas |
-| `/etc/bind/zones/db.sierranet.mx` | Zona directa |
+| `/etc/bind/zones/db.sierranet.lan` | Zona directa |
 | `/etc/bind/zones/db.40.10.10.in-addr.arpa` | Zona inversa |
 
 ### 3.3 Prueba
 
 ```bash
-dig www.sierranet.mx @10.10.40.10 +short     # → 10.10.40.10
-dig -x 10.10.40.10 @10.10.40.10 +short       # → ns1.sierranet.mx.
-nslookup portal.sierranet.mx 10.10.40.10
+dig www.sierranet.lan @10.10.40.10 +short     # → 10.10.40.10
+dig -x 10.10.40.10 @10.10.40.10 +short       # → ns1.sierranet.lan.
+nslookup portal.sierranet.lan 10.10.40.10
 ```
 
 ## 4. HTTP/HTTPS (WordPress)
@@ -159,7 +159,7 @@ Evidencia: `Evidencias/capturas/pfsense/rules-check.png`
 comunidad: sierra2026 (RO)
 redes:     10.10.30.0/24
 ubicación: SierraNet - Culiacan
-contacto:  noc@sierranet.mx
+contacto:  noc@sierranet.lan
 ```
 
 Prueba:

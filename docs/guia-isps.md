@@ -5,13 +5,16 @@
 
 ## 1. Direccionamiento
 
-| Nodo | eth0 (hacia NAT-OUT) | eth1 (hacia PFSENSE) | Rol |
+| Nodo | eth0 (hacia PFSENSE) | eth1 (hacia NAT-OUT) | Rol |
 |---|---|---|---|
-| ISP-A | DHCP del host | 100.64.10.1/30 | Balanceo tier 1 |
-| ISP-B | DHCP del host | 100.64.20.1/30 | Balanceo tier 1 |
-| ISP-C | DHCP del host | 100.64.30.1/30 | Failover tier 2 |
+| ISP-A | 100.64.10.1/30 | DHCP del host | Balanceo tier 1 |
+| ISP-B | 100.64.20.1/30 | DHCP del host | Balanceo tier 1 |
+| ISP-C | 100.64.30.1/30 | DHCP del host | Failover tier 2 |
 
-pfSense toma `.2` en cada red WAN.
+pfSense toma `.2` en cada red WAN. El orden de adaptadores se verificó en el
+`.gns3`: el `adapter 0` de cada ISP va a PFSENSE y el `adapter 1` a NAT-OUT.
+El NAT de cada ISP sale por **eth1** (`iptables -t nat -o eth1 -j MASQUERADE`),
+que es el adaptador que llega al host.
 
 ## 2. Arranque con cloud-init
 

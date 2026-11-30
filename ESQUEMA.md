@@ -20,6 +20,7 @@
 | NOC Python | 8081 |
 | Zabbix web (reenvío) | 28080 |
 | Grafana | 30001 |
+| Grupo de gateway por defecto | SIERRANET_LOADBALANCE |
 
 ## 2. Subredes
 
@@ -37,6 +38,8 @@
 ni espacio en ningún caso (un separador aborta la carga de todas las reglas).
 **`Grupo`** dice a qué grupo de gateway pertenece cada WAN; es la fuente del
 balanceo, no el orden de las filas. Las VLAN y la gestión llevan `-`.
+El grupo **por defecto** (el que pfSense usa para enrutar) se declara en §1 y
+**no** se deduce del orden de esta tabla.
 
 El tronco 802.1Q es **em8**. La gestión **no** es una VLAN: cuelga del puerto
 dedicado `em7`, para que el NMS siga viendo el router si el switch cae.

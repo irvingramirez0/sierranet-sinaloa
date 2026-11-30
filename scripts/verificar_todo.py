@@ -265,7 +265,7 @@ def check_pool_dhcp(root: ET.Element, esq) -> list[str]:
     """
     dh = root.find("dhcpd")
     if dh is None:
-        return ["no hay <dhcpd>: no habria DHCP"]
+        return ["no hay <dhcpd>: el XML no tendria DHCP"]
     fallos = []
     for v in dh:
         if v.tag == "dhcpd" or not isinstance(v.tag, str):
@@ -606,6 +606,152 @@ def check_vivo() -> list[str]:
     return fallos
 
 
+def check_vlans(root: ET.Element, esq) -> list[str]:
+    """Las VLAN del esquema deben existir en el XML con su tag e IP.
+
+    Sin esto, un XML al que le faltan <vlans> y las interfaces vlan* seguia
+    dando VERDE: el resto de comprobaciones no las necesitaba.
+    """
+    if not esq:
+        return ["no hay esquema cargado: no se puede comprobar las VLAN"]
+
+    declaradas = {v["vlan"]: v for v in esq["subredes"] if v["vlan"] is not None}
+
+    vl = root.find("vlans")
+    if vl is None:
+        return ["no hay <vlans>: el XML no tendria ninguna VLAN"]
+
+    reales = {}
+    for v in vl.findall("vlan"):
+        try:
+            reales[int(v.findtext("tag"))] = v
+        except (TypeError, ValueError):
+            return [f"<vlan> con tag invalido: {v.findtext('tag')!r}"]
+
+    fallos = []
+    for tag, esperada in declaradas.items():
+        if tag not in reales:
+            fallos.append(f"falta la VLAN {tag} en <vlans>")
+            continue
+        # El padre fisico debe ser el del esquema, sin el sufijo .tag
+        padre_esp = esperada["if_fisica"].split(".")[0]
+        if reales[tag].findtext("if") != padre_esp:
+            fallos.append(
+                f"VLAN {tag}: padre {reales[tag].findtext('if')!r}; "
+                f"el esquema dice {padre_esp!r}")
+
+        # La interfaz logica debe existir, con su IP y su prefijo
+        iface = root.find(f"./interfaces/{esperada['if_logica']}")
+        if iface is None:
+            fallos.append(f"falta la interfaz {esperada['if_logica']}")
+            continue
+        if iface.findtext("ipaddr") != esperada["ip"]:
+            fallos.append(
+                f"{esperada['if_logica']}: IP {iface.findtext('ipaddr')}; "
+                f"el esquema dice {esperada['ip']}")
+        if iface.findtext("subnet") != str(esperada["prefijo"]):
+            fallos.append(
+                f"{esperada['if_logica']}: prefijo {iface.findtext('subnet')}; "
+                f"el esquema dice {esperada['prefijo']}")
+
+    for tag in sorted(set(reales) - set(declaradas)):
+        fallos.append(f"VLAN {tag} en el XML que no esta en el esquema")
+    return fallos
+
+
+def check_reglas(root: ET.Element, esq) -> list[str]:
+    """Las reglas del XML deben ser las del esquema, en el mismo orden.
+
+    Primera coincidencia gana: si los dos bloqueos de SSH no van primero, el
+    pass de la zona se los come y la seguridad es decorativa.
+    """
+    if not esq:
+        return []
+    reales = root.findall("./filter/rule")
+    esperadas = sorted(esq["reglas"], key=lambda r: r.get("orden") or 0)
+
+    if len(reales) != len(esperadas):
+        return [f"hay {len(reales)} reglas en el XML; el esquema dice "
+                f"{len(esperadas)}"]
+
+    fallos = []
+    for i, (real, esp) in enumerate(zip(reales, esperadas)):
+        d_real = real.findtext("descr")
+        if d_real != esp["descr"]:
+            fallos.append(
+                f"regla {i+1}: descr {d_real!r}; el esquema dice {esp['descr']!r}")
+        if real.findtext("type") != esp["accion"]:
+            fallos.append(
+                f"regla {i+1} ({d_real}): tipo {real.findtext('type')}; "
+                f"el esquema dice {esp['accion']}")
+
+    # Los bloqueos deben ir antes que cualquier pass de la misma interfaz
+    vistos_pass = set()
+    for real in reales:
+        itf = real.findtext("interface")
+        if real.findtext("type") == "pass":
+            vistos_pass.add(itf)
+        elif real.findtext("type") == "block" and itf in vistos_pass:
+            fallos.append(
+                f"la regla block {real.findtext('descr')} va DESPUES de un pass "
+                f"en la misma interfaz {itf}: nunca se aplicaria")
+    return fallos
+
+
+def check_md5_imagenes(esq) -> list[str]:
+    """Los md5 de las imagenes deben coincidir con los archivos reales.
+
+    GNS3 no calcula el md5: lo lee del sidecar `<imagen>.md5sum` que esta
+    junto al archivo. Si el sidecar esta viejo, GNS3 reescribe el valor viejo
+    en el .gns3 al abrir el proyecto y la comprobacion nunca converge.
+    Por eso se comprueban LOS DOS: el sidecar y el .gns3.
+    """
+    if not GNS3.exists():
+        return [f"no existe {GNS3}"]
+    try:
+        d = json.loads(GNS3.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return [f"el .gns3 no es JSON valido: {e}"]
+
+    def md5(ruta: pathlib.Path) -> str:
+        h = hashlib.md5()
+        with ruta.open("rb") as f:
+            for bloque in iter(lambda: f.read(1 << 20), b""):
+                h.update(bloque)
+        return h.hexdigest()
+
+    fallos = []
+    for n in d["topology"]["nodes"]:
+        pr = n.get("properties", {})
+        for clave in ("hda_disk_image", "cdrom_image"):
+            img = pr.get(clave)
+            if not img:
+                continue
+            ruta = None
+            for base in (RAIZ / "gns3" / "images", RAIZ / "gns3" / "images" / "QEMU"):
+                cand = base / img
+                if cand.exists():
+                    ruta = cand
+                    break
+            if ruta is None:
+                continue
+
+            real = md5(ruta)
+            if pr.get(clave + "_md5sum") != real:
+                fallos.append(
+                    f"{n['name']}: el .gns3 declara "
+                    f"{pr.get(clave + '_md5sum')} para {img}; el real es {real}")
+
+            sidecar = ruta.with_name(ruta.name + ".md5sum")
+            if sidecar.exists():
+                decl = sidecar.read_text(encoding="utf-8").strip().split()[0]
+                if decl != real:
+                    fallos.append(
+                        f"{img}.md5sum dice {decl}; el archivo real es {real} "
+                        f"(GNS3 lee el sidecar: hay que regenerarlo)")
+    return fallos
+
+
 # --- main -------------------------------------------------------------------
 
 def main() -> int:
@@ -635,11 +781,14 @@ def main() -> int:
         ("switch VLAN", check_switch(esq)),
         ("gateway por nombre", check_gateway(root, esq)),
         ("defaultgw4", check_defaultgw(root)),
+        ("VLAN del esquema", check_vlans(root, esq)),
         ("dnshaper limiters", check_dnshaper(root, esq)),
+        ("reglas del esquema", check_reglas(root, esq)),
         ("pool DHCP", check_pool_dhcp(root, esq)),
         ("IPs ajenas", check_ips_ajenas(root, esq)),
         ("ping -c en Windows", check_ping_c(SCRIPTS)),
         ("seeds de cloud-init", check_seeds_cloudinit(esq)),
+        ("md5 de las imagenes", check_md5_imagenes(esq)),
     ]
 
     if a.vivo:

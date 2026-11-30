@@ -96,7 +96,9 @@ vpcs_path = C:\Program Files\GNS3\vpcs\vpcs.exe
 
 **Problema:** la VM del switch, con 17 adaptadores, no completaba el arranque en el hipervisor disponible (se colgaba en el initramfs), incluso con disco nuevo y RAM suficiente.
 
-**Solución (decisión técnica):** se **eliminó el switch** y se migró a **interfaces de acceso directo en pfSense** (24 adaptadores). Se preservaron la segmentación, el direccionamiento y las VLAN en pfSense. Es una variante válida según el propio PDF ("la topología puede simplificarse o ampliarse según los recursos disponibles").
+**Solución en la v1 (histórico):** se eliminó el switch y se migró a interfaces de acceso directo en pfSense, con 24 adaptadores.
+
+**Solución definitiva (v2):** se sustituyó ese esquema por un **switch L2 nativo de GNS3** (`SW-CORE`, 24 puertos) con un único **tronco 802.1Q** hacia `em8` de pfSense. Las tres VLAN son reales y verificables con `ifconfig`, y pfSense bajó de 24 adaptadores a 9. La topología tiene **21 nodos y 22 enlaces**.
 
 ### Reto 5 — Acceso del host al laboratorio
 
@@ -131,7 +133,7 @@ vpcs_path = C:\Program Files\GNS3\vpcs\vpcs.exe
 | Decisión | Alternativa descartada | Motivo |
 |---|---|---|
 | pfSense CE | OPNsense, MikroTik | Multi-WAN nativo, GUI, documentación |
-| VLAN 802.1Q | Zonas por enlace físico | 5 subredes con un solo troncal |
+| VLAN 802.1Q | Zonas por enlace físico | 3 VLAN y una LAN de gestión, con un solo tronco |
 | QEMU 11 + WHPX | QEMU embebido | Aceleración por hardware real |
 | Interfaces directas | Switch Linux VLAN-aware | El switch no arrancaba; pfSense cubre la segmentación |
 | Zabbix + Grafana + ntopng | Solo Zabbix | Dashboards visuales + tráfico por cliente |
@@ -187,6 +189,4 @@ que se explican sus límites.
 
 ---
 
-**Entrega:** 30 de noviembre de 2026
-**Equipo:** Irving Jesús Contreras Ramírez · Kevin Vidaña Corral · Guillermo Eduardo Padilla Noriega · Luis Eduardo Martínez Álvarez · Kevin Alejandro García Inzunza · Alex
-**Repositorio:** `D:\SierraNet-ISP`
+

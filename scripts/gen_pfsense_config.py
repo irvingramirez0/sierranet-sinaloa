@@ -77,6 +77,7 @@ class Tablas:
     limiters: list
     planes: dict
     reglas: list
+    grupo_defecto: str
     tronco: str
     gestion_if: str
     gestion_ip: str
@@ -135,7 +136,9 @@ def construir_tablas(esq: dict) -> Tablas:
 
     return Tablas(
         wans=wans, vlans=vlans, reservas=reservas, limiters=limiters,
-        planes=planes, reglas=esq["reglas"], tronco=tronco,
+        planes=planes, reglas=esq["reglas"],
+        grupo_defecto=esq["identificadores"]["Grupo de gateway por defecto"],
+        tronco=tronco,
         gestion_if=gest["if_fisica"], gestion_ip=gest["ip"],
         gestion_prefijo=str(gest["prefijo"]),
         gestion_descr=gest["descr"] or gest["zona"].upper(),
@@ -309,7 +312,14 @@ def poner_gateways(raiz: ET.Element, t: Tablas) -> None:
 
     if grupos:
         # Sin defaultgw4 no hay ruta por defecto aunque existan los grupos.
-        txt(gws, "defaultgw4", grupos[0][0])
+        # Sale de §1 del esquema, NO de la primera fila de la tabla: reordenar
+        # §2 cambiaba el enrutamiento sin que ningun validador lo notara.
+        defecto = t.grupo_defecto
+        if defecto not in {g[0] for g in grupos}:
+            raise SystemExit(
+                f"el grupo por defecto {defecto!r} de ESQUEMA.md no es ninguno "
+                f"de los declarados en la columna Grupo: {[g[0] for g in grupos]}")
+        txt(gws, "defaultgw4", defecto)
 
 
 def poner_dhcpd(raiz: ET.Element, t: Tablas) -> None:

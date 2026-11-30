@@ -34,8 +34,8 @@ python scripts\tandas.py --status
 | 5 | `SW-CORE` | ethernet_switch | Switch L2 GNS3, 24 puertos | — | 12 MB | started |
 | 6 | `SRV-NMS` | qemu | Zabbix appliance 7.0.32 | 2 | 2048 MB | started |
 | 7 | `SRV-SERVICIOS` | qemu | Ubuntu 24.04 cloud | 2 | 1024 MB | started |
-| 8-17 | `C-R01`…`C-R10` | vpcs | VPCS 0.8 | — | ~0 | started |
-| 18-19 | `C-N01`, `C-N02` | vpcs | VPCS 0.8 | — | ~0 | started |
+| 8-17 | `C-R01`…`C-R10` | vpcs | VPCS 0.6.2 | — | ~0 | started |
+| 18-19 | `C-N01`, `C-N02` | vpcs | VPCS 0.6.2 | — | ~0 | started |
 | 20 | `NAT-OUT` | cloud | Puente a la NIC del host | — | — | started |
 | 21 | `MGMT-HOST` | cloud | Puente a `Ethernet 2` | — | — | started |
 

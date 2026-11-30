@@ -1,5 +1,5 @@
 {
- "md5": "7acd035e3968400ae8cf9ec2feedafb7",
+ "md5": "93deeeeac8647a4349128dbd148e8575",
  "reservados": [
   {
    "cidr": "0.0.0.0/8",
@@ -53,7 +53,8 @@
   "Monitores QEMU": "20000-30000",
   "NOC Python": "8081",
   "Zabbix web (reenvío)": "28080",
-  "Grafana": "30001"
+  "Grafana": "30001",
+  "Grupo de gateway por defecto": "SIERRANET_LOADBALANCE"
  },
  "subredes": [
   {

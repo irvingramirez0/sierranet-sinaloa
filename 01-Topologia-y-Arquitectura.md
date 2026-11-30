@@ -127,12 +127,12 @@ Se eligió **pfSense CE 2.7.2** por:
 
 ### 3.2 Segmentación por VLAN
 
-La segmentación en cinco VLAN cumple el requisito del PDF de "límites de cada zona de red" y proporciona:
+La segmentación en tres VLAN cumple el requisito del PDF de "límites de cada zona de red" y proporciona:
 
 - **Aislamiento de fallas**: un broadcast storm en residencial no afecta la gestión.
 - **Control de acceso**: SSH solo desde gestión; los clientes no alcanzan la administración.
 - **QoS diferenciada**: los limiters aplican distintas tasas por plan y zona.
-- **Escalabilidad**: la VLAN 50 queda reservada para comunidades vecinas.
+- **Escalabilidad**: no hay VLAN 50: los puertos 14-23 del switch quedan de reserva para comunidades vecinas.
 
 ### 3.3 Balanceo y failover con tres proveedores
 
@@ -159,11 +159,14 @@ Separar **servicios** (VLAN 40) de **gestión/NMS** (VLAN 30) es una práctica d
 | em2 | 2 | 100.64.10.0/30 | WAN1 — ISP-A |
 | em3 | 3 | 100.64.20.0/30 | WAN2 — ISP-B |
 | em4 | 4 | 100.64.30.0/30 | WAN3 — ISP-C |
-| em5 | 5 | 192.168.99.0/24 | MGMT del host (acceso del administrador) |
-| em6 | 6 | 10.10.40.0/24 | SERVICIOS |
-| em7 | 7 | 10.10.30.0/24 | GESTIÓN |
-| em8–em17 | 8–17 | 10.10.10.0/24 | C-R01 … C-R10 (residencial) |
-| em18–em19 | 18–19 | 10.10.20.0/24 | C-N01, C-N02 (negocios) |
+| em7 | 7 | 10.10.30.0/24 | GESTIÓN (puerto dedicado, sin VLAN) |
+| em8 | 8 | — | TRONCO 802.1Q hacia SW-CORE p0 |
+| em8.10 | 8 | 10.10.10.0/24 | VLAN 10 — residencial |
+| em8.20 | 8 | 10.10.20.0/24 | VLAN 20 — negocios |
+| em8.40 | 8 | 10.10.40.0/24 | VLAN 40 — servicios |
+
+Los clientes **no** cuelgan de pfSense: cuelgan del switch `SW-CORE`, que
+reparte los puertos de acceso a cada VLAN (ver `ESQUEMA.md` §4).
 
 ## 5. Evidencias de esta sección
 
@@ -176,4 +179,9 @@ Separar **servicios** (VLAN 40) de **gestión/NMS** (VLAN 30) es una práctica d
 | ISPs respondiendo (0 % pérdida) | `Evidencias/capturas/pfsense/ping-isps2.png` |
 | NAT a Internet funcionando | `Evidencias/capturas/pfsense/ping-internet.png` |
 
-> **Nota de trazabilidad:** el diseño original contemplaba un switch Linux VLAN-aware (SW-CORE). Durante la implementación se determinó que esa VM no completaba el arranque con 17 interfaces en el hipervisor disponible, por lo que se adoptó la variante **interfaces de acceso directo en pfSense**, que preserva la segmentación y el direccionamiento, y se documenta como decisión técnica justificada (ver `07-Resumen-Final.md`, sección Retos).
+> **Nota de trazabilidad.** La v1 usó bridges dentro de pfSense y después
+> interfaces de acceso directo (24 adaptadores), porque una VM Linux con 17
+> adaptadores no arrancaba. La **v2 sustituye todo eso por un switch L2 nativo
+> de GNS3** (`SW-CORE`, 24 puertos) con un único tronco 802.1Q hacia `em8` de
+> pfSense. El switch existe y está en la topología: 21 nodos, 22 enlaces.
+> Los detalles están en `ESQUEMA.md` §3 y §4.

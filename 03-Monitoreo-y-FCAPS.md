@@ -36,7 +36,6 @@ sobre el *appliance* oficial (Rocky Linux 8.10) que corre en **SRV-NMS 10.10.30.
 | Base de datos | MySQL 8 local (`zabbix`, charset utf8mb4) |
 | Servidor web | nginx + PHP-FPM, puerto **80** |
 | Puertos | 10051 (server), 10050 (agente), **161/UDP** (SNMP) |
-| Hosts monitoreados | **10** (PFSENSE, 3 ISP, SRV-NMS, SRV-SERVICIOS, 3 clientes) |
 | Plantillas enlazadas | `PFSense by SNMP`, `ICMP Ping`, `Linux by Zabbix agent` |
 | Hosts monitoreados | **10** (Zabbix server, PFSENSE, SRV-NMS, SRV-SERVICIOS, ISP-A/B/C, C-R01/R02/R03) |
 | Items recolectando | **347** en total |
@@ -126,7 +125,7 @@ Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las
 | Panel | Contenido |
 |---|---|
 | Alertas vigentes | Generadas por severidad (CRÍTICA / ALTA / MEDIA) |
-| Métricas por interfaz | Estado y dirección IP de las 8 interfaces principales |
+| Métricas por interfaz | Estado y dirección IP de las 7 interfaces principales |
 
 **API JSON:** `http://10.10.40.10:8081/api/status` — permite integrar con cualquier otra herramienta.
 
@@ -158,7 +157,7 @@ Diagrama ASCII con la jerarquía completa: los 3 proveedores → pfSense → las
 |---|---|
 | Inventario | `05-SLA-y-Mesa-de-Ayuda.md` §4 + `configs/clientes/reservas.csv` |
 | Configuración documentada | `configs/` (pfSense PHP-CLI, cloud-init, composes) |
-| Respaldos | `config.xml` en `Evidencias/configuracion/` + `configs/` versionadas |
+| Respaldos | `config.xml` en `respaldos/` + `configs/` versionadas |
 | Registro de cambios | `bitacoras/cambios.md` + commits Git |
 | Control de versiones | Git local, 40+ commits. **La topología (`.gns3`) se versiona desde el 28-nov**; antes estaba en `.gitignore` |
 | Procedimiento de cambio | `05-SLA...` §6 |

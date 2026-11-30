@@ -262,3 +262,93 @@ def test_vm_de_cloudinit_con_iso_que_no_es_seed_es_rojo(tmp_path, monkeypatch):
     fallos = V.check_seeds_cloudinit(None)
     assert fallos
     assert "no contiene user-data" in " ".join(fallos)
+
+
+# --- Tests de los agujeros que encontro la revision final -------------------
+
+def test_xml_sin_vlans_es_rojo():
+    """C1: quitar <vlans> y las interfaces vlan* daba VERDE global."""
+    esq = {"subredes": [{"vlan": 10, "ip": "10.10.10.1", "prefijo": 24,
+                         "if_logica": "vlan10", "if_fisica": "em8.10",
+                         "zona": "Residencial"}]}
+    root = ET.fromstring(
+        "<pfsense><interfaces>"
+        "<wan><ipaddr>100.64.10.2</ipaddr><subnet>30</subnet>"
+        "<gateway>GW_ISPA</gateway></wan>"
+        "</interfaces></pfsense>")
+    fallos = V.check_vlans(root, esq)
+    assert fallos
+    assert "no hay <vlans>" in " ".join(fallos)
+
+
+def test_vlan_con_ip_equivocada_es_rojo():
+    """C1b: una VLAN con la IP cambiada pasaba."""
+    esq = {"subredes": [{"vlan": 40, "ip": "10.10.40.1", "prefijo": 24,
+                         "if_logica": "vlan40", "if_fisica": "em8.40",
+                         "zona": "Servicios"}]}
+    root = ET.fromstring(
+        "<pfsense><vlans><vlan><tag>40</tag><if>em8</if></vlan></vlans>"
+        "<interfaces><vlan40><ipaddr>10.10.99.1</ipaddr><subnet>24</subnet>"
+        "</vlan40></interfaces></pfsense>")
+    fallos = V.check_vlans(root, esq)
+    assert fallos
+    assert "10.10.99.1" in " ".join(fallos)
+
+
+def test_una_sola_regla_pass_any_es_rojo():
+    """I3: sustituir las 18 reglas por un pass any pasaba."""
+    esq = {"reglas": [{"orden": i, "descr": f"R{i}", "accion": "block",
+                       "interfaz": "vlan10"} for i in range(1, 19)]}
+    root = ET.fromstring(
+        "<pfsense><filter><rule><type>pass</type><interface>wan</interface>"
+        "<descr>cualquiera</descr></rule></filter></pfsense>")
+    fallos = V.check_reglas(root, esq)
+    assert fallos
+    assert "1 reglas" in " ".join(fallos)
+
+
+def test_bloqueo_despues_de_un_pass_es_rojo():
+    """I3b: mover el block debajo del pass lo deja inutil, y pasaba."""
+    esq = {"reglas": [
+        {"orden": 1, "descr": "PASS", "accion": "pass", "interfaz": "vlan10"},
+        {"orden": 2, "descr": "BLOCK", "accion": "block", "interfaz": "vlan10"},
+    ]}
+    root = ET.fromstring(
+        "<pfsense><filter>"
+        "<rule><type>pass</type><interface>vlan10</interface>"
+        "<descr>PASS</descr></rule>"
+        "<rule><type>block</type><interface>vlan10</interface>"
+        "<descr>BLOCK</descr></rule>"
+        "</filter></pfsense>")
+    fallos = V.check_reglas(root, esq)
+    assert fallos
+    assert "nunca se aplicaria" in " ".join(fallos)
+
+
+def test_sidecar_md5_viejo_es_rojo(tmp_path, monkeypatch):
+    """C4: GNS3 lee el md5 del sidecar .md5sum, no lo calcula.
+
+    Un sidecar viejo hace que GNS3 reescriba el valor viejo en el .gns3 al
+    abrir, asi que la correccion nunca converge si no se regenera.
+    """
+    import hashlib as _h
+    import json as _json
+
+    img = tmp_path / "gns3" / "images" / "x.iso"
+    img.parent.mkdir(parents=True)
+    img.write_bytes(b"contenido real del iso")
+    real = _h.md5(img.read_bytes()).hexdigest()
+    (img.with_name("x.iso.md5sum")).write_text("0" * 32 + "\n", encoding="utf-8")
+
+    gns3 = {"topology": {"nodes": [{"name": "N", "node_type": "qemu",
+             "properties": {"cdrom_image": "x.iso",
+                            "cdrom_image_md5sum": real}}], "links": []}}
+    falso = tmp_path / "p.gns3"
+    falso.write_text(_json.dumps(gns3), encoding="utf-8")
+
+    monkeypatch.setattr(V, "GNS3", falso)
+    monkeypatch.setattr(V, "RAIZ", tmp_path)
+
+    fallos = V.check_md5_imagenes(None)
+    assert fallos
+    assert "sidecar" in " ".join(fallos)

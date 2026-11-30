@@ -50,7 +50,7 @@ durante la operación del laboratorio.
 | Campo | Detalle |
 |---|---|
 | **Caso** | El proveedor principal ISP-A deja de responder |
-| **Diagnóstico** | El gateway GW_WAN (100.64.10.1) no responde; trigger `down` del grupo LOADBALANCE |
+| **Diagnóstico** | El gateway GW_ISPA (100.64.10.1) no responde; trigger `down` del grupo LOADBALANCE |
 | **Inyección** | `POST /projects/SierraNet-ISP/nodes/<ISP-A>/stop` — t0 = **01:48:34**, ISP-A `stopped` en **6.3 s** |
 | **Evidencias** | `Evidencias/capturas/pfsense/CASO1-real.png` |
 | **Solución** | pfSense conmuta al siguiente gateway disponible (ISP-B tier 1 / ISP-C tier 2) |
@@ -89,7 +89,7 @@ durante la operación del laboratorio.
 | **Inyección** | pfSense shell: `ifconfig em6 down` |
 | **Solución** | `ifconfig em6 up` |
 | **Tiempo de recuperación** | < 10 s |
-| **Evidencias** | `capturas/pfsense/em6-check.png` (interfaz activa) |
+| **Evidencias** | `capturas/pfsense/rules-check.png` (interfaz activa) |
 | **FCAPS** | **F** falla de dispositivo · **P** recuperación del servicio |
 
 ---
@@ -150,7 +150,7 @@ durante la operación del laboratorio.
 | **Procedimiento** | Solicitud → aprobación (Irving) → respaldo `config.xml` → cambio por PHP-CLI → verificación → registro |
 | **Ejecución real** | Migración v2: `SW-CORE` + VLAN 10/20/40 + limiters + 12 reservas, aplicada con `pfsense-v2.xml` (idempotente) |
 | **Resultado** | VLANs verificadas con `ifconfig`, 12 `staticmap`, 4 pipes en `dnctl pipe show`, >100 reglas en `pfctl -sr` |
-| **Evidencias** | `Evidencias/configuracion/config-*.xml`, salida de `pf_verify_config.py`, commit `docs(spec): arquitectura v2 aprobada` |
+| **Evidencias** | `respaldos/config-*.xml`, salida de `pf_verify_config.py`, commit `docs(spec): arquitectura v2 aprobada` |
 | **FCAPS** | **C** gestión de cambios con respaldo, versionado y validación automática |
 
 > **Corrección (28-nov-2026).** La ejecución original de este caso usó `conf2.php`,
@@ -215,7 +215,7 @@ durante la operación del laboratorio.
 | Fase | Función | Acción | Evidencia |
 |---|---|---|---|
 | 1 | **F** — Fallas | Se apaga ISP-A; pfSense conmuta al gateway del grupo | `caso1-failover.png` |
-| 2 | **C** — Configuración | Se ajusta una reserva DHCP durante la incidencia, con `config.xml` respaldado antes | `Evidencias/configuracion/` + commit |
+| 2 | **C** — Configuración | Se ajusta una reserva DHCP durante la incidencia, con `config.xml` respaldado antes | `respaldos/` + commit |
 | 3 | **A** — Consumo | Los contadores por regla y `dnctl` muestran la migración de tráfico al proveedor de respaldo | `pfctl -vvsr`, `dnctl pipe show` |
 | 4 | **P** — Desempeño | La latencia del enlace alterno permanece dentro del umbral (< 80 ms) | ping a ISP-B (0.9 ms) |
 | 5 | **S** — Seguridad | Se verifica que no haya accesos no autorizados durante la falla | `rules-check.png`, log de pfSense |

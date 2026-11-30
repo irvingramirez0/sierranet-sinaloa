@@ -41,12 +41,17 @@ gana. Sin `protocol => tcp` la regla se descarta silenciosamente.
 
 | # | Interfaz | Acción | Protocolo/Puerto | Destino | Justificación |
 |---|---|---|---|---|---|
-| 1 | opt3–opt14 | Pass | any | any (vía LOADBALANCE) | Salida de clientes |
-| 2 | opt3–opt14 | **Block** | TCP/22 | any | Impide SSH desde clientes |
-| 3 | lan (em7) | Pass | TCP/22 | any | Administración desde NOC |
-| 4 | opt1 (em6) | Pass | any | any | Servidores accesibles |
-| 5 | todas | Pass | DHCP/67 | — | Entrega de direcciones |
-| 6 | WAN | Block | all | — | Sin acceso entrante no solicitado |
+| 1 | vlan10 | **Block** | TCP/22 | 10.10.30.0/24 | Impide SSH desde los clientes residenciales |
+| 2 | vlan20 | **Block** | TCP/22 | 10.10.30.0/24 | Impide SSH desde los clientes de negocio |
+| 3-14 | vlan10, vlan20 | Pass | any | any + limiter | Salida de cada cliente con su tasa |
+| 15 | vlan10 | Pass | any | any | Comodín de la zona residencial |
+| 16 | vlan20 | Pass | any | any | Comodín de la zona de negocios |
+| 17 | vlan40 | Pass | any | any | Servidores accesibles |
+| 18 | lan (em7) | Pass | any | any | Administración desde el NMS |
+| — | WAN1/2/3 | Block | all | — | Sin acceso entrante no solicitado (implícita) |
+
+**Los dos bloqueos van primero a propósito.** Primera coincidencia gana: si un
+`pass any` de la zona fuera antes, el bloqueo de SSH nunca se aplicaría.
 
 ### 3.2 Verificación de la ACL
 

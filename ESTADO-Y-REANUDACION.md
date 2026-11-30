@@ -47,7 +47,7 @@ Ninguna configuración se aplica sin `VERDE`.
 
 | Concepto | RAM |
 |---|---|
-| Suma configurada de las VMs | 4 428 MB |
+| Suma configurada de las VMs | 4 416 MB |
 | Overhead de QEMU + ubridge + gns3server | ~700 MB |
 | **Necesario** | **≈ 5,1 GB libres** |
 
