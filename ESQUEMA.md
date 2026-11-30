@@ -44,7 +44,7 @@ dedicado `em7`, para que el NMS siga viendo el router si el switch cae.
 | ISP-A | qemu | 1 | 192 | 2 | 0c:6e:53:43:00:00 | Proveedor primario |
 | ISP-B | qemu | 1 | 192 | 2 | 0c:c3:1b:f0:00:00 | Proveedor primario |
 | ISP-C | qemu | 1 | 192 | 2 | 0c:c6:4a:6a:00:00 | Proveedor de respaldo |
-| SW-CORE | ethernet_switch | - | 12 | 24 | - | Conmutacion L2, VLAN 10/20/40, tronco |
+| SW-CORE | ethernet_switch | - | - | 24 | - | Conmutacion L2, VLAN 10/20/40, tronco |
 | SRV-NMS | qemu | 2 | 2048 | 1 | 0c:87:f8:a5:00:00 | Zabbix 7.0.32 |
 | SRV-SERVICIOS | qemu | 2 | 1024 | 2 | 0c:09:98:09:00:00 | BIND9, nginx, SSH |
 | C-R01..C-R10 | vpcs | - | 0 | 1 | - | Clientes residenciales |
