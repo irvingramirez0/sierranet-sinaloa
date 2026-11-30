@@ -107,6 +107,48 @@
    "grupo": "SIERRANET_FAILOVER"
   }
  ],
+ "reservados": [
+  {
+   "cidr": "0.0.0.0/8",
+   "motivo": "no enrutable"
+  },
+  {
+   "cidr": "10.0.2.0/24",
+   "motivo": "NAT interno de QEMU (eth de las VMs)"
+  },
+  {
+   "cidr": "10.102.56.0/22",
+   "motivo": "Wi-Fi del host Windows"
+  },
+  {
+   "cidr": "100.64.0.0/10",
+   "motivo": "CGNAT: solo en las WAN de los ISP, nunca en LAN"
+  },
+  {
+   "cidr": "127.0.0.0/8",
+   "motivo": "loopback"
+  },
+  {
+   "cidr": "169.254.0.0/16",
+   "motivo": "APIPA"
+  },
+  {
+   "cidr": "192.168.56.0/24",
+   "motivo": "VirtualBox Host-Only"
+  },
+  {
+   "cidr": "192.168.99.0/24",
+   "motivo": "VirtualBox Host-Only que GNS3 usa para MGMT-HOST"
+  },
+  {
+   "cidr": "224.0.0.0/4",
+   "motivo": "multicast"
+  },
+  {
+   "cidr": "240.0.0.0/4",
+   "motivo": "reservado"
+  }
+ ],
  "dispositivos": [
   {
    "device": "PFSENSE",

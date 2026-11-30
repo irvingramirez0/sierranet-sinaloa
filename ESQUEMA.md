@@ -162,3 +162,21 @@ Laboratorio académico aislado, sin exposición externa. No reutilizar fuera.
 | Zabbix server | SRV-NMS | 10051/tcp | 10.10.30.10 |
 
 Zona BIND9: **sierranet.lan**. Dominio de pfSense: **sierranet.lan**.
+
+## 10. Rangos reservados
+
+Rangos que **no** pueden usarse para hosts del laboratorio. La verificación los
+comprueba para impedir que una IP de un dispositivo caiga dentro.
+
+| CIDR | Motivo |
+|---|---|
+| 0.0.0.0/8 | no enrutable |
+| 10.0.2.0/24 | NAT interno de QEMU (eth de las VMs) |
+| 10.102.56.0/22 | Wi-Fi del host Windows |
+| 100.64.0.0/10 | CGNAT: solo en las WAN de los ISP, nunca en LAN |
+| 127.0.0.0/8 | loopback |
+| 169.254.0.0/16 | APIPA |
+| 192.168.56.0/24 | VirtualBox Host-Only |
+| 192.168.99.0/24 | VirtualBox Host-Only que GNS3 usa para MGMT-HOST |
+| 224.0.0.0/4 | multicast |
+| 240.0.0.0/4 | reservado |

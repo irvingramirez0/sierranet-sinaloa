@@ -184,8 +184,16 @@ def parsear(md: str) -> dict:
 
     idents = {r["Concepto"]: r["Valor"] for r in t.get("1", [])}
 
+    # Rangos que ningun host puede usar. verify_ipam los necesita: sin ellos
+    # aprueba incluso las IPs CGNAT (verde en falso).
+    reservados = [
+        {"cidr": r["CIDR"], "motivo": r["Motivo"]}
+        for r in t.get("10", [])
+    ]
+
     return {
         "md5": md5_texto(md),
+        "reservados": reservados,
         "identificadores": idents,
         "subredes": subredes,
         "nodos": nodos,
@@ -265,6 +273,8 @@ def exportar(datos: dict, raiz: pathlib.Path) -> None:
     ipam = {
         "_leer": "GENERADO desde ESQUEMA.md. No editar a mano.",
         "subredes": datos["subredes"],
+        # verify_ipam usa "reservados" para rechazar IPs en CGNAT y demas.
+        "reservados": datos.get("reservados", []),
         "dispositivos": dispositivos,
         "clientes": clientes,
         "nodos": datos["nodos"],
