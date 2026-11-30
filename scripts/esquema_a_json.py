@@ -177,7 +177,7 @@ def parsear(md: str) -> dict:
     idents = {r["Concepto"]: r["Valor"] for r in t.get("1", [])}
 
     return {
-        "md5": hashlib.md5(md.encode("utf-8")).hexdigest(),
+        "md5": md5_texto(md),
         "identificadores": idents,
         "subredes": subredes,
         "nodos": nodos,

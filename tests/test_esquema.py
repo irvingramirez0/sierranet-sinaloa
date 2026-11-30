@@ -44,6 +44,50 @@ def test_parsear_convierte_tipos():
     assert c["ip"] == "10.10.10.101"
 
 
-def test_md5_texto_es_estable():
-    assert E.md5_texto("hola") == E.md5_texto("hola")
-    assert E.md5_texto("hola") != E.md5_texto("hola ")
+def test_md5_texto_calcula_el_digest_correcto():
+    # Valor calculado con hashlib.md5(b"hola").hexdigest()
+    assert E.md5_texto("hola") == "4d186321c1a7f0f354b297e8914ab240"
+    assert len(E.md5_texto("cualquier cosa")) == 32
+
+
+def test_main_escribe_lf_sin_cr_y_con_salto_final(tmp_path, monkeypatch):
+    """El JSON generado debe llevar LF, ningun CR y un salto de linea final.
+
+    Protege el cambio a write_bytes: con write_text en Windows el archivo
+    saldria en CRLF y la comparacion exacta de --check fallaria.
+    """
+    md = tmp_path / "ESQUEMA.md"
+    md.write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+    out = tmp_path / "esquema.json"
+    monkeypatch.setattr(sys, "argv", [
+        "esquema_a_json.py", "--md", str(md), "--out", str(out)])
+    assert E.main() == 0
+    datos = out.read_bytes()
+    assert b"\r" not in datos, "el JSON no debe contener CR"
+    assert datos.endswith(b"\n"), "el JSON debe terminar en salto de linea"
+
+
+def test_check_detecta_divergencia_y_archivo_ausente(tmp_path, monkeypatch):
+    """--check debe dar ROJO si el JSON no coincide y si no existe."""
+    md = tmp_path / "ESQUEMA.md"
+    md.write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+    out = tmp_path / "esquema.json"
+
+    # Archivo ausente -> ROJO
+    monkeypatch.setattr(sys, "argv", [
+        "esquema_a_json.py", "--md", str(md), "--out", str(out), "--check"])
+    assert E.main() == 1, "--check sin archivo debe devolver 1"
+
+    # Archivo que no coincide -> ROJO
+    out.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "esquema_a_json.py", "--md", str(md), "--out", str(out), "--check"])
+    assert E.main() == 1, "--check con JSON distinto debe devolver 1"
+
+    # Archivo correcto -> VERDE
+    monkeypatch.setattr(sys, "argv", [
+        "esquema_a_json.py", "--md", str(md), "--out", str(out)])
+    assert E.main() == 0
+    monkeypatch.setattr(sys, "argv", [
+        "esquema_a_json.py", "--md", str(md), "--out", str(out), "--check"])
+    assert E.main() == 0, "--check con el JSON correcto debe devolver 0"
