@@ -29,6 +29,20 @@ ruta por defecto, las tres VLAN son reales y los cuatro limiters existen en
 el kernel. Los nodos parados son los que no hacen falta para el router; se
 arrancan con `boot_noc.sh`.
 
+### 1.2 El NOC
+
+El NOC **no hace ping**: lee la API de Zabbix, que ya recoge el estado de los
+10 hosts. El host no tiene ruta a `10.10.30.0/24`, así que un ping desde ahí
+mostraría todo caído; por eso la fuente es Zabbix.
+
+```bash
+python -I scripts/nms_nic.py          # crea el reenvío 28080 al puerto 80 del NMS
+python -I configs/servidores/noc.py   # NOC en http://127.0.0.1:8081
+```
+
+Si la API no responde, el NOC lo dice en pantalla (`fuente: ping`) y cae al
+respaldo. **No finge un VERDE.**
+
 **No hay salida real a Internet desde el laboratorio.** Es una limitación
 declarada del entorno (una sola NIC Wi-Fi, los tres ISP comparten segmento
 L2), no un defecto de configuración.

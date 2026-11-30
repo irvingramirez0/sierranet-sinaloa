@@ -352,3 +352,37 @@ def test_sidecar_md5_viejo_es_rojo(tmp_path, monkeypatch):
     fallos = V.check_md5_imagenes(None)
     assert fallos
     assert "sidecar" in " ".join(fallos)
+
+
+def test_noc_que_hace_ping_sin_zabbix_es_rojo(tmp_path, monkeypatch):
+    """El NOC corria en el host y hacia ping a 10.10.30.0/24, que no alcanza.
+
+    Reportaba todo caido con el laboratorio sano. La fuente tiene que ser
+    Zabbix, y el NOC debe declarar de donde vienen los datos.
+    """
+    servers = tmp_path / "configs" / "servidores"
+    servers.mkdir(parents=True)
+    (servers / "noc.py").write_text(
+        'def ping(h):\n    return False\n'
+        'INTERFACES = [("VLAN10","em8.10","10.10.10.1")]\n',
+        encoding="utf-8")
+    monkeypatch.setattr(V, "RAIZ", tmp_path)
+
+    fallos = V.check_noc(None)
+    assert fallos
+    texto = " ".join(fallos)
+    assert "28080" in texto, "debe exigir el reenvio de Zabbix"
+    assert "de donde vienen" in texto, "debe exigir que declare la fuente"
+
+
+def test_noc_con_zabbix_es_verde(tmp_path, monkeypatch):
+    servers = tmp_path / "configs" / "servidores"
+    servers.mkdir(parents=True)
+    (servers / "noc.py").write_text(
+        'ZBX_URL = "http://127.0.0.1:28080/api_jsonrpc.php"\n'
+        'def ping(h):\n    return False\n'
+        'def zbx_sesion():\n    return zbx("user.login", {}), None\n'
+        'data = {"fuente": "zabbix"}\n',
+        encoding="utf-8")
+    monkeypatch.setattr(V, "RAIZ", tmp_path)
+    assert V.check_noc(None) == []

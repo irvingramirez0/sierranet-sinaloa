@@ -17,6 +17,12 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+# Zabbix es la fuente de datos real: el NOC no hace ping, lee lo que el
+# servidor ya recoge. Se llega a la API por el reenvio de nms_nic.py.
+ZBX_URL = os.environ.get("NOC_ZBX_URL", "http://127.0.0.1:28080/api_jsonrpc.php")
+ZBX_USER = os.environ.get("NOC_ZBX_USER", "Admin")
+ZBX_PASS = os.environ.get("NOC_ZBX_PASS", "zabbix")
+
 PFSENSE = "10.10.30.1"
 SERVER = "10.10.40.10"
 PORTS = {"pfSense HTTPS": (PFSENSE, 443), "pfSense SSH": (PFSENSE, 22)}
@@ -75,34 +81,139 @@ def latency(host):
     return None
 
 
+def zbx(metodo, params, auth=None):
+    """Llama a la API JSON-RPC de Zabbix."""
+    cuerpo = {"jsonrpc": "2.0", "method": metodo, "params": params, "id": 1}
+    if auth:
+        cuerpo["auth"] = auth
+    req = urllib.request.Request(
+        ZBX_URL, data=json.dumps(cuerpo).encode(),
+        headers={"Content-Type": "application/json-rpc"})
+    return json.loads(urllib.request.urlopen(req, timeout=8).read())
+
+
+def zbx_sesion():
+    """Devuelve (auth, error). Si falla, el NOC lo dice en vez de mentir."""
+    try:
+        r = zbx("user.login", {"username": ZBX_USER, "password": ZBX_PASS})
+        if "result" in r:
+            return r["result"], None
+        return None, str(r.get("error", {}).get("data", r))
+    except Exception as e:
+        return None, f"{type(e).__name__}: {e}"
+
+
 def collect():
-    wans = []
-    for name, ip in ISP_GATEWAYS:
-        up = ping(ip)
-        ms = latency(ip) if up else None
-        wans.append({"name": name, "ip": ip, "up": up,
-                     "latency": f"{ms:.1f} ms" if ms is not None else "—"})
-    ifaces = [{"name": n, "dev": d, "ip": ip, "up": ping(ip)} for n, d, ip in INTERFACES]
-    services = [{"name": k, "host": h, "port": p, "up": port_open(h, p)} for k, (h, p) in PORTS.items()]
-    svc_local = {"HTTP NOC": True, "SNMP": port_open("127.0.0.1", 161, 1)}
+    """Recoge el estado. Zabbix es la fuente; el ping es solo el respaldo.
+
+    El NOC corria en el host y hacia ping a 10.10.30.0/24, que el host no
+    alcanza: mostraba todo caido aunque el laboratorio estuviera bien. Ahora
+    lee lo que Zabbix ya recoge (hosts, disponibilidad y problemas) y solo si
+    la API no responde vuelve al ping, avisando de que lo hace.
+    """
+    auth, error_zbx = zbx_sesion()
     data = {
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
         "uptime_s": int(time.time() - state["started"]),
-        "wans": wans,
-        "interfaces": ifaces,
-        "services": services,
-        "local": svc_local,
+        "fuente": "zabbix" if auth else "ping (Zabbix no responde)",
+        "zbx_error": error_zbx,
+        "hosts": [],
+        "problemas": [],
+        "wans": [],
+        "interfaces": [],
+        "services": [],
+        "local": {"HTTP NOC": True},
         "alerts": [],
     }
-    for w in wans:
-        if not w["up"]:
-            data["alerts"].append({"sev": "CRITICA", "msg": f"Enlace {w['name']} caido ({w['ip']})"})
-    for i in ifaces:
-        if not i["up"]:
-            data["alerts"].append({"sev": "ALTA", "msg": f"Interfaz {i['name']} sin respuesta"})
+
+    if auth:
+        try:
+            hs = zbx("host.get", {
+                "output": ["host", "name", "status"],
+                "selectInterfaces": ["ip"],
+                "selectTriggers": ["triggerid", "priority", "value", "description"],
+            }, auth)["result"]
+            for h in hs:
+                trig = h.get("triggers", [])
+                activos = [t for t in trig if str(t.get("value")) == "1"]
+                data["hosts"].append({
+                    "host": h.get("host"),
+                    "ip": (h.get("interfaces") or [{}])[0].get("ip", "—"),
+                    "habilitado": str(h.get("status")) == "0",
+                    "triggers": len(trig),
+                    "en_problema": len(activos),
+                })
+
+            pr = zbx("problem.get", {
+                "output": ["eventid", "name", "severity"],
+                "recent": True, "sortfield": ["eventid"], "sortorder": "DESC",
+            }, auth)["result"]
+            for x in pr[:20]:
+                sev = int(x.get("severity", 0))
+                data["problemas"].append({
+                    "nombre": x.get("name"),
+                    "sev": sev,
+                })
+                data["alerts"].append({
+                    "sev": {0: "INFO", 1: "INFO", 2: "AVISO", 3: "MEDIA",
+                            4: "ALTA", 5: "CRITICA"}.get(sev, "INFO"),
+                    "msg": x.get("name") or "problema sin nombre",
+                })
+
+            # Las interfaces salen de los items de pfSense. El nombre real
+            # esta en el <name> del item (p. ej. "Interface [em2(WAN1ISPA)]
+            # : Inbound..."), no en la clave, que solo trae el indice.
+            items = zbx("item.get", {
+                "output": ["key_", "lastvalue", "name"],
+                "host": "PFSENSE",
+                "search": {"key_": "net.if.in.block.v4.bps"},
+            }, auth).get("result", [])
+            vistos = set()
+            for it in items:
+                m = re.search(r"\[([^\]]+?)(?:\(([^)]*)\))?\]", it.get("name", ""))
+                if not m:
+                    continue
+                dev = m.group(1)
+                etiqueta = m.group(2) or dev
+                if etiqueta in vistos:
+                    continue
+                vistos.add(etiqueta)
+                # Un item de trafico con valor es que la interfaz pasa datos
+                activa = it.get("lastvalue") not in (None, "", "0")
+                reg = {"name": etiqueta, "dev": dev, "ip": "—", "up": activa}
+                if etiqueta.upper().startswith("WAN"):
+                    reg["latency"] = "—"
+                    data["wans"].append(reg)
+                else:
+                    data["interfaces"].append(reg)
+        except Exception as e:
+            data["zbx_error"] = f"{type(e).__name__}: {e}"
+            data["fuente"] = "ping (error de Zabbix)"
+            auth = None
+
+    if not auth:
+        # Respaldo: ping, que solo funciona si el NOC corre dentro del
+        # laboratorio. Se declara en "fuente" para no mentir.
+        for name, ip in ISP_GATEWAYS:
+            up = ping(ip)
+            ms = latency(ip) if up else None
+            data["wans"].append({"name": name, "ip": ip, "up": up,
+                                 "latency": f"{ms:.1f} ms" if ms is not None else "—"})
+        data["interfaces"] = [{"name": n, "dev": d, "ip": ip, "up": ping(ip)}
+                              for n, d, ip in INTERFACES]
+        for w in data["wans"]:
+            if not w["up"]:
+                data["alerts"].append({"sev": "CRITICA",
+                                       "msg": f"Enlace {w['name']} caido ({w['ip']})"})
+
+    services = [{"name": k, "host": h, "port": p, "up": port_open(h, p)}
+                for k, (h, p) in PORTS.items()]
+    data["services"] = services
     for s in services:
         if not s["up"]:
-            data["alerts"].append({"sev": "MEDIA", "msg": f"Servicio {s['name']} no accesible"})
+            data["alerts"].append({"sev": "MEDIA",
+                                   "msg": f"Servicio {s['name']} no accesible"})
+
     state["history"].append({"ts": data["ts"], "alerts": len(data["alerts"])})
     state["history"] = state["history"][-60:]
     return data
@@ -140,7 +251,7 @@ white-space:pre;color:#c7d6ea;overflow-x:auto}}
 .big{{font-size:30px;font-weight:700}}
 </style></head><body>
 <header><h1>SierraNet <span>NOC</span></h1>
-<div class="meta">{ts} · uptime {uptime}<br>auto-refresh 15 s</div></header>
+<div class="meta">{ts} · uptime {uptime}<br>fuente: <b>{fuente}</b> · auto-refresh 15 s</div></header>
 <main>
 <div class="grid">
   <div class="card"><h2>1 · Estado general — Enlaces WAN</h2>{wans}</div>
@@ -151,6 +262,7 @@ white-space:pre;color:#c7d6ea;overflow-x:auto}}
     <div class="row"><span>Alertas vigentes</span><span class="big">{nalerts}</span></div>
   </div>
 </div>
+<div class="card"><h2>2 · Hosts monitoreados (Zabbix)</h2>{hosts}</div>
 <div class="card"><h2>2 · Mapa de topología</h2>
 <div class="topo">   ISP-A            ISP-B            ISP-C
  100.64.10.1/30   100.64.20.1/30   100.64.30.1/30
@@ -164,8 +276,8 @@ white-space:pre;color:#c7d6ea;overflow-x:auto}}
                         |
    +----------+---------+---------+----------+
    |          |                   |          |
- VLAN 10    VLAN 20            VLAN 30    VLAN 40
- RESIDENCIAL NEGOCIOS          GESTION   SERVICIOS
+ VLAN 10      VLAN 20          em7      VLAN 40
+ RESIDENCIAL   NEGOCIOS       GESTION    SERVICIOS
  10 clientes 2 clientes         NOC       DNS/HTTP
 </div></div>
 <div class="grid">
@@ -184,6 +296,15 @@ def render(d):
     services = "".join(row(f"{s['name']} · {s['host']}:{s['port']}", s["up"], "abierto" if s["up"] else "cerrado")
                        for s in d["services"])
     ifaces = "".join(row(f"{i['name']} ({i['dev']})", i["up"], i["ip"]) for i in d["interfaces"])
+    hosts = "".join(
+        row(f"{h['host']} · {h['ip']}",
+            h["habilitado"] and h["en_problema"] == 0,
+            f"{h['triggers']} triggers" + (f" · {h['en_problema']} en problema"
+                                           if h["en_problema"] else ""))
+        for h in d.get("hosts", []))
+    if not hosts:
+        hosts = ('<div class="row"><span class="none">'
+                 'Sin datos de Zabbix: revisa el reenvío 28080 (nms_nic.py)</span></div>')
     if d["alerts"]:
         alerts = "".join(f'<div class="alert sev-{a["sev"]}"><b>{a["sev"]}</b> — {a["msg"]}</div>'
                          for a in d["alerts"])
@@ -194,6 +315,7 @@ def render(d):
         ts=d["ts"],
         uptime=f"{d['uptime_s']//3600}h{(d['uptime_s']%3600)//60}m",
         wans=wans, services=services, ifaces=ifaces, alerts=alerts,
+        hosts=hosts, fuente=d.get("fuente", "—"),
         wan_up=up(d["wans"]), wan_total=len(d["wans"]),
         if_up=up(d["interfaces"]), if_total=len(d["interfaces"]),
         nalerts=len(d["alerts"]),

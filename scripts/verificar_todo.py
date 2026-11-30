@@ -752,6 +752,33 @@ def check_md5_imagenes(esq) -> list[str]:
     return fallos
 
 
+def check_noc(esq) -> list[str]:
+    """El NOC debe leer de Zabbix, no hacer ping a la red del laboratorio.
+
+    El host no tiene ruta a 10.10.30.0/24: un NOC que haga ping desde el host
+    reporta todo caido aunque el laboratorio este bien. La fuente tiene que ser
+    la API de Zabbix, que se alcanza por el reenvio del puerto 28080.
+    """
+    ruta = RAIZ / "configs" / "servidores" / "noc.py"
+    if not ruta.exists():
+        return [f"no existe {ruta}"]
+    texto = ruta.read_text(encoding="utf-8", errors="replace")
+    fallos = []
+
+    if "28080" not in texto:
+        fallos.append("noc.py no apunta al reenvio de Zabbix (28080)")
+    if "user.login" not in texto:
+        fallos.append("noc.py no se autentica contra la API de Zabbix")
+    # El unico ping permitido es el de respaldo, dentro de la rama sin auth.
+    if "def ping(" not in texto:
+        fallos.append("noc.py deberia conservar el ping solo como respaldo")
+    if 'fuente' not in texto:
+        fallos.append(
+            "noc.py no declara de donde vienen los datos: sin eso puede "
+            "ensenar un estado falso sin avisar")
+    return fallos
+
+
 # --- main -------------------------------------------------------------------
 
 def main() -> int:
@@ -789,6 +816,7 @@ def main() -> int:
         ("ping -c en Windows", check_ping_c(SCRIPTS)),
         ("seeds de cloud-init", check_seeds_cloudinit(esq)),
         ("md5 de las imagenes", check_md5_imagenes(esq)),
+        ("NOC lee de Zabbix", check_noc(esq)),
     ]
 
     if a.vivo:

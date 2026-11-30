@@ -18,6 +18,7 @@
 | VNC de las QEMU | 5900-5911 |
 | Monitores QEMU | 20000-30000 |
 | NOC Python | 8081 |
+| NOC: fuente de datos | API de Zabbix por el reenvío 28080 |
 | Zabbix web (reenvío) | 28080 |
 | Grafana | 30001 |
 | Grupo de gateway por defecto | SIERRANET_LOADBALANCE |
