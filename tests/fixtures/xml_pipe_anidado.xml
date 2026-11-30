@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<pfsense>
+  <interfaces><wan><enable/><if>em2</if><ipaddr>100.64.10.2</ipaddr>
+    <subnet>30</subnet><gateway>GW_ISPA</gateway></wan></interfaces>
+  <gateways><gateway_item><interface>wan</interface>
+    <gateway>100.64.10.1</gateway><name>GW_ISPA</name></gateway_item>
+    <defaultgw4>GW_ISPA</defaultgw4></gateways>
+  <dnshaper>
+    <queue><pipe><name>LL_HOGAR</name></pipe></queue>
+  </dnshaper>
+  <filter><rule><type>pass</type><interface>wan</interface></rule></filter>
+</pfsense>

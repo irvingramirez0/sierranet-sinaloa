@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<pfsense>
+  <interfaces>
+    <wan><enable/><if>em2</if><descr>WAN1ISPA</descr>
+      <ipaddr>100.64.10.2</ipaddr><subnet>30</subnet>
+      <gateway>GW_ISPA</gateway></wan>
+  </interfaces>
+  <gateways>
+    <gateway_item><interface>wan</interface><gateway>100.64.10.1</gateway>
+      <name>GW_ISPA</name></gateway_item>
+    <gateway_group><name>SIERRANET_LOADBALANCE</name>
+      <trigger>down</trigger><item>GW_ISPA|1|</item></gateway_group>
+  </gateways>
+  <filter><rule><type>pass</type><interface>wan</interface></rule></filter>
+</pfsense>
