@@ -17,6 +17,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 RAIZ = pathlib.Path(r"D:\SierraNet-ISP")
@@ -468,7 +469,13 @@ def leer_vga(c) -> str:
     if destino.exists():
         destino.unlink()
     ruta = str(destino).replace("\\", "/")
-    c.comando_monitor(f"pmemsave 0xb8000 4000 {ruta}", espera=1.0)
+    # pmemsave a veces no ha escrito el archivo cuando el monitor responde:
+    # comprobarlo ANTES de leerlo evita un FileNotFoundError intermitente.
+    for _ in range(6):
+        c.comando_monitor(f"pmemsave 0xb8000 4000 {ruta}", espera=1.0)
+        if destino.exists() and destino.stat().st_size == 4000:
+            break
+        time.sleep(0.3)
     if not destino.exists():
         return ""
     d = destino.read_bytes()
@@ -481,42 +488,122 @@ def leer_vga(c) -> str:
     return "\n".join(filas)
 
 
-def check_vivo() -> list[str]:
-    """Lee el md5 real de /cf/conf/config.xml en el router y lo compara.
+def teclear_verificado(c, linea: str, intentos: int = 6) -> bool:
+    """Teclea `linea` y no pulsa Enter hasta verla COMPLETA en la pantalla.
 
-    pf_comparar_config.py NO compara nada: imprime el md5 del host, hace una
-    captura y pide que lo mires a ojo. Aqui se lee el md5 del router del bufer
-    de texto de su consola y se compara en Python, sin OCR. La captura se deja
-    igualmente como evidencia.
+    Medido el 29-nov: con 0,55 s por tecla se perdieron caracteres en 4 de
+    ~20 comandos ("ifconfig em8.0", "rm /tmp/onfig.cache", "./rc.relod_all").
+    Un caracter perdido no da error: da una comprobacion falsa. Aqui se
+    teclea, se lee el eco de la VGA y, si falta algo, se borra con ctrl-u y
+    se repite. Un comando corrupto nunca llega a ejecutarse.
+
+    Se teclea un ESPACIO delante y se busca " linea" en el eco. Si solo se
+    buscara la linea suelta, el eco del comando ANTERIOR (que sigue en
+    pantalla) daria un falso positivo y el reintento no se haria nunca.
     """
-    import hashlib
+    import qemu_key
+    aguja = " " + linea
+    for _ in range(intentos):
+        c.key("ctrl-u", 0.3)
+        c.key("spc", 0.28)
+        for ch in linea:
+            k = qemu_key.tecla(ch)
+            if k is None:
+                return False
+            c.key(k, 0.28)
+        if aguja in leer_vga(c):
+            c.key("ret", 0.28)
+            return True
+    return False
+
+
+def check_vivo() -> list[str]:
+    """Comprueba el router EN MARCHA contra el esquema, no contra el md5.
+
+    POR QUE NO SE COMPARA EL MD5
+      pfSense reescribe /cf/conf/config.xml al recargar (write_config): añade
+      <revision>, pasa los <description> a CDATA y reformatea el XML. Medido el
+      29-nov: los 14 510 bytes del host se convirtieron en 18 9xx en el router
+      con el MISMO contenido semantico (grep confirma defaultgw4, los nombres
+      de gateway y los limiters). Comparar el md5 byte a byte daria ROJO en
+      falso en cuanto pfSense toque el archivo una vez. Lo que importa es que
+      el router TENGA lo que el esquema dice.
+
+    COMO SE LEE
+      Por el bufer de texto de la VGA (pmemsave del monitor QEMU), sin OCR.
+      La salida de cada comando se redirige a /tmp y se filtra alli, porque
+      el '|' no se puede teclear por el mapa de qemu_key.py.
+
+    COMPRUEBA LO MISMO QUE EL STEP 4 DEL PLAN
+      1. em8.10/em8.20/em8.40 existen con su IP.
+      2. netstat -rn tiene una linea 'default'.
+      3. dnctl pipe show lista los 4 limiters con su tasa.
+      4. pfctl -sr tiene mas de 100 reglas.
+    """
     try:
         sys.path.insert(0, str(RAIZ / "scripts"))
         from canal import Canal
     except Exception as e:
         return [f"no se pudo cargar canal.py: {e}"]
 
-    esperado = hashlib.md5(XML.read_bytes()).hexdigest()
+    # Cada comando se teclea con verificacion del eco: si un caracter se
+    # pierde no se ejecuta una version corrupta (ver teclear_verificado).
+    # dnctl no admite -o (probado: "invalid number: -o"). Su salida son dos
+    # lineas por pipe y la VGA solo tiene 25: con 'clear' delante y las lines
+    # de redireccion (que no imprimen) los cuatro caben.
+    comandos = [
+        ("clear", 0.8),
+        ("ifconfig em8.10", 2.0),
+        ("ifconfig em8.20", 2.0),
+        ("ifconfig em8.40", 2.0),
+        ("netstat -rn > /tmp/r.txt", 2.0),
+        ("grep default /tmp/r.txt", 2.0),
+        ("dnctl pipe show", 2.5),
+        ("pfctl -sr > /tmp/p.txt", 2.5),
+        ("wc -l /tmp/p.txt", 1.5),
+    ]
     try:
         c = Canal("PFSENSE")
-        c.shell("clear", pausa=0.55, espera=0.8)
-        c.shell("md5 /cf/conf/config.xml", pausa=0.55, espera=4.0)
-        texto = leer_vga(c)
-        destino = c.captura("cap/v4_vivo_md5.png")
+        for linea, espera in comandos:
+            if not teclear_verificado(c, linea):
+                return [f"no se pudo teclear '{linea}' sin corromperlo "
+                        f"tras 6 intentos; revisa el canal"]
+            time.sleep(espera)
+        texto = leer_vga(c)[-2400:]
+        c.captura("cap/v4_vivo.png")
     except SystemExit as e:
         return [f"el router no responde (¿detenido?): {e}"]
 
-    m = re.search(r"MD5 \(/cf/conf/config\.xml\) = ([0-9a-f]{32})", texto)
-    if m is None:
-        return [f"no se pudo leer el md5 del router en su consola; "
-                f"revisa {destino}"]
-    obtenido = m.group(1)
-    if obtenido != esperado:
-        return [f"el config del router NO es el del host: router {obtenido}, "
-                f"host {esperado} (captura: {destino})"]
+    fallos = []
 
-    print(f"        md5 del router: {obtenido} (captura: {destino})")
-    return []
+    # 1. las tres VLAN con IP
+    for vlan, ip in (("em8.10", "10.10.10.1"),
+                     ("em8.20", "10.10.20.1"),
+                     ("em8.40", "10.10.40.1")):
+        # El bloque de ifconfig de la VLAN lleva su inet; se comprueba que
+        # aparezcan el nombre de la interfaz y su IP en el mismo volcado.
+        if vlan not in texto:
+            fallos.append(f"el router no muestra {vlan} (¿sin configurar?)")
+        elif not re.search(rf"{re.escape(ip)}\b", texto):
+            fallos.append(f"{vlan} no tiene la IP {ip}")
+
+    # 2. ruta por defecto
+    if not re.search(r"(?m)^default\s+\d+\.\d+\.\d+\.\d+\s+UGS", texto):
+        fallos.append("netstat -rn no muestra una linea 'default ... UGS'")
+
+    # 3. los cuatro pipes con su tasa
+    for mbps in (10, 20, 5, 30):
+        if not re.search(rf"{mbps}\.000 Mbit/s", texto):
+            fallos.append(f"dnctl no muestra un pipe de {mbps} Mbps")
+
+    # 4. mas de 100 reglas
+    m = re.search(r"(?m)^\s*(\d+) /tmp/p\.txt", texto)
+    if m is None:
+        fallos.append("no se pudo leer el conteo de reglas (wc -l /tmp/p.txt)")
+    elif int(m.group(1)) <= 100:
+        fallos.append(f"pfctl -sr tiene {m.group(1)} reglas; el plan espera >100")
+
+    return fallos
 
 
 # --- main -------------------------------------------------------------------
