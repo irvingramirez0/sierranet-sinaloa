@@ -1,0 +1,9 @@
+clear
+echo P=$(grep -c '^pass' /tmp/r.txt)
+echo B=$(grep -c '^block' /tmp/r.txt)
+echo LB=$(grep -c -i 'LOADBALANCE' /tmp/r.txt)
+echo GW=$(grep -c -i 'route-to' /tmp/r.txt)
+echo "--- ping servicios:"
+ping -c 2 10.10.40.10
+echo "--- ping nms:"
+ping -c 2 10.10.30.10

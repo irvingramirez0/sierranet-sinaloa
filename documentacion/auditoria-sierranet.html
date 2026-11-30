@@ -1,0 +1,552 @@
+<title>Auditoría SierraNet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Plan: neutros con sesgo azul-acero; severidad como color semántico aparte del acento.
+     Layout: documento de una columna, 68ch de lectura, tablas con desplazamiento propio. */
+  :root{
+    --bg:#f7f8fa;
+    --surface:#ffffff;
+    --surface-2:#eef1f5;
+    --fg:#14181f;
+    --fg-2:#414956;
+    --fg-3:#565f70;
+    --line:#d9dfe7;
+    --line-strong:#b9c2cf;
+    --accent:#1d4ed8;
+    --crit:#b91c1c;
+    --crit-bg:#fee7e7;
+    --high:#a35709;
+    --high-bg:#fdf0dc;
+    --med:#0f6f8c;
+    --med-bg:#e2f2f7;
+    --low:#4a5261;
+    --low-bg:#eceff4;
+    --ok:#15803d;
+    --ok-bg:#e5f5ea;
+    --code-bg:#eef1f5;
+    --crit-line:#e9a6a6;
+    --high-line:#e6c08a;
+    --med-line:#9ccfdd;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1216;
+      --surface:#161a21;
+      --surface-2:#1d222b;
+      --fg:#e7ebf2;
+      --fg-2:#b6bfcd;
+      --fg-3:#98a3b4;
+      --line:#2b323d;
+      --line-strong:#3d4553;
+      --accent:#7aa2ff;
+      --crit:#ff8f8f;
+      --crit-bg:#3a1618;
+      --high:#f0b45c;
+      --high-bg:#33260f;
+      --med:#63c9e4;
+      --med-bg:#0d2b34;
+      --low:#a8b1c0;
+      --low-bg:#222833;
+      --ok:#6fd08c;
+      --ok-bg:#0f2a19;
+      --code-bg:#1d222b;
+      --crit-line:#6d2f33;
+      --high-line:#6b5228;
+      --med-line:#1f4a57;
+      --shadow:0 1px 2px rgba(0,0,0,.4);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1216;
+    --surface:#161a21;
+    --surface-2:#1d222b;
+    --fg:#e7ebf2;
+    --fg-2:#b6bfcd;
+    --fg-3:#98a3b4;
+    --line:#2b323d;
+    --line-strong:#3d4553;
+    --accent:#7aa2ff;
+    --crit:#ff8f8f;
+    --crit-bg:#3a1618;
+    --high:#f0b45c;
+    --high-bg:#33260f;
+    --med:#63c9e4;
+    --med-bg:#0d2b34;
+    --low:#a8b1c0;
+    --low-bg:#222833;
+    --ok:#6fd08c;
+    --ok-bg:#0f2a19;
+    --code-bg:#1d222b;
+    --crit-line:#6d2f33;
+    --high-line:#6b5228;
+    --med-line:#1f4a57;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:0 4rem;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  .measure{max-width:68ch}
+
+  header.top{padding-block:3.25rem 2rem;border-bottom:1px solid var(--line);margin-bottom:2.25rem}
+  .eyebrow{
+    color:var(--fg-2);
+    font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--fg-2);margin:0 0 .9rem;
+  }
+  h1{color:var(--fg);font-size:clamp(1.85rem,4.6vw,2.7rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 .85rem;text-wrap:balance;font-weight:700}
+  .lede{font-size:1.06rem;color:var(--fg-2);margin:0;max-width:64ch}
+  .meta{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:1.35rem;font-size:.84rem;color:var(--fg-2);font-family:"JetBrains Mono",ui-monospace,monospace}
+
+  section{margin-block:2.6rem}
+  h2{color:var(--fg);font-size:1.32rem;letter-spacing:-.01em;margin:0 0 .35rem;font-weight:650;display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+  h2 .n{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;color:var(--fg-2);font-weight:400}
+  h3{color:var(--fg);font-size:1.02rem;margin:1.8rem 0 .5rem;font-weight:620}
+  .sub{color:var(--fg-2);margin:0 0 1.2rem;max-width:70ch;font-size:.94rem}
+
+  .verdict{
+    background:var(--surface);border:1px solid var(--crit-line);
+    border-radius:10px;padding:1.35rem 1.45rem;box-shadow:var(--shadow);
+  }
+  .verdict p{margin:0}
+  .verdict p + p{margin-top:.7rem}
+  .verdict strong{color:var(--crit)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-top:1.4rem}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:.85rem 1rem;box-shadow:var(--shadow)}
+  .stat .k{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:1.6rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:.8rem;color:var(--fg-2);margin-top:.2rem;letter-spacing:.03em}
+  .stat.c .k{color:var(--crit)}
+  .stat.a .k{color:var(--high)}
+  .stat.m .k{color:var(--med)}
+  .stat.b .k{color:var(--low)}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:.89rem;min-width:560px}
+  th{text-align:left;font-weight:600;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2);
+     padding:.65rem .85rem;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+  td{color:var(--fg);padding:.68rem .85rem;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg-2);font-size:.82rem}
+
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em}
+  code{color:var(--fg);background:var(--code-bg);padding:.12em .38em;border-radius:4px;border:1px solid var(--line);word-break:break-word}
+  .path{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.84rem;color:var(--fg-2);word-break:break-all}
+
+  .chip{
+    display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:.77rem;letter-spacing:.055em;text-transform:uppercase;font-weight:600;
+    padding:.28em .62em;border-radius:5px;white-space:nowrap;vertical-align:middle;
+  }
+  .c-crit{background:var(--crit-bg);color:var(--crit)}
+  .c-high{background:var(--high-bg);color:var(--high)}
+  .c-med{background:var(--med-bg);color:var(--med)}
+  .c-low{background:var(--low-bg);color:var(--low)}
+  .c-ok{background:var(--ok-bg);color:var(--ok)}
+
+  .finding{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:1.25rem 1.35rem;margin-block:.85rem;box-shadow:var(--shadow);
+  }
+  .finding.crit{border-color:var(--crit-line)}
+  .finding.high{border-color:var(--high-line)}
+  .finding.med{border-color:var(--med-line)}
+  .finding.low{border-color:var(--line)}
+  .finding h4{color:var(--fg);margin:0 0 .15rem;font-size:.99rem;font-weight:640;line-height:1.35;display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap}
+  .finding .loc{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.8rem;color:var(--fg-2);margin:0 0 .7rem;word-break:break-all}
+  .finding dl{margin:.55rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.32rem .9rem;font-size:.885rem}
+  .finding dt{color:var(--fg-2);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;padding-top:.15rem;white-space:nowrap}
+  .finding dd{margin:0;color:var(--fg-2)}
+  .finding dd strong{color:var(--fg);font-weight:600}
+  @media (max-width:560px){
+    .finding dl{grid-template-columns:1fr;gap:.1rem .4rem}
+    .finding dt{padding-top:.55rem}
+  }
+
+  .callout{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:9px;
+    padding:1.1rem 1.25rem;font-size:.9rem;color:var(--fg-2);margin-block:1.1rem;
+  }
+  .callout strong{color:var(--fg)}
+  .callout.warn{border-color:var(--high-line)}
+
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.6rem}
+  ol.steps li{counter-increment:s;position:relative;padding:.85rem 1.05rem .85rem 3rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+  ol.steps li::before{
+    content:counter(s);position:absolute;left:.85rem;top:.72rem;
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.8rem;font-weight:600;
+    color:var(--accent);background:var(--surface-2);border:1px solid var(--line);
+    width:1.45rem;height:1.45rem;border-radius:5px;display:grid;place-items:center;
+  }
+  ol.steps li strong{color:var(--fg)}
+
+  ul.plain{margin:.6rem 0;padding-left:1.15rem;color:var(--fg-2);font-size:.92rem}
+  ul.plain li{margin-block:.32rem}
+  ul.plain code{font-size:.82em}
+
+  footer{margin-top:3.5rem;padding-top:1.4rem;border-top:1px solid var(--line);color:var(--fg-2);font-size:.82rem}
+  a{color:var(--accent)}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">Auditoría de solo lectura · D:\SierraNet-ISP</p>
+  <h1>Lo que rompe la entrega de SierraNet</h1>
+  <p class="lede">Veinte defectos verificados contra el código real de pfSense 2.7.2, el proyecto GNS3 abierto y los archivos vivos del repositorio. Cuatro bloquean la demo por sí solos.</p>
+  <div class="meta">
+    <span>29 nov 2026 · 16:51</span>
+    <span>proyecto en <code>D:\SierraNet-ISP</code></span>
+    <span>solo lectura: nada modificado</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">00</span> Veredicto</h2>
+  <div class="verdict">
+    <p><strong>No se puede entregar en este estado.</strong> El router tiene instalado un <code>config.xml</code> que no carga, y aun con un XML válido las tres WAN apuntarían a un gateway que pfSense no reconoce, porque el campo <code>&lt;gateway&gt;</code> lleva una IP donde pfSense compara contra un nombre. No hay ruta por defecto.</p>
+    <p>La buena noticia: el diseño v2 es correcto y el generador de XML ya escribe bien las VLAN y los limiters. Los errores están en tres sitios concretos —el generador, el PHP alternativo y el procedimiento de arranque— y se corrigen sin rediseñar nada.</p>
+  </div>
+
+  <div class="grid">
+    <div class="stat c"><div class="k">4</div><div class="l">Críticos</div></div>
+    <div class="stat a"><div class="k">7</div><div class="l">Altos</div></div>
+    <div class="stat m"><div class="k">5</div><div class="l">Medios</div></div>
+    <div class="stat b"><div class="k">4</div><div class="l">Bajos</div></div>
+  </div>
+
+  <div class="callout warn">
+    <strong>El proyecto se estaba editando mientras se auditaba.</strong> Entre las 15:41 y las 16:39 de hoy cambiaron 25 archivos, incluidos <code>pfsense-v2.xml</code> (16:35) y el ISO (16:36). Todos los hallazgos de este informe se comprobaron contra el estado de las 16:51. Si algo ya se corrigió, verifica antes de tocar.
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">01</span> Bloqueantes</h2>
+  <p class="sub">Cada uno basta por sí solo para que la demo no funcione.</p>
+
+  <div class="finding crit">
+    <h4><span class="chip c-crit">Crítico</span> El gateway de las WAN es una IP donde pfSense espera un nombre</h4>
+    <p class="loc">configs/pfsense/pfsense-v2.xml:49,57,65 · scripts/gen_pfsense_config.py:200</p>
+    <dl>
+      <dt>Evidencia</dt><dd><code>get_interface_gateway()</code> (gwlb.inc:1563-1569) recorre <code>gateway_item</code> y compara <code>$gateway['name'] == $gwcfg['gateway']</code>. El XML trae <code>&lt;gateway&gt;100.64.10.1&lt;/gateway&gt;</code> y los nombres declarados son <code>GW_ISPA</code>, <code>GW_ISPB</code>, <code>GW_ISPC</code>. Compáralo con <code>config-v2.xml:47</code>, la versión anterior, que sí escribe <code>GW_ISPA</code>.</dd>
+      <dt>Impacto</dt><dd>Sin gateway resuelto no se instala la ruta por defecto. pfSense queda con VLANs, DHCP y reglas, pero <strong>sin salida a ningún proveedor</strong>. El failover de la demo tampoco conmutaría.</dd>
+      <dt>Corrección</dt><dd>En <code>poner_interfaces()</code> escribir el <strong>nombre</strong> del gateway: <code>txt(n,"gateway", nombre)</code> en lugar de <code>gw</code>. El PHP ya lo hace bien en <code>pfsense-v2.php:346</code> (<code>$config["interfaces"][$lg]["gateway"] = $w["name"]</code>): copia ese criterio.</dd>
+    </dl>
+  </div>
+
+  <div class="finding crit">
+    <h4><span class="chip c-crit">Crítico</span> No hay gateway por defecto declarado</h4>
+    <p class="loc">configs/pfsense/pfsense-v2.xml · configs/pfsense/config-v2.xml</p>
+    <dl>
+      <dt>Evidencia</dt><dd><code>grep -c defaultgw</code> devuelve <strong>0</strong> en los dos XML. Los grupos <code>SIERRANET_LOADBALANCE</code> y <code>SIERRANET_FAILOVER</code> existen, pero nada los marca como default.</dd>
+      <dt>Impacto</dt><dd>Aunque se corrija el punto anterior, pfSense no sabría qué grupo usar para enrutar. El tráfico de las VLAN no saldría.</dd>
+      <dt>Corrección</dt><dd>Añadir <code>&lt;defaultgw4&gt;SIERRANET_LOADBALANCE&lt;/defaultgw4&gt;</code> (y el equivalente v6 si aplica) dentro de <code>&lt;gateways&gt;</code>, o marcar el gateway con <code>&lt;defaultgw/&gt;</code>. Verifica después con <code>netstat -rn</code> que aparece <code>default</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding crit">
+    <h4><span class="chip c-crit">Crítico</span> El NOC y el diagnóstico usan <code>ping -c</code>, que en Windows no existe</h4>
+    <p class="loc">configs/servidores/noc.py:40,57 · configs/servidores/diag.py:21</p>
+    <dl>
+      <dt>Evidencia</dt><dd>En esta máquina, <code>ping -c 1 -W 2 127.0.0.1</code> devuelve <em>«Acceso denegado. La opción -c requiere privilegios administrativos»</em>. El NOC corre en el host Windows (:8081) y lee <code>returncode == 0</code>, así que interpreta el fallo como host caído.</dd>
+      <dt>Impacto</dt><dd>Las tres vistas del NOC mostrarían <strong>todos los equipos en rojo</strong>. Es el panel que se enseña al jurado.</dd>
+      <dt>Corrección</dt><dd>Usar la sintaxis de Windows: <code>ping -n 1 -w 2000 host</code>, o mejor, no invocar el binario: un <code>socket</code> TCP al puerto o <code>Test-Connection</code> por PowerShell. Si el script debe servir en ambos sistemas, ramifica por <code>os.name</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding crit">
+    <h4><span class="chip c-crit">Crítico</span> cloud-init escribe en un directorio que aún no existe y aborta</h4>
+    <p class="loc">configs/cloudinit/user-data-servicios.yaml:59-76 vs 115</p>
+    <dl>
+      <dt>Evidencia</dt><dd><code>write_files</code> declara <code>/etc/bind/zones/db.sierranet.mx</code> y <code>db.40.10.10.in-addr.arpa</code>. El <code>mkdir -p /etc/bind/zones</code> está en <code>runcmd</code>, que cloud-init ejecuta <strong>después</strong> de <code>write_files</code>. Antes de ese <code>mkdir</code> solo puede existir <code>/etc/bind</code>, que instala el paquete <code>bind9</code>.</dd>
+      <dt>Impacto</dt><dd>cloud-init falla al escribir y no aplica el resto del módulo. BIND9 arranca sin zona, así que <code>dig @10.10.40.10 sierranet.mx</code> no resolvería: se cae el criterio de aceptación 5.</dd>
+      <dt>Corrección</dt><dd>O crear el directorio antes con <code>write_files</code> no puede hacerlo —usa <code>bootcmd</code>/<code>runcmd</code> previos—, o dejar los archivos de zona en <code>/etc/bind/</code> directamente y ajustar <code>named.conf.local</code>. Lo más simple: mover la creación de la zona a <code>runcmd</code> con un <code>printf</code> después del <code>mkdir</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding crit">
+    <h4><span class="chip c-crit">Crítico</span> El PHP alternativo escribe las VLANs en el formato equivocado</h4>
+    <p class="loc">configs/pfsense/pfsense-v2.php:307-314</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Escribe <code>"if" =&gt; $lg</code> (el nombre lógico, <code>vlan10</code>) con <code>"pcif" =&gt; $TRONCO</code>, y asigna <code>$config["interfaces"][$lg]["if"] = $lg</code>. El formato canónico, leído en <code>vlan_edit.php:145-153</code> y en <code>interfaces.inc:267-273</code>, es: <code>&lt;if&gt;</code> = interfaz <strong>padre física</strong> (<code>em8</code>), <code>&lt;vlanif&gt;</code> = <code>vlan_interface()</code> → <code>em8.10</code>, y el assignment usa <code>&lt;if&gt;em8.10&lt;/if&gt;</code>. El propio MAESTRO §12.1 lo dice bien; el PHP no lo implementa.</dd>
+      <dt>Impacto</dt><dd>pfSense crearía VLANs llamadas <code>vlan10.10</code> con padre inexistente. Las interfaces no suben y no hay direccionamiento por VLAN.</dd>
+      <dt>Corrección</dt><dd>Si el camino elegido es el XML, <strong>retira este PHP</strong>: el generador ya lo hace bien. Si se insiste en PHP, reescribe las tres líneas conforme a <code>vlan_edit.php</code> y añade <code>vlanif</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding crit">
+    <h4><span class="chip c-crit">Crítico</span> El router tiene un <code>config.xml</code> que no parsea, y el ISO montado no es el actual</h4>
+    <p class="loc">estado en vivo de PFSENSE (consola, 16:43-16:44)</p>
+    <dl>
+      <dt>Evidencia</dt><dd>En la pantalla real del router: <code>md5 /mnt/cd/pfsense-v2.xml</code> → <code>536cf288…</code>, mientras el ISO del host da <code>92f8014e…</code>. Y los comandos tecleados aparecen corruptos (<code>pfsense-v2.mlccdd</code>, <code>funcoount</code>, <code>u-cf</code>, <code>.mxomuln</code>).</dd>
+      <dt>Impacto</dt><dd>Se está copiando a <code>/cf/conf/config.xml</code> un ISO viejo o un comando truncado. Cada diagnóstico posterior se hace sobre un archivo distinto del que se cree.</dd>
+      <dt>Corrección</dt><dd>Antes de copiar, comprobar con <code>info block</code> del monitor QEMU que el CD es el nuevo (el <code>eject -f</code> falla en silencio si el ISO está montado dentro del invitado). Teclear por bloques cortos y verificar el md5 en pantalla <em>antes</em> del <code>cp</code>. No uses <code>php -l config.xml</code> para validar: es XML, no PHP, y el error de sintaxis que muestra es esperado.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span> Errores altos</h2>
+  <p class="sub">No impiden arrancar, pero dejan la configuración a medias o hacen fallar la verificación.</p>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> <code>&lt;filter_rules&gt;</code> no es una sección del <code>config.xml</code></h4>
+    <p class="loc">scripts/gen_pfsense_config.py:303-310 (produce pfsense-v2.xml:315-320)</p>
+    <dl>
+      <dt>Evidencia</dt><dd>En el código de pfSense 2.7.2 no existe lectura de <code>filter_rules</code> como configuración; solo la función <code>filter_rules_generate()</code> (filter.inc:3720). <code>config_get_path('filter_rules')</code> no aparece en ningún <code>.inc</code>. El config default real tampoco la trae.</dd>
+      <dt>Impacto</dt><dd>La sección se ignora al leer. No rompe, pero contamina el XML y confunde a quien compare contra el default.</dd>
+      <dt>Corrección</dt><dd>Eliminar <code>poner_reglas()</code> del bloque que crea <code>filter_rules</code>. Las reglas van solo en <code>&lt;filter&gt;&lt;rule&gt;</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> El PHP usa <code>defaultqueue</code> y <code>ackqueue</code>, que son ALTQ</h4>
+    <p class="loc">configs/pfsense/pfsense-v2.php:496-497</p>
+    <dl>
+      <dt>Evidencia</dt><dd><code>filter.inc:3629</code> genera <code>queue (...)</code> de ALTQ para <code>defaultqueue</code>. Dummynet se aplica con <code>dnpipe</code> (<code>filter.inc:3636</code>) apuntando a un pipe de <code>dnshaper/queue</code>.</dd>
+      <dt>Impacto</dt><dd>Los cuatro limiters no existirían: es el mismo defecto que la v1 tenía. El requisito 5.1 de control de ancho de banda quedaría sin cubrir.</dd>
+      <dt>Corrección</dt><dd>Usar <code>"dnpipe" =&gt; $limiter</code> en la regla y declarar los pipes en <code>dnshaper</code>. El generador de XML ya lo hace bien.</dd>
+    </dl>
+  </div>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> El <code>ipam.json</code> sigue describiendo el esquema de bridges</h4>
+    <p class="loc">configs/ipam.json:191-298, 299-324</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Los 12 clientes declaran <code>"puerto": "em8"…"em19"</code>; en la topología real cuelgan del switch en <code>p1</code>…<code>p12</code>. Los <code>pools_dhcp</code> apuntan a <code>"opt3 (bridge0)"</code> y <code>"opt13 (bridge1)"</code>, interfaces que ya no existen.</dd>
+      <dt>Impacto</dt><dd>Es la «fuente de verdad» del direccionamiento. Cualquier script o persona que la consulte obtiene datos falsos. <code>verify_ipam.py</code> dice «17 OK» porque se valida contra sí mismo.</dd>
+      <dt>Corrección</dt><dd>Cambiar los <code>puerto</code> por <code>p1</code>…<code>p12</code> y los <code>pools_dhcp</code> por <code>vlan10</code>, <code>vlan20</code>, <code>vlan40</code>. Añadir a <code>verify_ipam.py</code> una comprobación contra el <code>.gns3</code> real, no solo contra el propio IPAM.</dd>
+    </dl>
+  </div>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> <code>boot_noc.sh</code> no arranca el switch, el servidor de servicios ni los clientes de negocio</h4>
+    <p class="loc">scripts/boot_noc.sh:74-101</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Arranca PFSENSE, los tres ISP, SRV-NMS (por UUID) y la tanda D. Nunca toca <code>SW-CORE</code> (tanda B), <code>SRV-SERVICIOS</code> (tanda C) ni <code>C-N01</code>/<code>C-N02</code> (tanda E). <code>ESTADO-Y-REANUDACION.md</code> documenta el orden A→B→C→D→E, que este script no sigue.</dd>
+      <dt>Impacto</dt><dd>Sin SW-CORE, los 12 clientes quedan aislados: no hay VLANs. Sin SRV-SERVICIOS no hay DNS ni HTTP. Es el procedimiento oficial tras un apagón.</dd>
+      <dt>Corrección</dt><dd>Sustituir el arranque por UUID por las cinco llamadas a <code>tandas.py --start A/B/C/D/E</code> en orden, con esperas.</dd>
+    </dl>
+  </div>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> Ocho imágenes declaran un md5 que no coincide con el archivo</h4>
+    <p class="loc">SierraNet-ISP.gns3 · gns3/images/*.md5sum</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Comprobado por md5 real: <code>alpine-3.21-cloudinit.qcow2</code>, <code>seed-isp-a/b/c.iso</code>, <code>seed-nms.iso</code>, <code>seed-servicios.iso</code>, <code>pfsense-v2.iso</code> y <code>zabbix_appliance-7.0.32.qcow2</code> difieren. Solo 2 coinciden.</dd>
+      <dt>Impacto</dt><dd>Hoy arranca porque GNS3 ya lo tiene cargado, pero el proyecto <strong>no se puede reconstruir en otro equipo</strong>: el jurado o el compañero que clone el repo recibirá avisos de imagen alterada. Además impide detectar corrupción real.</dd>
+      <dt>Corrección</dt><dd>Recalcular y reescribir los <code>md5sum</code> de cada imagen y los <code>*_md5sum</code> del <code>.gns3</code> tras el último cambio de cada archivo. Hacerlo como último paso, cuando las imágenes estén definitivas.</dd>
+    </dl>
+  </div>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> Las 12 reservas DHCP caen dentro del rango dinámico</h4>
+    <p class="loc">configs/pfsense/pfsense-v2.xml:156-249</p>
+    <dl>
+      <dt>Evidencia</dt><dd>vlan10: rango <code>.100</code>–<code>.150</code>, y las diez <code>staticmap</code> en <code>.101</code>–<code>.110</code>. vlan20: rango <code>.100</code>–<code>.120</code>, reservas en <code>.101</code>, <code>.102</code>. dhcpd en pfSense no reserva automáticamente esas IP del pool.</dd>
+      <dt>Impacto</dt><dd>Hoy no explota porque los VPCS llevan IP fija. Pero si un cliente queda en DHCP, pfSense podría entregar una IP ya asignada a otro y provocar un conflicto justo en la demo de «pérdida de conectividad de un cliente».</dd>
+      <dt>Corrección</dt><dd>Mover el rango dinámico fuera de las reservas: por ejemplo <code>.120</code>–<code>.199</code> en vlan10, o <code>.111</code>–<code>.199</code>. Documentarlo en el MAESTRO §2.1.</dd>
+    </dl>
+  </div>
+
+  <div class="finding high">
+    <h4><span class="chip c-high">Alto</span> <code>console_type: telnet</code> con puerto VNC, y QEMU sin serie</h4>
+    <p class="loc">SierraNet-ISP.gns3 (nodo PFSENSE) · scripts/pf_sh.py · scripts/serial_console.py</p>
+    <dl>
+      <dt>Evidencia</dt><dd>El <code>.gns3</code> declara <code>console_type: telnet</code> (cambio sin commit; el <code>.bak</code> dice <code>None</code>), pero la línea de QEMU no tiene <code>-serial</code> y el puerto 5900 responde <code>RFB 003.008</code> —es VNC—. <code>pf_sh.py</code> y <code>serial_console.py</code> abren un socket telnet a ese puerto.</dd>
+      <dt>Impacto</dt><dd>Esos dos scripts no pueden funcionar contra pfSense. La operación real acaba pasando por <code>canal.py</code> y el monitor QEMU, que sí funcionan.</dd>
+      <dt>Corrección</dt><dd>Devolver <code>console_type</code> a <code>None</code> (consola VNC), o añadir <code>-serial telnet:…</code> al nodo si de verdad se quiere consola serie. Retirar o marcar como no aplicables <code>pf_sh.py</code> y <code>serial_console.py</code>.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span> Errores medios</h2>
+
+  <div class="finding med">
+    <h4><span class="chip c-med">Medio</span> El MAESTRO enseña el formato de limiters equivocado</h4>
+    <p class="loc">docs/MAESTRO-direccionamiento.md:369 (§12.1, fila 3)</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Dice que la forma correcta es <code>&lt;dnshaper&gt;&lt;queue&gt;&lt;pipe&gt;</code>. Pero <code>read_dummynet_config()</code> (shaper.inc:5409-5440) recorre <code>$config['dnshaper']['queue']</code> y descarta cada elemento con <code>if (empty($conf['name'])) continue;</code>. Un <code>pipe</code> anidado deja <code>$conf['name']</code> vacío y el limiter se pierde. La forma correcta es un <code>&lt;queue&gt;</code> por limiter, con <code>&lt;name&gt;</code> directo dentro.</dd>
+      <dt>Impacto</dt><dd>Es el documento de referencia. Quien lo siga al pie de la letra reintroduce el bug de los limiters. El generador y el validador <code>pf_verificar_antes.py</code> ya implementan el formato correcto: el MAESTRO es la única fuente que se equivoca.</dd>
+      <dt>Corrección</dt><dd>Corregir la fila 3 a <code>&lt;dnshaper&gt;&lt;queue&gt;&lt;name&gt;…&lt;/name&gt;&lt;number&gt;…&lt;/number&gt;&lt;bandwidth&gt;…&lt;/queu&gt;</code> y quitar la mención a <code>&lt;pipe&gt;</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding med">
+    <h4><span class="chip c-med">Medio</span> El MAESTRO afirma que <code>write_config()</code> está roto, y no es cierto</h4>
+    <p class="loc">docs/MAESTRO-direccionamiento.md:384-385 (§12.2.2)</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Dice: «<code>write_config()</code> desde PHP-CLI está roto… Llama a <code>pfSense_clear_globals()</code>». En <code>config.lib.inc:605-780</code>, <code>write_config()</code> no invoca <code>pfSense_clear_globals()</code>; esa función solo está definida (config.lib.inc:1143) y no se llama desde ahí.</dd>
+      <dt>Impacto</dt><dd>Justifica descartar el PHP por un motivo falso y puede llevar a descartar o a usar la vía equivocada sin medir. Un documento de verdad con una afirmación no verificada es el mismo defecto que este proyecto intenta corregir.</dd>
+      <dt>Corrección</dt><dd>Quitar la afirmación o sustituirla por el obstáculo real: la copia por consola se corrompe al teclear. Si se quiere cerrar la duda, probar <code>write_config()</code> en el router y anotar el resultado.</dd>
+    </dl>
+  </div>
+
+  <div class="finding med">
+    <h4><span class="chip c-med">Medio</span> Tres valores distintos para el mismo dominio</h4>
+    <p class="loc">docs/MAESTRO-direccionamiento.md:28 · configs/cloudinit/user-data-servicios.yaml:57-75 · configs/pfsense/pfsense-v2.xml:8</p>
+    <dl>
+      <dt>Evidencia</dt><dd>El MAESTRO dice <code>sierranet.lan</code>; la zona BIND9 se llama <code>sierranet.mx</code> y el <code>syscontact</code> usa <code>@sierranet.mx</code>; el generador escribe <code>&lt;domain&gt;lan&lt;/domain&gt;</code> en pfSense.</dd>
+      <dt>Impacto</dt><dd><code>dig @10.10.40.10 sierranet.lan</code> no resolvería: la zona es <code>.mx</code>. Se cae el criterio de aceptación 5.</dd>
+      <dt>Corrección</dt><dd>Elegir uno y propagarlo a los tres sitios. Sugerencia: <code>sierranet.lan</code> en BIND9 y en pfSense, como dice el MAESTRO.</dd>
+    </dl>
+  </div>
+
+  <div class="finding med">
+    <h4><span class="chip c-med">Medio</span> <code>00-Introduccion.md</code> describe el laboratorio de la v1</h4>
+    <p class="loc">00-Introduccion.md:38-41</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Afirma «5 VLAN 802.1Q sobre el troncal; 14 interfaces de acceso directo», «12 clientes: 10 VPCS + 2 Alpine», y «SRV-NMS (Zabbix/Grafana/ntopng)». La realidad v2 son 3 VLAN más gestión, un tronco y seis interfaces, 12 VPCS, y ntopng <strong>no está instalado</strong> —lo dice el propio <code>03-Monitoreo-y-FCAPS.md:10</code>.</dd>
+      <dt>Impacto</dt><dd>Es el primer entregable que lee el jurado y contradice al tercero. ntopng es comprobable en vivo.</dd>
+      <dt>Corrección</dt><dd>Reescribir §4.1 con las cifras v2 y quitar ntopng de las tres menciones (líneas 40, 41 y 57).</dd>
+    </dl>
+  </div>
+
+  <div class="finding med">
+    <h4><span class="chip c-med">Medio</span> Evidencias y cifras citadas que no existen o no cuadran</h4>
+    <p class="loc">06-Registro-de-Incidencias.md:92,153,218 · 03-Monitoreo-y-FCAPS.md:41 · docs/inventario.md:42 · docs/guia-topologia-gns3.md:45</p>
+    <dl>
+      <dt>Evidencia</dt><dd><code>Evidencias/configuracion/</code> se cita tres veces y <strong>no existe</strong>. El caso 03 apunta a <code>em6-check.png</code>, interfaz que la v2 retira. El doc 03 afirma «467 items en PFSENSE»; el JSON real de Zabbix tiene <strong>347 items en total</strong> y 10 hosts, no 15. <code>inventario.md</code> dice 4 428 MB y la suma real es 4 416. La guía de topología dice «6 adaptadores / 1024 MB» donde el nodo tiene 9 y 768.</dd>
+      <dt>Impacto</dt><dd>Cualquiera de estas cifras se desmiente abriendo la herramienta delante del jurado.</dd>
+      <dt>Corrección</dt><dd>Crear <code>Evidencias/configuracion/</code> con el <code>config.xml</code> respaldado o quitar las citas. Recalcular las tres cifras desde la fuente real y corregir los documentos.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span> Higiene y orden</h2>
+  <p class="sub">El usuario lo pidió explícitamente: los restos del esquema anterior generan confusión y errores.</p>
+
+  <div class="finding low">
+    <h4><span class="chip c-low">Bajo</span> 64 de los 102 scripts de <code>scripts/</code> son pruebas desechables</h4>
+    <p class="loc">scripts/t_*.py (64 archivos)</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Archivos como <code>t_v24.py</code>, <code>t_pipes3.py</code>, <code>t_remontar.py</code>: sentencias sueltas sin <code>main()</code>, creados para probar una y otra vez el mismo comando de consola. Muchos están sin versionar.</dd>
+      <dt>Impacto</dt><dd>Ruido que oculta los scripts reales y riesgo de que alguien ejecute uno por error.</dd>
+      <dt>Corrección</dt><dd>Moverlos a <code>scripts/retirados/</code> o borrarlos. Dejar en <code>scripts/</code> solo las herramientas con uso documentado.</dd>
+    </dl>
+  </div>
+
+  <div class="finding low">
+    <h4><span class="chip c-low">Bajo</span> Los planes de la v1 siguen presentes y contradicen al vigente</h4>
+    <p class="loc">docs/superpowers/specs/2026-11-26-sierranet-isp-design.md · docs/superpowers/plans/2026-11-26-sierranet-isp-implementation.md</p>
+    <dl>
+      <dt>Evidencia</dt><dd>Describen la arquitectura de bridges: cinco VLAN con VLAN 30 de gestión y VLAN 50 de expansión, troncal <code>em1</code>, dominio <code>sierranet.mx</code>, Grafana y ntopng dentro del laboratorio, dos Alpine como clientes. El MAESTRO v2 usa <code>em8</code>, gestión sin VLAN, sin VLAN 50 y doce VPCS.</dd>
+      <dt>Impacto</dt><dd>Son documentos con «Plan» y «Spec» en el nombre y fecha cercana: es exactamente lo que confunde a la siguiente IA o al compañero.</dd>
+      <dt>Corrección</dt><dd>Moverlos a <code>docs/retirados/</code> con una nota de una línea: «sustituido por MAESTRO-direccionamiento.md». No los borres sin más si forman parte de la entrega; archívalos.</dd>
+    </dl>
+  </div>
+
+  <div class="finding low">
+    <h4><span class="chip c-low">Bajo</span> Scripts PHP del esquema viejo que aún pueden sobrescribir la configuración</h4>
+    <p class="loc">configs/pfsense/conf.php · conf-zabbix.php · pfrule.php · ff.php · apply.php</p>
+    <dl>
+      <dt>Evidencia</dt><dd><code>conf.php</code> monta las VLANs sobre <code>em1</code> con VLAN 30 de gestión y VLAN 50 de expansión, y llama <code>write_config()</code>. <code>conf-zabbix.php</code> usa <code>$this_if = 'opt1'</code>. Además, <code>conf.php</code> hace <code>require_once('globals.inc')</code> sin <code>/etc/inc/</code>, así que falla al arrancar.</dd>
+      <dt>Impacto</dt><dd>Si alguien los ejecuta «para arreglar algo», pfSense guarda una configuración v1 encima de la v2.</dd>
+      <dt>Corrección</dt><dd>Moverlos a <code>configs/pfsense/retirados/</code>, como ya se hizo con <code>bridge*.php</code> e <code>ipmap.php</code>.</dd>
+    </dl>
+  </div>
+
+  <div class="finding low">
+    <h4><span class="chip c-low">Bajo</span> Sin declaración de dependencias Python</h4>
+    <p class="loc">raíz del repositorio</p>
+    <dl>
+      <dt>Evidencia</dt><dd>No hay <code>requirements.txt</code> ni <code>pyproject.toml</code>. Los scripts importan <code>bcrypt</code>, <code>pycdlib</code>, <code>PIL</code>, <code>vncdotool</code> y <code>yaml</code>; todas están instaladas en esta máquina, ninguna declarada.</dd>
+      <dt>Impacto</dt><dd>En otro equipo, <code>gen_pfsense_config.py</code> y <code>make_iso.py</code> fallan con <code>ModuleNotFoundError</code>.</dd>
+      <dt>Corrección</dt><dd>Añadir <code>requirements.txt</code> con las cinco y una línea en el README: <code>pip install -r requirements.txt</code>.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">05</span> Qué plan seguir y qué retirar</h2>
+  <p class="sub">El plan vigente es <span class="path">docs/MAESTRO-direccionamiento.md</span> (29 nov, 14:23). Es el más reciente y el único que describe la topología real, pero no está versionado en git. Sus §12.1.3 y §12.2.2 tienen los dos errores descritos arriba; el resto es correcto y coincide con la topología medida.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Archivo</th><th>Estado</th><th>Acción</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">docs/MAESTRO-direccionamiento.md</td><td><span class="chip c-ok">Vigente</span></td><td>Es la referencia única. Corregir §12.1.3 y §12.2.2 y versionarlo en git.</td></tr>
+        <tr><td class="mono">docs/superpowers/specs/2026-11-28-arquitectura-v2-design.md</td><td><span class="chip c-ok">Vigente</span></td><td>Base del diseño v2. Útil para el porqué; cederle el detalle operativo al MAESTRO.</td></tr>
+        <tr><td class="mono">ESTADO-Y-REANUDACION.md</td><td><span class="chip c-med">Desactualizado</span></td><td>Dice «detenido y limpio» con 5 QEMU arriba y «5,1 GB necesarios» con 3,88 libres. Reponer el estado medido y añadir SW-CORE al orden de arranque.</td></tr>
+        <tr><td class="mono">docs/superpowers/specs/2026-11-26-…-design.md</td><td><span class="chip c-low">Obsoleto</span></td><td>Mover a <code>docs/retirados/</code>.</td></tr>
+        <tr><td class="mono">docs/superpowers/plans/2026-11-26-…-implementation.md</td><td><span class="chip c-low">Obsoleto</span></td><td>Mover a <code>docs/retirados/</code>. Contradice al MAESTRO en 6 puntos.</td></tr>
+        <tr><td class="mono">configs/pfsense/conf.php, conf-zabbix.php, pfrule.php, ff.php, apply.php</td><td><span class="chip c-low">Obsoleto</span></td><td>Mover a <code>configs/pfsense/retirados/</code>. Escriben con interfaces v1.</td></tr>
+        <tr><td class="mono">scripts/t_*.py (64)</td><td><span class="chip c-low">Desechable</span></td><td>Archivar o borrar. Ruido.</td></tr>
+        <tr><td class="mono">scripts/pf_sh.py, serial_console.py</td><td><span class="chip c-low">No aplicable</span></td><td>Asumen telnet; el nodo es VNC. Retirar o reescribir.</td></tr>
+        <tr><td class="mono">configs/servidores/noc.py</td><td><span class="chip c-med">A corregir</span></td><td>Interfaces v1 (em6, em18) y <code>ping -c</code>. Es el panel que se enseña: debe funcionar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Hay dos caminos para la configuración de pfSense y solo uno sirve hoy.</strong> El generador de XML (<code>gen_pfsense_config.py</code>) escribe VLANs y limiters bien; solo le falla el gateway y le sobra <code>filter_rules</code>. El PHP (<code>pfsense-v2.php</code>) escribe el gateway bien, pero las VLANs y los limiters mal. Elige uno y elimina el otro antes de la entrega: mantener los dos es la causa de que cada sesión concluya algo distinto.
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">06</span> Orden de reparación</h2>
+  <p class="sub">Técnico primero, documentación al final. Cada paso se verifica antes de pasar al siguiente.</p>
+
+  <ol class="steps">
+    <li><strong>Cerrar el proyecto GNS3 y respaldar</strong> el <code>.gns3</code>, <code>config.xml</code> exportado y los cuatro scripts del camino elegido. Nada destructivo sin esto.</li>
+    <li><strong>Decidir el camino:</strong> XML o PHP. Recomendado el XML, que ya genera VLANs y limiters correctos.</li>
+    <li><strong>Arreglar el gateway</strong> en el generador (nombre, no IP) y añadir <code>defaultgw4</code>. Regenerar y validar con <code>pf_verificar_antes.py</code> <em>y</em> una comprobación nueva de gateway, que hoy ninguno de los dos validadores hace.</li>
+    <li><strong>Quitar <code>filter_rules</code></strong> del generador y regenerar.</li>
+    <li><strong>Mover el rango DHCP</strong> fuera de las reservas y regenerar.</li>
+    <li><strong>Aplicar en el router con el ISO correcto</strong>: verificar md5 en pantalla antes del <code>cp</code>, teclear en bloques cortos, y comprobar después <code>ifconfig vlan</code>, <code>netstat -rn</code> y <code>dnctl pipe show</code>.</li>
+    <li><strong>Corregir cloud-init</strong> de servicios (directorio de zonas) y de NMS, y reconstruir los seed ISO.</li>
+    <li><strong>Corregir <code>noc.py</code></strong> (ping de Windows e interfaces v2) y probarlo con el laboratorio arriba.</li>
+    <li><strong>Reescribir <code>boot_noc.sh</code></strong> con las cinco tandas en orden.</li>
+    <li><strong>Actualizar <code>ipam.json</code></strong> a puertos p1–p12 e interfaces vlan10/20/40, y añadir la comprobación contra el <code>.gns3</code>.</li>
+    <li><strong>Recalcular md5</strong> de imágenes y del <code>.gns3</code>. Versionar todo (86 archivos sin commit, incluidos los scripts del camino elegido).</li>
+    <li><strong>Limpiar y documentar:</strong> archivar planes y PHP obsoletos, corregir los dos puntos del MAESTRO, reescribir §4.1 de 00 y recalcular las cifras de 03/06/inventario.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">07</span> Estado medido y límites</h2>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Comprobación</th><th>Documentado</th><th>Medido a las 16:51</th></tr></thead>
+      <tbody>
+        <tr><td>Proyecto GNS3</td><td>cerrado</td><td>abierto</td></tr>
+        <tr><td>Procesos QEMU</td><td>0</td><td>5</td></tr>
+        <tr><td>Procesos ubridge</td><td>0</td><td>7</td></tr>
+        <tr><td>RAM libre</td><td>«5,1 GB necesarios»</td><td>3,88 GB</td></tr>
+        <tr><td>Ping a 10.10.30.1 / 10.10.10.1 / 10.10.20.1 / 10.10.40.1</td><td>0 % de pérdida</td><td>sin respuesta en las cuatro</td></tr>
+        <tr><td>Hosts en Zabbix</td><td>15</td><td>10 en el JSON guardado</td></tr>
+        <tr><td>Items en Zabbix</td><td>467 en pfSense</td><td>347 en total</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Lo que esta auditoría no pudo comprobar.</strong> No se ejecutó nada contra el laboratorio que cambiara estado, así que no sé si el pfSense en marcha tiene VLANs activas ni cuántas reglas carga: la consola devuelve texto corrupto y el config no parsea. Tampoco se validó el contenido de las capturas en <code>Evidencias/</code> una por una (275 archivos), ni se probó <code>zabbix_provision.py</code> contra la API viva. El workflow de auditoría con ocho agentes en paralelo se detuvo a los 15 minutos sin producir resultados utilizables.
+  </div>
+</section>
+
+<footer>
+  <p>Auditoría de solo lectura sobre <code>D:\SierraNet-ISP</code>. Toda afirmación de este informe se comprobó leyendo el archivo citado, el código de pfSense 2.7.2 en <code>cap/v2/ref/</code>, o midiendo el sistema en marcha. Ningún archivo del proyecto fue modificado.</p>
+</footer>
+
+</div>

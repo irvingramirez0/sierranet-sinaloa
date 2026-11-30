@@ -1,0 +1,5 @@
+clear
+echo PASS=$(pfctl -sr | grep -c '^pass')
+echo BLOCK=$(pfctl -sr | grep -c '^block')
+echo ICMP=$(pfctl -sr | grep -ci icmp)
+echo ALL=$(pfctl -sr | wc -l)

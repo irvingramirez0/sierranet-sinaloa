@@ -1,0 +1,6 @@
+clear
+cd /
+cp /cf/conf/config.xml /cf/conf/config.xml.FUNCIONANDO-20261128
+ls -l /cf/conf/config.xml.FUNCIONANDO-20261128
+echo ==comprobacion==
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); echo "parse=".($c?"OK":"FALLO")."\n"; $m=$c["bridges"]["bridged"][0]["members"]; echo "members=".(is_array($m)?implode(",",$m):$m)."\n";'

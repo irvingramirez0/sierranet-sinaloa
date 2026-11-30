@@ -1,0 +1,14 @@
+clear
+cd /
+echo -n "REGLAS_PF_CARGADAS="; pfctl -sr | wc -l
+echo -n "REGLAS_CONFIG_XML="; php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); echo count($c["filter"]["rule"]);'
+echo ""
+echo -n "RULES_DEBUG_EXISTE="; test -f /tmp/rules.debug && echo SI || echo NO
+echo -n "RULES_DEBUG_LINEAS="; wc -l < /tmp/rules.debug 2>/dev/null
+echo "=== ORIGEN DE LAS REGLAS EN rules.debug ==="
+grep -c "^pass" /tmp/rules.debug 2>/dev/null
+echo "=== CONFIG.XML mtime ==="
+ls -l /cf/conf/config.xml
+echo "=== BACKUPS ==="
+ls -1 /cf/conf/config.xml.* 2>/dev/null
+echo "=== FIN ==="

@@ -1,0 +1,9 @@
+clear
+cd /
+echo "=== LAS 6 REGLAS (interface|descr) ==="
+php -r '$x=simplexml_load_file("/cf/conf/config.xml"); foreach($x->filter->rule as $r){ echo (string)$r->interface." | ".(string)$r->descr."\n"; }'
+echo "=== REGLAS PF QUE NO SON SCRUB/NAT ==="
+pfctl -sr | grep -v "^scrub" | grep -v "^no nat" | head -30
+echo "=== TOTAL PASS ==="
+pfctl -sr | grep -c "^pass"
+echo "=== FIN ==="

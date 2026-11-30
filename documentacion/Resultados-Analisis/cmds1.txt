@@ -1,0 +1,12 @@
+pfctl -sr | grep -c '^pass'
+pfctl -sr | grep -c '^block'
+pfctl -sr | grep -i 'icmp' | head -5
+pfctl -sr | grep -n 'block' | head -20
+echo ==A==
+grep -c '<staticmap>' /cf/conf/config.xml
+grep -c '<limiter>' /cf/conf/config.xml
+grep -c '<bridged>' /cf/conf/config.xml
+grep -c '<gateway_group>' /cf/conf/config.xml
+echo ==B==
+ifconfig bridge0 | head -20
+echo ==C==

@@ -1,0 +1,545 @@
+<?xml version="1.0"?>
+<pfsense>
+  <version>23.7</version>
+  <lastchange />
+  <system>
+    <optimization>0</optimization>
+    <hostname>sierranet</hostname>
+    <domain>lan</domain>
+    <dnsserver>10.10.40.10</dnsserver>
+    <timezone>America/Mazatlan</timezone>
+    <language>es_MX.UTF-8</language>
+    <webgui>
+      <protocol>https</protocol>
+      <port>443</port>
+    </webgui>
+    <user>
+      <name>admin</name>
+      <descr>System Administrator</descr>
+      <scope>system</scope>
+      <groupname>admins</groupname>
+      <bcrypt-hash>$2b$10$wPkYX5.WwhJqQHn45EJf1eBISMdfUOGCJz1AMlVHP./VLgLT5UwQK</bcrypt-hash>
+      <uid>0</uid>
+    </user>
+    <group>
+      <name>admins</name>
+      <gid>1999</gid>
+      <scope>system</scope>
+      <description>System Administrators</description>
+      <priv>page-all</priv>
+    </group>
+  </system>
+  <nat>
+    <outbound>
+      <mode>automatic</mode>
+    </outbound>
+  </nat>
+  <rrd />
+  <widgets />
+  <unbound>
+    <enable />
+  </unbound>
+  <interfaces>
+    <wan>
+      <enable />
+      <if>em2</if>
+      <descr>WAN1ISPA</descr>
+      <ipaddr>100.64.10.2</ipaddr>
+      <subnet>30</subnet>
+      <gateway>100.64.10.1</gateway>
+    </wan>
+    <wan2>
+      <enable />
+      <if>em3</if>
+      <descr>WAN2ISPB</descr>
+      <ipaddr>100.64.20.2</ipaddr>
+      <subnet>30</subnet>
+      <gateway>100.64.20.1</gateway>
+    </wan2>
+    <wan3>
+      <enable />
+      <if>em4</if>
+      <descr>WAN3ISPC</descr>
+      <ipaddr>100.64.30.2</ipaddr>
+      <subnet>30</subnet>
+      <gateway>100.64.30.1</gateway>
+    </wan3>
+    <lan>
+      <enable />
+      <if>em7</if>
+      <descr>GESTION</descr>
+      <ipaddr>10.10.30.1</ipaddr>
+      <subnet>24</subnet>
+    </lan>
+    <vlan10>
+      <enable />
+      <if>em8.10</if>
+      <descr>VLAN10RES</descr>
+      <ipaddr>10.10.10.1</ipaddr>
+      <subnet>24</subnet>
+    </vlan10>
+    <vlan20>
+      <enable />
+      <if>em8.20</if>
+      <descr>VLAN20NEG</descr>
+      <ipaddr>10.10.20.1</ipaddr>
+      <subnet>24</subnet>
+    </vlan20>
+    <vlan40>
+      <enable />
+      <if>em8.40</if>
+      <descr>VLAN40SRV</descr>
+      <ipaddr>10.10.40.1</ipaddr>
+      <subnet>24</subnet>
+    </vlan40>
+  </interfaces>
+  <vlans>
+    <vlan>
+      <if>em8</if>
+      <tag>10</tag>
+      <pcp>0</pcp>
+      <vlanif>em8.10</vlanif>
+      <descr>SIERRANET_VLAN10RES</descr>
+    </vlan>
+    <vlan>
+      <if>em8</if>
+      <tag>20</tag>
+      <pcp>0</pcp>
+      <vlanif>em8.20</vlanif>
+      <descr>SIERRANET_VLAN20NEG</descr>
+    </vlan>
+    <vlan>
+      <if>em8</if>
+      <tag>40</tag>
+      <pcp>0</pcp>
+      <vlanif>em8.40</vlanif>
+      <descr>SIERRANET_VLAN40SRV</descr>
+    </vlan>
+  </vlans>
+  <gateways>
+    <gateway_item>
+      <interface>wan</interface>
+      <gateway>100.64.10.1</gateway>
+      <name>GW_ISPA</name>
+      <weight>1</weight>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET Enlace WAN1ISPA</descr>
+    </gateway_item>
+    <gateway_item>
+      <interface>wan2</interface>
+      <gateway>100.64.20.1</gateway>
+      <name>GW_ISPB</name>
+      <weight>1</weight>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET Enlace WAN2ISPB</descr>
+    </gateway_item>
+    <gateway_item>
+      <interface>wan3</interface>
+      <gateway>100.64.30.1</gateway>
+      <name>GW_ISPC</name>
+      <weight>1</weight>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET Enlace WAN3ISPC</descr>
+    </gateway_item>
+    <gateway_group>
+      <name>SIERRANET_LOADBALANCE</name>
+      <trigger>down</trigger>
+      <item>GW_ISPA|1|</item>
+      <item>GW_ISPB|1|</item>
+    </gateway_group>
+    <gateway_group>
+      <name>SIERRANET_FAILOVER</name>
+      <trigger>down</trigger>
+      <item>GW_ISPC|1|</item>
+    </gateway_group>
+  </gateways>
+  <dhcpd>
+    <vlan10>
+      <enable />
+      <range>
+        <from>10.10.10.100</from>
+        <to>10.10.10.150</to>
+      </range>
+      <staticmap>
+        <mac>02:00:00:00:10:01</mac>
+        <ipaddr>10.10.10.101</ipaddr>
+        <hostname>C-R01</hostname>
+        <descr>SIERRANET C-R01</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:02</mac>
+        <ipaddr>10.10.10.102</ipaddr>
+        <hostname>C-R02</hostname>
+        <descr>SIERRANET C-R02</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:03</mac>
+        <ipaddr>10.10.10.103</ipaddr>
+        <hostname>C-R03</hostname>
+        <descr>SIERRANET C-R03</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:04</mac>
+        <ipaddr>10.10.10.104</ipaddr>
+        <hostname>C-R04</hostname>
+        <descr>SIERRANET C-R04</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:05</mac>
+        <ipaddr>10.10.10.105</ipaddr>
+        <hostname>C-R05</hostname>
+        <descr>SIERRANET C-R05</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:06</mac>
+        <ipaddr>10.10.10.106</ipaddr>
+        <hostname>C-R06</hostname>
+        <descr>SIERRANET C-R06</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:07</mac>
+        <ipaddr>10.10.10.107</ipaddr>
+        <hostname>C-R07</hostname>
+        <descr>SIERRANET C-R07</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:08</mac>
+        <ipaddr>10.10.10.108</ipaddr>
+        <hostname>C-R08</hostname>
+        <descr>SIERRANET C-R08</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:09</mac>
+        <ipaddr>10.10.10.109</ipaddr>
+        <hostname>C-R09</hostname>
+        <descr>SIERRANET C-R09</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:10:10</mac>
+        <ipaddr>10.10.10.110</ipaddr>
+        <hostname>C-R10</hostname>
+        <descr>SIERRANET C-R10</descr>
+      </staticmap>
+    </vlan10>
+    <vlan20>
+      <enable />
+      <range>
+        <from>10.10.20.100</from>
+        <to>10.10.20.120</to>
+      </range>
+      <staticmap>
+        <mac>02:00:00:00:20:01</mac>
+        <ipaddr>10.10.20.101</ipaddr>
+        <hostname>C-N01</hostname>
+        <descr>SIERRANET C-N01</descr>
+      </staticmap>
+      <staticmap>
+        <mac>02:00:00:00:20:02</mac>
+        <ipaddr>10.10.20.102</ipaddr>
+        <hostname>C-N02</hostname>
+        <descr>SIERRANET C-N02</descr>
+      </staticmap>
+    </vlan20>
+    <vlan40>
+      <enable />
+      <range>
+        <from>10.10.40.100</from>
+        <to>10.10.40.150</to>
+      </range>
+    </vlan40>
+  </dhcpd>
+  <dnshaper>
+    <queue>
+      <name>LL_HOGAR</name>
+      <number>1</number>
+      <enabled>on</enabled>
+      <qlimit>50</qlimit>
+      <aqm>droptail</aqm>
+      <description>SIERRANET Hogar 10 Mbps</description>
+      <bandwidth>
+        <item>
+          <bw>10</bw>
+          <bwscale>Mb</bwscale>
+          <bwsched>none</bwsched>
+        </item>
+      </bandwidth>
+    </queue>
+    <queue>
+      <name>LL_HOGARPLUS</name>
+      <number>2</number>
+      <enabled>on</enabled>
+      <qlimit>50</qlimit>
+      <aqm>droptail</aqm>
+      <description>SIERRANET Hogar Plus 20 Mbps</description>
+      <bandwidth>
+        <item>
+          <bw>20</bw>
+          <bwscale>Mb</bwscale>
+          <bwsched>none</bwsched>
+        </item>
+      </bandwidth>
+    </queue>
+    <queue>
+      <name>LL_COMUNIDAD</name>
+      <number>3</number>
+      <enabled>on</enabled>
+      <qlimit>25</qlimit>
+      <aqm>droptail</aqm>
+      <description>SIERRANET Comunidad 5 Mbps</description>
+      <bandwidth>
+        <item>
+          <bw>5</bw>
+          <bwscale>Mb</bwscale>
+          <bwsched>none</bwsched>
+        </item>
+      </bandwidth>
+    </queue>
+    <queue>
+      <name>LL_NEGOCIO</name>
+      <number>4</number>
+      <enabled>on</enabled>
+      <qlimit>50</qlimit>
+      <aqm>droptail</aqm>
+      <description>SIERRANET Negocio 30 Mbps</description>
+      <bandwidth>
+        <item>
+          <bw>30</bw>
+          <bwscale>Mb</bwscale>
+          <bwsched>none</bwsched>
+        </item>
+      </bandwidth>
+    </queue>
+  </dnshaper>
+  <filter_rules>
+    <filterrule>
+      <type>if</type>
+      <if>wan</if>
+    </filterrule>
+  </filter_rules>
+  <filter>
+    <rule>
+      <type>block</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <protocol>tcp</protocol>
+      <descr>SIERRANET_BLOCK_SSH_RES</descr>
+      <destination>
+        <network>10.10.30.0/24</network>
+        <port>22</port>
+      </destination>
+    </rule>
+    <rule>
+      <type>block</type>
+      <interface>vlan20</interface>
+      <ipprotocol>inet</ipprotocol>
+      <protocol>tcp</protocol>
+      <descr>SIERRANET_BLOCK_SSH_NEG</descr>
+      <destination>
+        <network>10.10.30.0/24</network>
+        <port>22</port>
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010101</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGAR</dnpipe>
+      <source>
+        <address>10.10.10.101</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010102</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGAR</dnpipe>
+      <source>
+        <address>10.10.10.102</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010103</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGAR</dnpipe>
+      <source>
+        <address>10.10.10.103</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010104</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGAR</dnpipe>
+      <source>
+        <address>10.10.10.104</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010105</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGAR</dnpipe>
+      <source>
+        <address>10.10.10.105</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010106</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGAR</dnpipe>
+      <source>
+        <address>10.10.10.106</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010107</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGARPLUS</dnpipe>
+      <source>
+        <address>10.10.10.107</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010108</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_HOGARPLUS</dnpipe>
+      <source>
+        <address>10.10.10.108</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010109</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_COMUNIDAD</dnpipe>
+      <source>
+        <address>10.10.10.109</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101010110</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_COMUNIDAD</dnpipe>
+      <source>
+        <address>10.10.10.110</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan20</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101020101</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_NEGOCIO</dnpipe>
+      <source>
+        <address>10.10.20.101</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan20</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_LIMIT_101020102</descr>
+      <statetype>keep state</statetype>
+      <dnpipe>LL_NEGOCIO</dnpipe>
+      <source>
+        <address>10.10.20.102</address>
+      </source>
+      <destination>
+        <any />
+      </destination>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan10</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_PASS_RESIDENCIAL</descr>
+      <statetype>keep state</statetype>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan20</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_PASS_NEGOCIOS</descr>
+      <statetype>keep state</statetype>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>vlan40</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_PASS_SERVICIOS</descr>
+      <statetype>keep state</statetype>
+    </rule>
+    <rule>
+      <type>pass</type>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <descr>SIERRANET_PASS_GESTION</descr>
+      <statetype>keep state</statetype>
+    </rule>
+  </filter>
+  <snmpd>
+    <syslocation>SierraNet Culiacan</syslocation>
+    <syscontact>Operaciones SierraNet</syscontact>
+    <rocommunity>sierra2026</rocommunity>
+    <enable />
+  </snmpd>
+</pfsense>

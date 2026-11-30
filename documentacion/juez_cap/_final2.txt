@@ -1,0 +1,11 @@
+clear
+cd /
+echo === GATEWAYS Y GRUPOS ===
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); echo "items=".(isset($c["gateways"]["gateway_item"])?count($c["gateways"]["gateway_item"]):0)."\n"; if(isset($c["gateways"]["gateway_item"])) foreach($c["gateways"]["gateway_item"] as $g) echo "  ".$g["name"]." -> ".$g["gateway"]." (".$g["interface"].")\n"; echo "groups=".(isset($c["gateways"]["gateway_group"])?count($c["gateways"]["gateway_group"]):0)."\n";'
+echo === REGLAS: GATEWAY ASIGNADO ===
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); $t=0;$g=0; foreach($c["filter"]["rule"] as $r){$t++; if(!empty($r["gateway"])) $g++;} echo "total=$t con_gateway=$g\n"; $b=0; foreach($c["filter"]["rule"] as $r){ if(isset($r["interface"]) && $r["interface"]=="bridge0") $b++; } echo "reglas_bridge0=$b\n";'
+echo === SSH / ADMIN REMOTO ===
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); echo "ssh=".(isset($c["system"]["ssh"]["enable"])?$c["system"]["ssh"]["enable"]:"ausente")." port=".(isset($c["system"]["ssh"]["port"])?$c["system"]["ssh"]["port"]:"-")."\n"; echo "webgui_ssl=".(isset($c["system"]["webgui"]["protocol"])?$c["system"]["webgui"]["protocol"]:"-")."\n";'
+echo === IPs REALES POR INTERFAZ ===
+ifconfig -a | grep "inet " | awk '{print $2}'
+echo === FIN ===

@@ -1,0 +1,16 @@
+clear
+cd /
+echo === PF REGLAS CARGADAS ===
+pfctl -sr | wc -l
+echo === PASS BRIDGE ===
+pfctl -sr | grep -c bridge0
+echo === BLOCK COUNT ===
+pfctl -sr | grep -c "^block"
+echo === PRIMERAS 8 REGLAS ===
+pfctl -sr | head -8
+echo === BRIDGES ===
+echo -n "bridge0 miembros: "; ifconfig bridge0 | grep -c member
+echo -n "bridge1 miembros: "; ifconfig bridge1 | grep -c member
+echo === ESTADO ===
+echo -n "vpcs vivos: "; ps aux | grep -c "[v]pcs"
+echo === FIN ===

@@ -7,6 +7,10 @@ gns3/images/**/*.md5sum
 gns3/configs/
 gns3/appliances/*.gns3a
 
+# Imágenes de IOS/Cisco: binarios de ~100 MB que superan el límite de GitHub.
+# Se documentan en docs/ pero no se versionan; se copian a mano a gns3/images/IOS/
+gns3/images/IOS/
+
 # Del proyecto GNS3 SÍ se versiona la definición de topología (.gns3):
 # es el unico artefacto que reproduce el laboratorio. Los qcow2 y los logs
 # no se versionan porque son binarios y se regeneran.

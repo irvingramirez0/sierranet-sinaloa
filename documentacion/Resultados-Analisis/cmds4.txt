@@ -1,0 +1,6 @@
+clear
+echo A; pfctl -sr | grep -c '^pass'
+echo B; pfctl -sr | grep -c '^block'
+echo C; pfctl -sr | grep -ci icmp
+echo D; pfctl -sr | wc -l
+echo E; pfctl -sr | grep bridge0 | head -6

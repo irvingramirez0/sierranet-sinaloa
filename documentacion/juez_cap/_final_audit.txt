@@ -1,0 +1,8 @@
+clear
+cd /
+echo === VLANS EN CONFIG ===
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); echo "vlans: ".(isset($c["vlans"]["vlan"])?count($c["vlans"]["vlan"]):0)."\n"; echo "limiters: ".(isset($c["limiters"]["limiter"])?count($c["limiters"]["limiter"]):0)."\n"; echo "staticmap: "; $n=0; if(isset($c["dhcpd"])){ foreach($c["dhcpd"] as $d){ if(isset($d["staticmap"]) && is_array($d["staticmap"])) $n+=count($d["staticmap"]); } } echo $n."\n";'
+echo === VLANS EN KERNEL ===
+ifconfig -l | tr " " "\n" | grep -c "\."
+echo === INTERFACES REALES ===
+ifconfig -l

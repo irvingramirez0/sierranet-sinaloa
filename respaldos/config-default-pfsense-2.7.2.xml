@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<pfsense>
+  <version>23.7</version>
+  <lastchange></lastchange>
+  <system>
+    <optimization>0</optimization>
+    <hostname>sierranet</hostname>
+    <domain>lan</domain>
+    <dnsserver>10.10.40.10</dnsserver>
+    <timezone>America/Mazatlan</timezone>
+    <language>es_MX.UTF-8</language>
+    <webgui>
+      <protocol>https</protocol>
+      <port>443</port>
+    </webgui>
+  </system>
+  <interfaces></interfaces>
+  <vlans></vlans>
+  <gateways></gateways>
+  <dhcpd></dhcpd>
+  <dnshaper></dnshaper>
+  <filter></filter>
+  <snmpd></snmpd>
+  <nat><outbound><mode>automatic</mode></outbound></nat>
+  <rrd></rrd>
+  <widgets></widgets>
+  <unbound><enable></enable></unbound>
+</pfsense>

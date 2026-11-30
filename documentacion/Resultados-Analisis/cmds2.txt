@@ -1,0 +1,4 @@
+clear
+echo ONE; pfctl -sr | awk '{print $1}' | sort | uniq -c
+echo TWO; pfctl -sr | grep -ci icmp
+echo THREE; pfctl -sr | grep -i 'block' | head -12

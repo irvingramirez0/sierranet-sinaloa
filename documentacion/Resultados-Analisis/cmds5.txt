@@ -1,0 +1,7 @@
+clear
+pfctl -sr > /tmp/r.txt
+echo "PASS:"; grep -c '^pass' /tmp/r.txt
+echo "BLOCK:"; grep -c '^block' /tmp/r.txt
+echo "ICMPpass:"; grep -i icmp /tmp/r.txt | grep -c '^pass'
+echo "ICMPblock:"; grep -i icmp /tmp/r.txt | grep -c '^block'
+echo "BRIDGE0pass:"; grep '^pass' /tmp/r.txt | grep -c bridge0

@@ -1,0 +1,7 @@
+clear
+cd /
+echo === GATEWAYS ===
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); echo "items=".(isset($c["gateways"]["gateway_item"])?count($c["gateways"]["gateway_item"]):0)."\n"; if(isset($c["gateways"]["gateway_item"])) foreach($c["gateways"]["gateway_item"] as $g) echo "  ".$g["name"]." -> ".$g["gateway"]." (".$g["interface"].")\n"; echo "groups=".(isset($c["gateways"]["gateway_group"])?count($c["gateways"]["gateway_group"]):0)."\n";'
+echo === REGLAS GATEWAY ===
+php -r 'require_once("/etc/inc/config.inc"); $c=parse_config(true); $t=0;$g=0;$b=0; foreach($c["filter"]["rule"] as $r){$t++; if(!empty($r["gateway"])) $g++; if(isset($r["interface"]) && $r["interface"]=="bridge0") $b++;} echo "total=$t con_gateway=$g bridge0=$b\n";'
+echo === FIN ===

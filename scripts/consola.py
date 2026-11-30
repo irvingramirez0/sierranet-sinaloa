@@ -1,36 +1,31 @@
-"""Consola de un invitado GNS3 leida por el monitor QEMU (screendump + sendkey).
+#!/usr/bin/env python3
+"""Consola fiable para cualquier invitado GNS3, con UNA sola conexion.
 
-POR QUE EXISTE
-  Las sesiones anteriores perdieron horas por tres fallos distintos que este
-  modulo resuelve de una vez:
+POR QUE UNA SOLA CONEXION
+  `Canal.key()` abre y cierra el monitor por cada tecla. Con secuencias largas
+  eso deja decenas de sockets en FIN_WAIT_2 y el monitor empieza a rechazar
+  conexiones; ademas las pulsaciones se pierden entre conexiones. Aqui se abre
+  una vez, se teclea todo, se captura y se cierra.
 
-    1. La consola VNC de GNS3 se desincroniza y corrompe el tecleo.
-       -> Sendkey del monitor QEMU inyecta eventos de teclado reales.
-    2. Una conexion al monitor puede quedar con bytes pendientes y no emitir
-       el prompt que se espera (el race que colgaba a qemu_mon).
-       -> Cada operacion abre una conexion nueva, la drena y la cierra.
-    3. Hay que "ver" la pantalla para saber que paso.
-       -> screendump devuelve un PPM que se lee como imagen real, sin OCR.
-
-  Los teclados del invitado son ESPAÑOLES (verificado en vivo). El mapa de
-  caracteres esta en qemu_key.py y se reutiliza aqui.
+LIMITES DEL PROTOCOLO (verificados)
+  - el comando se corta a ~40 caracteres: usar lineas cortas
+  - 0.55 s por tecla; menos corrompe el tecleo
+  - el paginador `more` se queda el teclado: hay que mandar ctrl-c antes
+  - el shell del root de pfSense es /bin/csh
 
 USO
-  from consola import Consola
-  c = Consola("PFSENSE")
-  c.enter()                 # "ret"
-  c.escribir("wc -c /tmp/x"); c.enter()
-  c.captura("cap/v2/x.png") # guarda PNG legible de la pantalla
+  python -I scripts/consola.py NODO "cmd1" "cmd2" ... --cap cap/x.png
+  python -I scripts/consola.py SRV-NMS --cap cap/nms.png
 """
 from __future__ import annotations
 
+import argparse
 import pathlib
 import socket
 import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-
 import qemu_key  # noqa: E402
 import qemu_mon  # noqa: E402
 
@@ -39,73 +34,58 @@ RAIZ = pathlib.Path(r"D:\SierraNet-ISP")
 
 class Consola:
     def __init__(self, nodo: str, proyecto: str = "SierraNet-ISP"):
+        puerto = qemu_mon.find_monitor_port(proyecto, nodo)
+        if puerto is None:
+            raise SystemExit(f"{nodo}: sin monitor QEMU (nodo detenido?)")
+        self.puerto = puerto
         self.nodo = nodo
-        self.proyecto = proyecto
-        self._puerto: int | None = None
+        self.s = socket.create_connection(("127.0.0.1", puerto), timeout=10)
+        self.s.settimeout(1.5)
+        time.sleep(0.6)
+        self._drenar()
 
-    # -- monitor ------------------------------------------------------------
-    @property
-    def puerto(self) -> int:
-        if self._puerto is None:
-            p = qemu_mon.find_monitor_port(self.proyecto, self.nodo)
-            if p is None:
-                raise SystemExit(f"{self.nodo}: sin monitor (¿nodo detenido?)")
-            self._puerto = p
-        return self._puerto
-
-    def _conectar(self) -> socket.socket:
-        s = socket.create_connection(("127.0.0.1", self.puerto), timeout=10)
-        s.settimeout(1.5)
-        return s
-
-    def _drenar(self, s: socket.socket) -> None:
-        try:
-            while True:
-                if not s.recv(65536):
-                    return
-        except socket.timeout:
-            return
-
-    def comando(self, texto: str, espera: float = 0.25) -> str:
-        """Envia un comando al MONITOR de QEMU (no al invitado)."""
-        with self._conectar() as s:
-            self._drenar(s)
-            s.sendall((texto + "\n").encode())
-            time.sleep(espera)
-            return self._drenar_texto(s)
-
-    def _drenar_texto(self, s: socket.socket) -> str:
+    def _drenar(self, segundos: float = 1.2) -> bytes:
         buf = b""
-        try:
-            while True:
-                t = s.recv(65536)
+        t0 = time.time()
+        while time.time() - t0 < segundos:
+            try:
+                t = self.s.recv(65536)
                 if not t:
                     break
                 buf += t
-        except socket.timeout:
-            pass
-        return buf.decode(errors="replace")
+            except socket.timeout:
+                break
+        return buf
 
-    # -- teclado ------------------------------------------------------------
-    def key(self, nombre: str, pausa: float = 0.03) -> None:
-        self.comando(f"sendkey {nombre}", espera=pausa)
+    def _enviar(self, orden: str, espera: float = 0.12) -> None:
+        self.s.sendall((orden + "\n").encode())
+        time.sleep(espera)
 
-    def escribir(self, texto: str, delay: float = 0.04) -> None:
-        for ch in texto:
+    def tecla(self, nombre: str, espera: float = 0.12) -> None:
+        self._enviar(f"sendkey {nombre}", espera)
+
+    def texto(self, cadena: str, pausa: float = 0.55) -> None:
+        for ch in cadena:
             k = qemu_key.tecla(ch)
             if k is None:
-                raise SystemExit(f"caracter sin mapeo de teclado: {ch!r}")
-            self.key(k, pausa=delay)
+                continue
+            self._enviar(f"sendkey {k}", pausa)
 
-    def enter(self, espera: float = 0.35) -> None:
-        self.key("ret", pausa=espera)
+    def shell(self, linea: str, espera: float = 2.5, pausa: float = 0.55) -> None:
+        # Aviso util: el protocolo corta el comando pasado ese tamano.
+        if len(linea) > 40:
+            print(f"  AVISO: {len(linea)} chars, puede cortarse: {linea[:40]}...")
+        self.texto(linea, pausa)
+        self.tecla("ret")
+        time.sleep(espera)
 
-    def linea(self, texto: str, espera: float = 0.6) -> None:
-        self.escribir(texto)
-        self.enter(espera)
+    def despertar(self) -> None:
+        self.tecla("ctrl-c", 0.6)
+        time.sleep(0.4)
+        self.tecla("ret", 1.2)
+        self._drenar(1.0)
 
-    # -- pantalla -----------------------------------------------------------
-    def captura(self, destino: str | pathlib.Path, espera: float = 1.6) -> pathlib.Path:
+    def captura(self, destino: str | pathlib.Path) -> pathlib.Path:
         destino = pathlib.Path(destino)
         if not destino.is_absolute():
             destino = RAIZ / destino
@@ -113,15 +93,44 @@ class Consola:
         ppm = destino.with_suffix(".ppm")
         if ppm.exists():
             ppm.unlink()
-        ruta = str(ppm).replace("\\", "/")
-        self.comando(f"screendump {ruta}", espera=espera)
+        self._enviar(f"screendump {str(ppm).replace(chr(92), '/')}", 2.0)
+        self._drenar(1.0)
         if not ppm.exists():
-            raise SystemExit(f"{self.nodo}: screendump no produjo {ppm}")
+            raise SystemExit(f"{self.nodo}: screendump no genero {ppm}")
         from PIL import Image
         Image.open(ppm).save(destino)
         ppm.unlink()
         return destino
 
-    def pantalla(self) -> str:
-        """Devuelve la pantalla como texto de depuracion (sin OCR real)."""
-        return f"{self.nodo} -> {self.captura('cap/v2/_ultimo.png')}"
+    def cerrar(self) -> None:
+        try:
+            self.s.close()
+        except OSError:
+            pass
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("nodo")
+    ap.add_argument("comandos", nargs="*")
+    ap.add_argument("--cap")
+    ap.add_argument("--espera", type=float, default=2.5)
+    ap.add_argument("--pausa", type=float, default=0.55)
+    ap.add_argument("--no-despertar", action="store_true")
+    a = ap.parse_args()
+
+    c = Consola(a.nodo)
+    try:
+        if not a.no_despertar:
+            c.despertar()
+        for cmd in a.comandos:
+            c.shell(cmd, espera=a.espera, pausa=a.pausa)
+        if a.cap:
+            print("captura:", c.captura(a.cap))
+    finally:
+        c.cerrar()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

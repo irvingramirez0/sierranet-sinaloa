@@ -1,0 +1,8 @@
+grep -c ZABBIX /cf/conf/config.xml
+sysrc -n bsnmpd_enable
+service bsnmpd status
+sockstat -4 -l
+grep -c ZABBIX /tmp/rules.debug
+pfctl -sr
+ping -c 2 10.10.30.10
+echo PF-FINAL-END

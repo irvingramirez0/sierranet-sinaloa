@@ -1,0 +1,9 @@
+clear
+cd /
+php -r '$x=simplexml_load_file("/cf/conf/config.xml"); $i=0; foreach($x->filter->rule as $r){ $i++; echo "#".$i." iface=".(string)$r->interface." type=".(string)$r->type." gw=[".(string)$r->gateway."]\n"; }' > /tmp/r6.txt 2>&1
+echo "=== 6 REGLAS ==="
+cat /tmp/r6.txt
+echo "=== BRIDGE0 EN PF ==="
+pfctl -sr | grep -i bridge0 | head -5
+echo -n "COUNT_BRIDGE0_PF="; pfctl -sr | grep -ci bridge0
+echo "=== FIN ==="

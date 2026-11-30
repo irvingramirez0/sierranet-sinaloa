@@ -1,0 +1,9 @@
+clear
+cd /
+echo -n "RULES_EN_XML="; grep -c "<rule>" /cf/conf/config.xml
+echo -n "RULES_CON_GATEWAY="; sed -n '/<filter>/,/<\/filter>/p' /cf/conf/config.xml | grep -c "<gateway>"
+echo -n "RULES_BRIDGE0="; sed -n '/<filter>/,/<\/filter>/p' /cf/conf/config.xml | grep -c "bridge0"
+echo "=== INTERFACES DE LAS REGLAS ==="
+sed -n '/<filter>/,/<\/filter>/p' /cf/conf/config.xml | grep -o "<interface>[^<]*</interface>" | sort | uniq -c | sort -rn
+echo "=== FIN ===
+"

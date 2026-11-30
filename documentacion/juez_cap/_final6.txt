@@ -1,0 +1,12 @@
+clear
+cd /
+echo "=== CONTEO DIRECTO EN config.xml ==="
+echo -n "etiquetas_rule="; grep -c "<rule>" /cf/conf/config.xml
+echo -n "filter_abierto="; grep -c "<filter>" /cf/conf/config.xml
+echo "=== SECCION FILTER (primeras lineas) ==="
+sed -n '/<filter>/,/<\/filter>/p' /cf/conf/config.xml | head -12
+echo "=== LONGITUD SECCION FILTER ==="
+sed -n '/<filter>/,/<\/filter>/p' /cf/conf/config.xml | wc -l
+echo "=== BACKUPS EN /cf/conf/backup ==="
+ls -1t /cf/conf/backup/ 2>/dev/null | head -5
+echo "=== FIN ==="
