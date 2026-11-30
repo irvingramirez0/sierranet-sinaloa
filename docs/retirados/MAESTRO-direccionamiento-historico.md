@@ -1,16 +1,17 @@
-# SierraNet — MAESTRO de direccionamiento (histórico)
+# SierraNet — MAESTRO de direccionamiento (selección histórica)
 
 > **Retirado el 2026-11-29.** Sustituido por `ESQUEMA.md` en la raíz del proyecto.
-> Se conserva porque contiene el **porqué** de cada decisión de diseño, que
-> `ESQUEMA.md` no lleva: ese archivo son los datos, este es el razonamiento.
+>
+> **Esto es una selección, no una copia completa.** El MAESTRO original tenía 398
+> líneas y nunca estuvo versionado en git; se perdió al sobrescribirse con el
+> puntero. Aquí se conservan las secciones que no se pueden reconstruir a partir
+> de `ESQUEMA.md`: el **porqué** de cada decisión de diseño y las lecciones de la
+> consola. Los números de sección saltan porque solo están las recuperadas.
 >
 > **No lo uses como referencia de valores.** Tiene dos errores que motivaron su
 > retirada: el formato de los limiters (`<queue><pipe>`, que es incorrecto) y la
 > afirmación de que `write_config()` está roto en pfSense 2.7.2 (no es cierto:
 > no llama a `pfSense_clear_globals()`).
->
-> Se recuperó del contexto de la sesión porque nunca estuvo versionado en git y
-> se sobrescribió al crear el puntero.
 
 ---
 

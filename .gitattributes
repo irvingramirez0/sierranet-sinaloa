@@ -1,0 +1,16 @@
+# ESQUEMA.md y esquema.json se comparan por md5 de bytes: deben quedar en LF
+# en cualquier checkout, o `verificar_todo.py` dara ROJO en falso.
+*.md text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.csv text eol=lf
+
+# Los binarios no se tocan
+*.iso binary
+*.qcow2 binary
+*.fd binary
+*.png binary
+*.pdf binary

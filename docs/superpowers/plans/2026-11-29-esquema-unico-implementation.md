@@ -930,7 +930,10 @@ def check_gns3(esq: dict) -> list[str]:
 
     por_nombre = {n["name"]: n for n in T["nodes"]}
     for n in esq["nodos"]:
-        if ".." in n["nombre"]:
+        # Las filas que agrupan varios nodos no son un nodo real del .gns3:
+        # "C-R01..C-R10" y "C-N01, C-N02". Se saltan; sus valores concretos
+        # viven en la tabla de clientes (seccion 5), que si se comprueba.
+        if ".." in n["nombre"] or "," in n["nombre"]:
             continue
         real = por_nombre.get(n["nombre"])
         if real is None:
