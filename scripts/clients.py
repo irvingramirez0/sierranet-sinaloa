@@ -1,8 +1,8 @@
-"""Configura los 12 clientes del laboratorio (10 VPCS + 2 Alpine).
+"""Configura los 12 clientes del laboratorio (todos VPCS).
 
 - VPCS (C-R01..C-R10): IP estática igual a su reserva DHCP documentada.
   Se configuran por la consola telnet de VPCS (comando `ip`).
-- Alpine (C-N01, C-N02): DHCP real con reserva por MAC en pfSense.
+- VPCS (C-N01, C-N02): IP estática, igual que los residenciales.
 
 Uso:
   python scripts\\clients.py --report          # tabla de asignaciones
@@ -124,7 +124,7 @@ def main() -> int:
         rows = load_reservas()
         results = []
         for r in rows:
-            if r["codigo"].startswith("C-R"):
+            if r["codigo"].startswith("C-"):
                 results.append(apply_vpcs(pid, r, args.dry_run))
         ok = sum(1 for x in results if x)
         print(f"\nVPCS configurados: {ok}/{len(results)}")

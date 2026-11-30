@@ -9,6 +9,7 @@ Uso: python3 noc.py
 """
 import json
 import os
+import re
 import socket
 import subprocess
 import threading
@@ -24,20 +25,26 @@ INTERFACES = [
     ("WAN2ISPB", "em3", "100.64.20.2"),
     ("WAN3ISPC", "em4", "100.64.30.2"),
     ("GESTION", "em7", "10.10.30.1"),
-    ("VLAN40SRV", "em6", "10.10.40.1"),
-    ("C-R01", "em8", "10.10.10.1"),
-    ("C-R09", "em16", "10.10.10.1"),
-    ("C-N01", "em18", "10.10.20.1"),
+    ("VLAN10RES", "em8.10", "10.10.10.1"),
+    ("VLAN20NEG", "em8.20", "10.10.20.1"),
+    ("VLAN40SRV", "em8.40", "10.10.40.1"),
 ]
 ISP_GATEWAYS = [("ISP-A", "100.64.10.1"), ("ISP-B", "100.64.20.1"), ("ISP-C", "100.64.30.1")]
 
 state = {"history": [], "started": time.time()}
 
 
+def _cmd_ping(n: int, espera_ms: int, host: str) -> list[str]:
+    """Windows usa -n y -w; Linux usa -c y -W. Este script corre en el host."""
+    if os.name == "nt":
+        return ["ping", "-n", str(n), "-w", str(espera_ms), host]
+    return ["ping", "-c", str(n), "-W", str(max(1, espera_ms // 1000)), host]
+
+
 def ping(host, count=1, timeout=2):
     """Ping sin depender de permisos."""
     try:
-        r = subprocess.run(["ping", "-c", str(count), "-W", str(timeout), host],
+        r = subprocess.run(_cmd_ping(count, timeout * 1000, host),
                            capture_output=True, timeout=10)
         return r.returncode == 0
     except Exception:
@@ -53,22 +60,28 @@ def port_open(host, port, timeout=2):
 
 
 def latency(host):
+    """Latencia media en ms, o None si no se puede medir."""
     try:
-        r = subprocess.run(["ping", "-c", "3", "-W", "2", host],
+        r = subprocess.run(_cmd_ping(3, 2000, host),
                            capture_output=True, text=True, timeout=15)
+        m = re.search(r"(?:Media|Average)\s*=\s*([\d.]+)\s*ms", r.stdout)
+        if m:
+            return float(m.group(1))
         for line in r.stdout.split("\n"):
             if "rtt min/avg/max" in line or "round-trip" in line:
-                return line.split("=")[1].strip().split("/")[1] + " ms"
+                return float(line.split("=")[1].split("/")[1])
     except Exception:
         pass
-    return "—"
+    return None
 
 
 def collect():
     wans = []
     for name, ip in ISP_GATEWAYS:
         up = ping(ip)
-        wans.append({"name": name, "ip": ip, "up": up, "latency": latency(ip) if up else "—"})
+        ms = latency(ip) if up else None
+        wans.append({"name": name, "ip": ip, "up": up,
+                     "latency": f"{ms:.1f} ms" if ms is not None else "—"})
     ifaces = [{"name": n, "dev": d, "ip": ip, "up": ping(ip)} for n, d, ip in INTERFACES]
     services = [{"name": k, "host": h, "port": p, "up": port_open(h, p)} for k, (h, p) in PORTS.items()]
     svc_local = {"HTTP NOC": True, "SNMP": port_open("127.0.0.1", 161, 1)}

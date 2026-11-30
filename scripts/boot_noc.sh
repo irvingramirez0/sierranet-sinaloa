@@ -16,17 +16,15 @@
 # QUE HACE
 #   1. Verifica el disco y los discos virtuales (qemu-img check).
 #   2. Arranca GNS3 si no esta, abre el proyecto.
-#   3. Arranca tanda A (pfSense + 3 ISP) y espera el boot.
-#   4. Arranca SRV-NMS e inyecta el NIC de gestion (hostfwd 28080).
-#   5. Espera Zabbix y repara MySQL si quedo un socket huerfano.
-#   6. Aplica el fix de pfSense (nombres de interfaz) + reglas + SNMP.
-#   7. Verifica la recoleccion real en Zabbix.
+#   3. Arranca tanda A (pfSense + 3 ISP + NAT-OUT) y espera el boot.
+#   4. Arranca tanda B (SW-CORE): sin el switch no hay VLANs.
+#   5. Arranca SRV-NMS e inyecta el NIC de gestion (hostfwd 28080).
+#   6. Espera Zabbix, arranca SRV-SERVICIOS y los 12 VPCS (tandas C, D y E).
+#   7. Aplica las IPs a los 12 clientes y deja el diagnostico de VPCS.
 
 set -u
 REPO="D:/SierraNet-ISP"
 PROJ="92661fd2-83c8-470e-beaf-480a60bf631b"
-PF="4c12239c-a38e-45d1-96eb-033685957597"
-NMS="f587f8a5-3181-4dc6-a70f-cf57a47b8484"
 API="http://127.0.0.1:3080/v2"
 ZBX="http://127.0.0.1:28080/api_jsonrpc.php"
 CHECK=0
@@ -70,17 +68,17 @@ if [ "$CHECK" = "1" ]; then
   exit 0
 fi
 
-sep "3. Tanda A (pfSense + ISP-A/B/C)"
-for N in "$PF" "5e6e5343-3c96-4976-955b-e46ffef90896" "3bc31bf0-feba-4862-acb9-ed5a8ff3cbe1" "2ec64a6a-b500-408f-b702-7d3e6eda3f34"; do
-  curl -s -m 30 -X POST "$API/projects/$PROJ/nodes/$N/start" >/dev/null
-done
-echo "  arrancados; esperando 120 s el boot de pfSense"
-sleep 120
+sep "3. Tanda A (pfSense + ISP-A/B/C + NAT-OUT)"
+# tandas.py abre el proyecto y arranca los cinco nodos de la tanda A.
+# El bucle de curl anterior olvidaba NAT-OUT y no esperaba al boot.
+python "$REPO/scripts/tandas.py" --start A --wait 240 || echo "  AVISO: tanda A incompleta"
+
+sep "3b. Tanda B (SW-CORE)"
+# Sin el switch los 12 clientes quedan aislados: no hay VLANs.
+python "$REPO/scripts/tandas.py" --start B --wait 30 || echo "  AVISO: tanda B fallo"
 
 sep "4. SRV-NMS + NIC de gestion"
-curl -s -m 60 -X POST "$API/projects/$PROJ/nodes/$NMS/start" >/dev/null
-echo "  SRV-NMS arrancado; esperando 120 s"
-sleep 120
+python "$REPO/scripts/tandas.py" --start-one SRV-NMS --wait 120 || echo "  AVISO: NMS no arranco"
 python "$REPO/scripts/nms_nic.py" 2>/dev/null || \
   echo "  AVISO: inyecta el NIC a mano (netdev_add user,id=net1,hostfwd=tcp:127.0.0.1:28080-:80)"
 
@@ -94,13 +92,18 @@ for i in $(seq 1 60); do
 done
 [ "$OK" = "0" ] && echo "  AVISO: Zabbix no responde aun; revisa 'systemctl is-active mysqld' en la consola (5906)"
 
-sep "6. Clientes (10 VPCS)"
-# Los VPCS arrancan despues de pfSense y del NMS para que los puertos de
-# consola no esten tomados por los proxies del servidor GNS3.
-# Se usa tandas.py (nunca "start_clients.py": ese archivo no existe).
-python "$REPO/scripts/tandas.py" --start D --wait 180 || echo "  AVISO: la tanda D no arranco completa"
+sep "6. Servidores y clientes (tandas C, D y E)"
+# SRV-SERVICIOS usa la VLAN 40, que cuelga del switch: la tanda B ya arranco.
+python "$REPO/scripts/tandas.py" --start-one SRV-SERVICIOS --wait 180 || \
+  echo "  AVISO: SRV-SERVICIOS no arranco"
 
-sep "6a. Direccionamiento de los VPCS"
+# Los VPCS arrancan despues de pfSense, del NMS y del switch para que los
+# puertos de consola no esten tomados por los proxies del servidor GNS3.
+# Sus consolas cuelgan de VLAN 10 y 20, no de servicios.
+python "$REPO/scripts/tandas.py" --start D --wait 180 || echo "  AVISO: la tanda D no arranco completa"
+python "$REPO/scripts/tandas.py" --start E --wait 60 || echo "  AVISO: tanda E fallo"
+
+sep "6a. Direccionamiento de los 12 VPCS"
 # clients.py lee reservas.csv y aplica "ip <ip>/24 <gw>" por la consola real
 # del nodo (la obtiene por API). Antes este paso apuntaba a un archivo
 # inexistente y los clientes se quedaban sin IP.
