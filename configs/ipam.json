@@ -1,189 +1,168 @@
 {
- "_leer": "Fuente de verdad del direccionamiento de SierraNet v2. verify_ipam.py valida el laboratorio contra este archivo.",
- "reservados": [
+ "_leer": "GENERADO desde ESQUEMA.md. No editar a mano.",
+ "subredes": [
   {
-   "cidr": "0.0.0.0/8",
-   "motivo": "no enrutable"
+   "zona": "Residencial",
+   "vlan": 10,
+   "cidr": "10.10.10.0/24",
+   "ip": "10.10.10.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "vlan10",
+   "if_fisica": "em8.10",
+   "pool_desde": "10.10.10.120",
+   "pool_hasta": "10.10.10.200",
+   "descr": "VLAN10RES",
+   "grupo": null
   },
   {
-   "cidr": "10.0.2.0/24",
-   "motivo": "NAT interno de QEMU (eth1 de SRV-NMS y de las VMs)"
+   "zona": "Negocios",
+   "vlan": 20,
+   "cidr": "10.10.20.0/24",
+   "ip": "10.10.20.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "vlan20",
+   "if_fisica": "em8.20",
+   "pool_desde": "10.10.20.110",
+   "pool_hasta": "10.10.20.200",
+   "descr": "VLAN20NEG",
+   "grupo": null
   },
   {
-   "cidr": "10.102.56.0/22",
-   "motivo": "Wi-Fi del host Windows"
+   "zona": "Servicios",
+   "vlan": 40,
+   "cidr": "10.10.40.0/24",
+   "ip": "10.10.40.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "vlan40",
+   "if_fisica": "em8.40",
+   "pool_desde": "10.10.40.100",
+   "pool_hasta": "10.10.40.200",
+   "descr": "VLAN40SRV",
+   "grupo": null
   },
   {
-   "cidr": "100.64.0.0/10",
-   "motivo": "CGNAT: SOLO se usa en las WAN del ISP, nunca en LAN"
+   "zona": "Gestion",
+   "vlan": null,
+   "cidr": "10.10.30.0/24",
+   "ip": "10.10.30.1",
+   "prefijo": 24,
+   "gw_nombre": null,
+   "gw_ip": null,
+   "if_logica": "lan",
+   "if_fisica": "em7",
+   "pool_desde": "10.10.30.100",
+   "pool_hasta": "10.10.30.200",
+   "descr": "GESTION",
+   "grupo": null
   },
   {
-   "cidr": "127.0.0.0/8",
-   "motivo": "loopback"
+   "zona": "WAN1",
+   "vlan": null,
+   "cidr": "100.64.10.0/30",
+   "ip": "100.64.10.2",
+   "prefijo": 30,
+   "gw_nombre": "GW_ISPA",
+   "gw_ip": "100.64.10.1",
+   "if_logica": "wan",
+   "if_fisica": "em2",
+   "pool_desde": null,
+   "pool_hasta": null,
+   "descr": "WAN1ISPA",
+   "grupo": "SIERRANET_LOADBALANCE"
   },
   {
-   "cidr": "169.254.0.0/16",
-   "motivo": "APIPA"
+   "zona": "WAN2",
+   "vlan": null,
+   "cidr": "100.64.20.0/30",
+   "ip": "100.64.20.2",
+   "prefijo": 30,
+   "gw_nombre": "GW_ISPB",
+   "gw_ip": "100.64.20.1",
+   "if_logica": "wan2",
+   "if_fisica": "em3",
+   "pool_desde": null,
+   "pool_hasta": null,
+   "descr": "WAN2ISPB",
+   "grupo": "SIERRANET_LOADBALANCE"
   },
   {
-   "cidr": "192.168.56.0/24",
-   "motivo": "VirtualBox Host-Only"
-  },
-  {
-   "cidr": "192.168.99.0/24",
-   "motivo": "VirtualBox Host-Only que usa GNS3 para MGMT-HOST"
-  },
-  {
-   "cidr": "224.0.0.0/4",
-   "motivo": "multicast"
-  },
-  {
-   "cidr": "240.0.0.0/4",
-   "motivo": "reservado"
-  }
- ],
- "puertos_reservados": [
-  {
-   "rango": "5000-10000",
-   "motivo": "rango de consolas de GNS3 (gns3_server.ini)"
-  },
-  {
-   "rango": "10000-20000",
-   "motivo": "rango UDP de enlaces de GNS3 (gns3_server.ini)"
-  },
-  {
-   "rango": "3080",
-   "motivo": "API del servidor GNS3"
-  },
-  {
-   "rango": "5900-5906",
-   "motivo": "VNC de QEMU en GNS3"
-  },
-  {
-   "rango": "28080",
-   "motivo": "hostfwd al frontend de Zabbix (NIC inyectado)"
-  },
-  {
-   "rango": "10050-10051",
-   "motivo": "agente y server de Zabbix (dentro del rango UDP de GNS3: vigilar)"
-  },
-  {
-   "rango": "161",
-   "motivo": "SNMP"
-  },
-  {
-   "rango": "22",
-   "motivo": "SSH"
-  },
-  {
-   "rango": "53",
-   "motivo": "DNS"
+   "zona": "WAN3",
+   "vlan": null,
+   "cidr": "100.64.30.0/30",
+   "ip": "100.64.30.2",
+   "prefijo": 30,
+   "gw_nombre": "GW_ISPC",
+   "gw_ip": "100.64.30.1",
+   "if_logica": "wan3",
+   "if_fisica": "em4",
+   "pool_desde": null,
+   "pool_hasta": null,
+   "descr": "WAN3ISPC",
+   "grupo": "SIERRANET_FAILOVER"
   }
  ],
  "dispositivos": [
   {
-   "device": "SW-CORE",
-   "iface": "p0",
-   "ip": "n/a",
-   "pfx": 0,
-   "rol": "Switch L2 — tronco 802.1Q hacia pfSense em8",
-   "nota": "p1-p10 access VLAN10, p11-p12 access VLAN20, p13 access VLAN40, p14-p23 reserva"
+   "device": "PFSENSE",
+   "iface": "em8.10",
+   "ip": "10.10.10.1",
+   "pfx": 24,
+   "rol": "Residencial",
+   "gateway": null
   },
   {
    "device": "PFSENSE",
-   "iface": "em2",
-   "ip": "100.64.10.2",
-   "pfx": 30,
-   "rol": "WAN1 enlace ISP-A",
-   "gateway": "100.64.10.1",
-   "nota": "CGNAT intencional"
+   "iface": "em8.20",
+   "ip": "10.10.20.1",
+   "pfx": 24,
+   "rol": "Negocios",
+   "gateway": null
   },
   {
    "device": "PFSENSE",
-   "iface": "em3",
-   "ip": "100.64.20.2",
-   "pfx": 30,
-   "rol": "WAN2 enlace ISP-B",
-   "gateway": "100.64.20.1",
-   "nota": "CGNAT intencional"
-  },
-  {
-   "device": "PFSENSE",
-   "iface": "em4",
-   "ip": "100.64.30.2",
-   "pfx": 30,
-   "rol": "WAN3 enlace ISP-C",
-   "gateway": "100.64.30.1",
-   "nota": "CGNAT intencional"
+   "iface": "em8.40",
+   "ip": "10.10.40.1",
+   "pfx": 24,
+   "rol": "Servicios",
+   "gateway": null
   },
   {
    "device": "PFSENSE",
    "iface": "em7",
    "ip": "10.10.30.1",
    "pfx": 24,
-   "rol": "LAN de gestion",
-   "nota": "sin gateway: es el router"
+   "rol": "Gestion",
+   "gateway": null
   },
   {
    "device": "PFSENSE",
-   "iface": "vlan0 (tronco em8, VLAN10)",
-   "ip": "10.10.10.1",
-   "pfx": 24,
-   "rol": "LAN residencial — VLAN 10 sobre tronco",
-   "nota": "VLAN 802.1Q real sobre el tronco al SW-CORE"
+   "iface": "em2",
+   "ip": "100.64.10.2",
+   "pfx": 30,
+   "rol": "WAN1",
+   "gateway": "100.64.10.1"
   },
   {
    "device": "PFSENSE",
-   "iface": "vlan1 (tronco em8, VLAN20)",
-   "ip": "10.10.20.1",
-   "pfx": 24,
-   "rol": "LAN negocios — VLAN 20 sobre tronco",
-   "nota": "VLAN 802.1Q real sobre el tronco al SW-CORE"
+   "iface": "em3",
+   "ip": "100.64.20.2",
+   "pfx": 30,
+   "rol": "WAN2",
+   "gateway": "100.64.20.1"
   },
   {
    "device": "PFSENSE",
-   "iface": "em6",
-   "ip": "10.10.40.1",
-   "pfx": 24,
-   "rol": "LAN de servicios — VLAN 40 sobre tronco",
-   "nota": "em6 se une a VLAN40 en pfSense"
-  },
-  {
-   "device": "ISP-A",
-   "iface": "eth0",
-   "ip": "100.64.10.1",
+   "iface": "em4",
+   "ip": "100.64.30.2",
    "pfx": 30,
-   "rol": "router ISP-A"
-  },
-  {
-   "device": "ISP-B",
-   "iface": "eth0",
-   "ip": "100.64.20.1",
-   "pfx": 30,
-   "rol": "router ISP-B"
-  },
-  {
-   "device": "ISP-C",
-   "iface": "eth0",
-   "ip": "100.64.30.1",
-   "pfx": 30,
-   "rol": "router ISP-C"
-  },
-  {
-   "device": "SRV-NMS",
-   "iface": "eth0",
-   "ip": "10.10.30.10",
-   "pfx": 24,
-   "rol": "Zabbix 7.0.32 LTS",
-   "gateway": "10.10.30.1"
-  },
-  {
-   "device": "SRV-SERVICIOS",
-   "iface": "eth0",
-   "ip": "10.10.40.10",
-   "pfx": 24,
-   "rol": "DNS/HTTP/SSH",
-   "gateway": "10.10.40.1"
+   "rol": "WAN3",
+   "gateway": "100.64.30.1"
   }
  ],
  "clientes": [
@@ -192,154 +171,308 @@
    "ip": "10.10.10.101",
    "mac": "02:00:00:00:10:01",
    "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p1",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em8"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R02",
    "ip": "10.10.10.102",
    "mac": "02:00:00:00:10:02",
    "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p2",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em9"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R03",
    "ip": "10.10.10.103",
    "mac": "02:00:00:00:10:03",
    "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p3",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em10"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R04",
    "ip": "10.10.10.104",
    "mac": "02:00:00:00:10:04",
    "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p4",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em11"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R05",
    "ip": "10.10.10.105",
    "mac": "02:00:00:00:10:05",
    "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p5",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em12"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R06",
    "ip": "10.10.10.106",
    "mac": "02:00:00:00:10:06",
    "plan": "Hogar",
+   "limiter": "LL_HOGAR",
+   "puerto": "p6",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em13"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R07",
    "ip": "10.10.10.107",
    "mac": "02:00:00:00:10:07",
    "plan": "HogarPlus",
+   "limiter": "LL_HOGARPLUS",
+   "puerto": "p7",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em14"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R08",
    "ip": "10.10.10.108",
    "mac": "02:00:00:00:10:08",
    "plan": "HogarPlus",
+   "limiter": "LL_HOGARPLUS",
+   "puerto": "p8",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em15"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R09",
    "ip": "10.10.10.109",
    "mac": "02:00:00:00:10:09",
    "plan": "Comunidad",
+   "limiter": "LL_COMUNIDAD",
+   "puerto": "p9",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em16"
+   "segmento_pfx": 24
   },
   {
    "device": "C-R10",
    "ip": "10.10.10.110",
    "mac": "02:00:00:00:10:10",
    "plan": "Comunidad",
+   "limiter": "LL_COMUNIDAD",
+   "puerto": "p10",
+   "vlan": 10,
    "segmento_ip": "10.10.10.1",
-   "segmento_pfx": 24,
-   "puerto": "em17"
+   "segmento_pfx": 24
   },
   {
    "device": "C-N01",
    "ip": "10.10.20.101",
    "mac": "02:00:00:00:20:01",
    "plan": "Negocio",
+   "limiter": "LL_NEGOCIO",
+   "puerto": "p11",
+   "vlan": 20,
    "segmento_ip": "10.10.20.1",
-   "segmento_pfx": 24,
-   "puerto": "em18"
+   "segmento_pfx": 24
   },
   {
    "device": "C-N02",
    "ip": "10.10.20.102",
    "mac": "02:00:00:00:20:02",
    "plan": "Negocio",
+   "limiter": "LL_NEGOCIO",
+   "puerto": "p12",
+   "vlan": 20,
    "segmento_ip": "10.10.20.1",
-   "segmento_pfx": 24,
-   "puerto": "em19"
+   "segmento_pfx": 24
   }
  ],
- "pools_dhcp": [
+ "nodos": [
   {
-   "interface": "opt3 (bridge0)",
-   "segmento": "10.10.10.0/24",
-   "desde": "10.10.10.100",
-   "hasta": "10.10.10.200"
+   "nombre": "PFSENSE",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 768,
+   "adaptadores": 9,
+   "mac": "0c:12:23:9c:00:00"
   },
   {
-   "interface": "opt13 (bridge1)",
-   "segmento": "10.10.20.0/24",
-   "desde": "10.10.20.100",
-   "hasta": "10.10.20.200"
+   "nombre": "ISP-A",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 192,
+   "adaptadores": 2,
+   "mac": "0c:6e:53:43:00:00"
   },
   {
-   "interface": "lan",
-   "segmento": "10.10.30.0/24",
-   "desde": "10.10.30.100",
-   "hasta": "10.10.30.200"
+   "nombre": "ISP-B",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 192,
+   "adaptadores": 2,
+   "mac": "0c:c3:1b:f0:00:00"
   },
   {
-   "interface": "opt1",
-   "segmento": "10.10.40.0/24",
-   "desde": "10.10.40.100",
-   "hasta": "10.10.40.200"
+   "nombre": "ISP-C",
+   "tipo": "qemu",
+   "vcpu": 1,
+   "ram_mb": 192,
+   "adaptadores": 2,
+   "mac": "0c:c6:4a:6a:00:00"
+  },
+  {
+   "nombre": "SW-CORE",
+   "tipo": "ethernet_switch",
+   "vcpu": null,
+   "ram_mb": null,
+   "adaptadores": 24,
+   "mac": null
+  },
+  {
+   "nombre": "SRV-NMS",
+   "tipo": "qemu",
+   "vcpu": 2,
+   "ram_mb": 2048,
+   "adaptadores": 1,
+   "mac": "0c:87:f8:a5:00:00"
+  },
+  {
+   "nombre": "SRV-SERVICIOS",
+   "tipo": "qemu",
+   "vcpu": 2,
+   "ram_mb": 1024,
+   "adaptadores": 2,
+   "mac": "0c:09:98:09:00:00"
+  },
+  {
+   "nombre": "C-R01..C-R10",
+   "tipo": "vpcs",
+   "vcpu": null,
+   "ram_mb": 0,
+   "adaptadores": 1,
+   "mac": null
+  },
+  {
+   "nombre": "C-N01, C-N02",
+   "tipo": "vpcs",
+   "vcpu": null,
+   "ram_mb": 0,
+   "adaptadores": 1,
+   "mac": null
+  },
+  {
+   "nombre": "NAT-OUT",
+   "tipo": "cloud",
+   "vcpu": null,
+   "ram_mb": null,
+   "adaptadores": 4,
+   "mac": null
+  },
+  {
+   "nombre": "MGMT-HOST",
+   "tipo": "cloud",
+   "vcpu": null,
+   "ram_mb": null,
+   "adaptadores": 2,
+   "mac": null
   }
  ],
- "obsoleto": [
+ "switch": [
   {
-   "ip": "10.10.30.250",
-   "motivo": "switch VLAN eliminado de la topologia; solo aparece en configs/switch/setup-switch.sh"
+   "puerto": "p0",
+   "modo": "dot1q",
+   "vlan": 1,
+   "nodo": "PFSENSE"
   },
   {
-   "ip": "10.10.50.1",
-   "motivo": "VLAN 50 de expansion documentada pero no implementada"
+   "puerto": "p1",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R01"
   },
   {
-   "ip": "10.10.50.0/24",
-   "motivo": "VLAN 50 de expansion documentada pero no implementada"
+   "puerto": "p2",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R02"
   },
   {
-   "ip": "10.0.2.15",
-   "motivo": "IP que asigna el NAT de QEMU a eth1 de SRV-NMS; NO es direccionamiento del ISP"
+   "puerto": "p3",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R03"
+  },
+  {
+   "puerto": "p4",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R04"
+  },
+  {
+   "puerto": "p5",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R05"
+  },
+  {
+   "puerto": "p6",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R06"
+  },
+  {
+   "puerto": "p7",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R07"
+  },
+  {
+   "puerto": "p8",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R08"
+  },
+  {
+   "puerto": "p9",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R09"
+  },
+  {
+   "puerto": "p10",
+   "modo": "access",
+   "vlan": 10,
+   "nodo": "C-R10"
+  },
+  {
+   "puerto": "p11",
+   "modo": "access",
+   "vlan": 20,
+   "nodo": "C-N01"
+  },
+  {
+   "puerto": "p12",
+   "modo": "access",
+   "vlan": 20,
+   "nodo": "C-N02"
+  },
+  {
+   "puerto": "p13",
+   "modo": "access",
+   "vlan": 40,
+   "nodo": "SRV-SERVICIOS"
   }
- ],
- "_nomenclatura": "Ninguna interfaz de pfSense puede llevar guion, guion bajo ni punto en descr: pfctl aborta la carga de TODAS las reglas.",
- "_version": "v2 (2026-11-28): bridges sustituidos por SW-CORE + VLAN 10/20/40 reales"
+ ]
 }

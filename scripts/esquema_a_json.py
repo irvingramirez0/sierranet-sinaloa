@@ -8,11 +8,15 @@ regenerar el otro.
 USO
   python -I scripts/esquema_a_json.py                # genera esquema.json
   python -I scripts/esquema_a_json.py --check        # falla si diverge
+  python -I scripts/esquema_a_json.py --exportar     # ademas, regenera
+                                                     # ipam.json y reservas.csv
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import pathlib
 import re
@@ -198,12 +202,99 @@ def md5_texto(s: str) -> str:
     return hashlib.md5(s.encode("utf-8")).hexdigest()
 
 
+def _segmento_de_vlan(subredes: list[dict], vlan: int | None) -> dict | None:
+    """Subred de la VLAN a la que pertenece un cliente (None si no la hay)."""
+    for s in subredes:
+        if s["vlan"] == vlan:
+            return s
+    return None
+
+
+def exportar(datos: dict, raiz: pathlib.Path) -> None:
+    """Escribe los archivos derivados que consumen otros scripts.
+
+    verify_ipam.py lee "dispositivos" y "clientes", y cada uno tiene su forma:
+
+    - "dispositivos" son las interfaces con IP declarada en el esquema: las
+      siete de pfSense (una por subred). Si aquí solo se escribiera
+      "subredes", ese script se quedaría con cero dispositivos y daría VERDE
+      en falso, sin nada que comprobar.
+    - Los clientes no se repiten dentro de "dispositivos": verify_ipam une las
+      dos listas para buscar IPs duplicadas, y si aparecieran en ambas cada
+      cliente se contaría dos veces y se reportaría como duplicado de sí
+      mismo. Además check_expected_clients compara cada cliente contra
+      "segmento_ip"/"segmento_pfx", que en esquema.json no existen: se derivan
+      aquí de la subred de su VLAN.
+
+    ``raiz`` es la carpeta del proyecto: dentro se escriben configs/ipam.json y
+    configs/clientes/reservas.csv.
+    """
+    dispositivos = [
+        {
+            "device": "PFSENSE",
+            "iface": s["if_fisica"],
+            "ip": s["ip"],
+            "pfx": s["prefijo"],
+            "rol": s["zona"],
+            "gateway": s["gw_ip"],
+        }
+        for s in datos["subredes"]
+    ]
+
+    clientes = []
+    for c in datos["clientes"]:
+        sub = _segmento_de_vlan(datos["subredes"], c["vlan"])
+        if sub is None:
+            # Sin subred, verify_ipam no puede situar al cliente y abortaría
+            # con un TypeError al calcular la red. Mejor fallar aquí, donde el
+            # mensaje dice qué fila del esquema está mal.
+            raise ValueError(
+                f'{c["host"]}: su VLAN {c["vlan"]} no existe en la tabla de subredes')
+        clientes.append({
+            "device": c["host"],
+            "ip": c["ip"],
+            "mac": c["mac"],
+            "plan": c["plan"],
+            "limiter": c["limiter"],
+            "puerto": c["puerto"],
+            "vlan": c["vlan"],
+            "segmento_ip": sub["ip"],
+            "segmento_pfx": sub["prefijo"],
+        })
+
+    ipam = {
+        "_leer": "GENERADO desde ESQUEMA.md. No editar a mano.",
+        "subredes": datos["subredes"],
+        "dispositivos": dispositivos,
+        "clientes": clientes,
+        "nodos": datos["nodos"],
+        "switch": datos["switch"],
+    }
+    (raiz / "configs").mkdir(parents=True, exist_ok=True)
+    (raiz / "configs" / "ipam.json").write_bytes(
+        (json.dumps(ipam, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+
+    # El CSV se compone en memoria y se escribe con write_bytes para que salga
+    # en LF: abrirlo en modo texto en Windows lo dejaría en CRLF.
+    cabecera = ["codigo", "nombre", "plan", "vlan", "ip", "mac"]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(cabecera)
+    for c in datos["clientes"]:
+        w.writerow([c["host"], c["host"], c["plan"], c["vlan"], c["ip"], c["mac"]])
+    (raiz / "configs" / "clientes").mkdir(parents=True, exist_ok=True)
+    (raiz / "configs" / "clientes" / "reservas.csv").write_bytes(
+        buf.getvalue().encode("utf-8"))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--md", default=str(MD))
     ap.add_argument("--out", default=str(JSON))
     ap.add_argument("--check", action="store_true",
                     help="no escribe: falla si el JSON de disco no coincide")
+    ap.add_argument("--exportar", action="store_true",
+                    help="ademas, escribe ipam.json y reservas.csv")
     a = ap.parse_args()
 
     md = pathlib.Path(a.md).read_bytes().decode("utf-8")
@@ -231,6 +322,9 @@ def main() -> int:
     print(f"  limiters   : {len(datos['limiters'])}")
     print(f"  reglas     : {len(datos['reglas'])}")
     print(f"  md5 del .md: {datos['md5']}")
+    if a.exportar:
+        exportar(datos, RAIZ)
+        print("  exportados : configs/ipam.json, configs/clientes/reservas.csv")
     return 0
 
 

@@ -191,3 +191,59 @@ def test_descr_de_wan_es_el_del_esquema(tmp_path):
     # Regla critica: ningun descr lleva separadores
     for tag, d in descrs.items():
         assert not any(c in d for c in "-_. "), f"{tag}: descr {d!r} lleva separador"
+
+
+def _exportar_a_tmp(tmp_path):
+    """Parsea el fixture y exporta en tmp_path, sin tocar los archivos reales."""
+    datos = E.parsear(FIXTURE.read_text(encoding="utf-8"))
+    E.exportar(datos, tmp_path)
+    return tmp_path
+
+
+def test_exportar_emite_dispositivos_y_clientes_que_verify_ipam_entiende(tmp_path):
+    """La exportación no puede dejar a verify_ipam.py sin nada que comprobar.
+
+    verify_ipam.py lee "dispositivos" y "clientes". Si "dispositivos" sale
+    vacío, el validador da VERDE en falso. Y si los clientes se repiten en
+    las dos listas, los cuenta dos veces y los reporta como duplicados de sí
+    mismos. Aquí se comprueba la forma exacta que el validador espera en cada
+    clave.
+    """
+    import json as _json
+
+    _exportar_a_tmp(tmp_path)
+    ipam = _json.loads((tmp_path / "configs" / "ipam.json").read_text(encoding="utf-8"))
+
+    assert ipam["dispositivos"], "sin dispositivos verify_ipam valida el vacio"
+    disp = ipam["dispositivos"][0]
+    for k in ("device", "iface", "ip", "pfx", "rol", "gateway"):
+        assert k in disp, f"al dispositivo le falta {k}"
+    assert disp["device"] == "PFSENSE"
+    assert disp["gateway"] is None, "las LAN no tienen gateway propio"
+
+    assert len(ipam["clientes"]) == 1
+    cli = ipam["clientes"][0]
+    for k in ("device", "ip", "mac", "plan", "limiter", "puerto", "vlan",
+              "segmento_ip", "segmento_pfx"):
+        assert k in cli, f"al cliente le falta {k}"
+    assert cli["segmento_ip"] == "10.10.10.1"
+    assert cli["segmento_pfx"] == 24
+
+    # Los clientes NO se duplican en dispositivos: seria un duplicado falso.
+    ips_disp = {d["ip"] for d in ipam["dispositivos"]}
+    assert cli["ip"] not in ips_disp, "el cliente aparece tambien como dispositivo"
+
+
+def test_exportar_csv_con_las_columnas_que_lee_clients_py_y_en_lf(tmp_path):
+    """clients.py lee codigo,nombre,plan,vlan,ip,mac y el archivo va en LF."""
+    import csv as _csv
+    import io
+
+    _exportar_a_tmp(tmp_path)
+    crudo = (tmp_path / "configs" / "clientes" / "reservas.csv").read_bytes()
+    assert b"\r" not in crudo, "el CSV no debe contener CR"
+    assert crudo.endswith(b"\n"), "el CSV debe terminar en salto de linea"
+    filas = list(_csv.reader(io.StringIO(crudo.decode("utf-8"))))
+    assert filas[0] == ["codigo", "nombre", "plan", "vlan", "ip", "mac"]
+    assert filas[1][0] == "C-R01"
+    assert filas[1][3] == "10", "la VLAN debe salir sin comillas ni decimales"
