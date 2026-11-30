@@ -6,7 +6,7 @@
 |---|---|---|
 | Irving Jesús Contreras Ramírez | Jefe de proyecto / Gerente de operaciones | SLA, escalamiento, políticas, coordinación |
 | Kevin Vidaña Corral | Administrador de infraestructura y servicios | pfSense, VLANs, DHCP, NAT, servidores |
-| Guillermo Eduardo Padilla Noriega | Administrador de monitoreo y alertas | Zabbix, Grafana, ntopng, umbrales |
+| Guillermo Eduardo Padilla Noriega | Administrador de monitoreo y alertas | Zabbix, umbrales y dashboards |
 | Luis Eduardo Martínez Álvarez | Especialista en seguridad | Segmentación, ACL, incidentes |
 | Kevin Alejandro García Inzunza | Soporte técnico / mesa de ayuda | Tickets, diagnóstico, clientes |
 | Alex (apellido por confirmar) | Analista de métricas y reportes | Consumo, desempeño, informes FCAPS |
@@ -99,7 +99,7 @@ Objetivo: ≥ 99 %  → máximo ~7.2 h de indisponibilidad al mes
 | Nombre | SO | IP | Servicios |
 |---|---|---|---|
 | SRV-SERVICIOS | Ubuntu 24.04 | 10.10.40.10 | BIND9, WordPress, SSH, iperf3, Postfix, SNMP |
-| SRV-NMS | Ubuntu 24.04 | 10.10.30.10 | Zabbix, Grafana, ntopng |
+| SRV-NMS | Zabbix appliance 7.0.32 | 10.10.30.10 | Zabbix server y web |
 
 ### 4.3 Clientes
 

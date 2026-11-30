@@ -1,0 +1,22 @@
+# Dependencias del laboratorio SierraNet
+#
+# Instalar:  pip install -r requirements.txt
+#
+# Solo estos cinco son de terceros. El resto de imports de los scripts son de
+# la biblioteca estandar de Python 3.11 o superiores.
+
+# Hash bcrypt del usuario admin en el config.xml de pfSense.
+bcrypt>=4.0
+
+# Construir y leer los ISO que se montan en las VMs (seeds de cloud-init y el
+# config.xml de pfSense).
+pycdlib>=1.14
+
+# Convertir las capturas de pantalla del router (screendump del monitor QEMU).
+Pillow>=10.0
+
+# Validar los cloud-init antes de generar el ISO.
+PyYAML>=6.0
+
+# Teclear en la consola VNC cuando el canal por monitor QEMU no aplica.
+vncdotool>=1.2

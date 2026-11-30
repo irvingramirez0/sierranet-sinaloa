@@ -39,7 +39,7 @@ python scripts\tandas.py --status
 | 20 | `NAT-OUT` | cloud | Puente a la NIC del host | — | — | started |
 | 21 | `MGMT-HOST` | cloud | Puente a `Ethernet 2` | — | — | started |
 
-**RAM configurada total:** 4 428 MB
+**RAM configurada total:** 4 416 MB
 **vCPU totales:** 8 sobre 16 hilos lógicos (i5-12500H)
 
 ## 3. Direccionamiento

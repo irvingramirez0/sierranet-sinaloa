@@ -6,7 +6,7 @@ Este documento describe cada servicio desplegado, su configuración y las prueba
 
 | Servicio | Plataforma | Ubicación | Estado |
 |---|---|---|---|
-| DHCP | pfSense (ISC DHCPd) | 14 interfaces | ✅ Configurado |
+| DHCP | pfSense (ISC DHCPd) | 3 VLAN (10, 20, 40) con 12 reservas | ✅ Configurado y verificado |
 | DNS | BIND9 | SRV-SERVICIOS 10.10.40.10 | ✅ Configurado |
 | HTTP/HTTPS | nginx + WordPress (Docker) | SRV-SERVICIOS :8080 | ✅ Configurado |
 | NAT | pfSense + iptables en ISPs | Perimetral + 3 ISP | ✅ Verificado |
@@ -23,7 +23,7 @@ Este documento describe cada servicio desplegado, su configuración y las prueba
 ### 2.1 Configuración
 
 > **Corrección (28-nov-2026):** la versión anterior de esta tabla describía las
-> 14 interfaces del modelo de bridges y afirmaba que existían 12 reservas
+> 14 interfaces del modelo de bridges (historico) y afirmaba que existian 12 reservas
 > estáticas. La auditoría comprobó que **`staticmap` estaba vacío**: las reservas
 > solo existían en `reservas.csv`, no en pfSense.
 

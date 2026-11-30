@@ -117,7 +117,7 @@ durante la operación del laboratorio.
 | Campo | Detalle |
 |---|---|
 | **Caso** | Un cliente genera tráfico masivo |
-| **Diagnóstico** | El cliente alcanza el tope de su limiter; ntopng lo marca como top talker |
+| **Diagnóstico** | El cliente alcanza el tope de su limiter; se ve en los contadores por regla de `pfctl -vvsr` y en la cola de `dnctl queue show` |
 | **Inyección** | `iperf3 -c 10.10.40.10 -t 30 -P 4` desde C-R01 |
 | **Solución** | Los limiters limitan la tasa al plan contratado (Hogar 10 Mbps) |
 | **Resultado** | El resto de clientes no se ve afectado |
@@ -133,7 +133,7 @@ durante la operación del laboratorio.
 | Campo | Detalle |
 |---|---|
 | **Caso** | Un cliente mantiene un consumo sostenidamente alto |
-| **Diagnóstico** | ntopng lo posiciona como Top 1 de tráfico |
+| **Diagnóstico** | Es el Top 1 de tráfico según los contadores de bytes por regla de pfSense (`pfctl -vvsr`) |
 | **Análisis** | Se distingue tráfico legítimo (streaming, backups) de posible abuso |
 | **Acción** | Si es legítimo → sugerir cambio de plan; si no → aplicar política de uso |
 | **FCAPS** | **A** medición de consumo · **S** política de uso aceptable |

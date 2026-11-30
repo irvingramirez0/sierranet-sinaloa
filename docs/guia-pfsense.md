@@ -209,7 +209,7 @@ Guardar en `Evidencias\capturas\pfsense\`:
 
 1. `instalacion-menu.png` — menú del instalador.
 2. `asignacion-interfaces.png` — consola con WAN/WAN2/WAN3/LAN.
-3. `vlan-assignments.png` — Interfaces → VLANs con las 5 VLANs.
+3. `vlan-assignments.png` — Interfaces → VLANs con las 3 VLANs (10, 20, 40).
 4. `gateway-groups.png` — LOADBALANCE y FAILOVER.
 5. `dhcp-leases.png` — leases de VLAN 10 y 20.
 6. `limiters.png` — los 4 limiters.

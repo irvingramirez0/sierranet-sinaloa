@@ -33,12 +33,13 @@ Diseñar e implementar un modelo operativo de ISP que permita ofrecer conectivid
 
 | Componente | Implementación |
 |---|---|
-| Router perimetral | pfSense CE 2.7.2 (VM QEMU) — NAT, firewall, balanceo, failover, VLANs |
+| Router perimetral | pfSense CE 2.7.2 (VM QEMU) — NAT, firewall con estado, multi-WAN, VLANs 802.1Q, DHCP, 4 limiters dummynet, SNMP |
 | Proveedores | 3 routers ISP (Alpine Linux) con NAT hacia la salida del host |
-| Segmentación | 5 VLAN 802.1Q sobre el troncal; 14 interfaces de acceso directo |
-| Clientes | 12 clientes: 10 VPCS (residencial) + 2 Alpine (negocios) |
-| Servidores | SRV-SERVICIOS (DNS/HTTP/SSH/iperf3) y SRV-NMS (Zabbix/Grafana/ntopng) |
-| Monitoreo | Zabbix 7 + Grafana + ntopng en la red de gestión |
+| Segmentación | 3 VLAN 802.1Q reales sobre un tronco único (`em8`) más una LAN de gestión en puerto dedicado (`em7`) |
+| Conmutación | SW-CORE, switch L2 de GNS3 de 24 puertos: p0 tronco, p1-p10 VLAN 10, p11-p12 VLAN 20, p13 VLAN 40 |
+| Clientes | 12 clientes VPCS: 10 residenciales y 2 de negocio |
+| Servidores | SRV-SERVICIOS (BIND9, nginx, SSH, iperf3) y SRV-NMS (Zabbix 7.0.32) |
+| Monitoreo | Zabbix 7 con 10 hosts y 9 triggers; NOC propio con 3 vistas |
 | Operación | Inventario, bitácoras, respaldos, SLA 99 %, mesa de ayuda |
 
 ### 4.2 Fuera de alcance
@@ -54,7 +55,7 @@ Diseñar e implementar un modelo operativo de ISP que permita ofrecer conectivid
 |---|---|---|
 | Irving Jesús Contreras Ramírez | Jefe de proyecto / gerente de operaciones | Coordinación, SLA, definición de políticas y escalamiento |
 | Kevin Vidaña Corral | Administrador de infraestructura y servicios | pfSense, VLANs, DHCP, NAT, servidores |
-| Guillermo Eduardo Padilla Noriega | Administrador de monitoreo y alertas | Zabbix, Grafana, ntopng, umbrales y dashboards |
+| Guillermo Eduardo Padilla Noriega | Administrador de monitoreo y alertas | Zabbix, umbrales y dashboards |
 | Luis Eduardo Martínez Álvarez | Especialista en seguridad y control de acceso | Segmentación, ACL, hardening, incidentes de seguridad |
 | Kevin Alejandro García Inzunza | Especialista en soporte técnico y mesa de ayuda | Tickets, diagnóstico, atención a clientes |
 | Alex (apellido por confirmar) | Analista de métricas y reportes | Consumo, desempeño, informes FCAPS |

@@ -4,17 +4,37 @@ Laboratorio ISP funcional sobre GNS3 con pfSense, 3 proveedores, segmentación V
 802.1Q real, servicios de red, control de ancho de banda, FCAPS y documentación
 completa.
 
-> **Estado (28-nov-2026):** en migración a la arquitectura v2
-> (`docs/superpowers/specs/2026-11-28-arquitectura-v2-design.md`).
-> La v1 usaba bridges en lugar de switch y **no tenía VLANs, limiters ni reservas
-> DHCP**; los documentos marcados con aviso lo explican. Para el estado técnico
-> medido y el procedimiento de arranque, ver `ESTADO-Y-REANUDACION.md`.
-> Para el inventario real, `docs/inventario.md`.
+> **Fuente de verdad: `ESQUEMA.md`** en la raíz. Todo lo que no esté ahí no
+> existe para el proyecto. `esquema.json` se genera de ese archivo y de él
+> salen el `config.xml`, el `ipam.json` y las reservas de clientes.
+>
+> **Estado (29-nov-2026):** laboratorio operativo y verificado en el router:
+> 3 VLAN 802.1Q sobre el tronco `em8`, ruta por defecto por WAN1, 4 limiters
+> dummynet en el kernel y 116 reglas cargadas. Ver `ESTADO-Y-REANUDACION.md`
+> para el arranque y `docs/inventario.md` para el inventario medido.
+
+## Instalación
+
+```bash
+pip install -r requirements.txt
+```
+
+## Verificación
+
+```bash
+python -I scripts/esquema_a_json.py --check   # el JSON coincide con ESQUEMA.md
+python -I scripts/verificar_todo.py           # VERDE o ROJO
+python -I scripts/verificar_todo.py --vivo    # ademas, contra el router
+```
+
+Ninguna configuración se aplica sin `VERDE`.
 
 ## Estructura
 
 ```
 D:\SierraNet-ISP\
+├── ESQUEMA.md                      ← ÚNICA FUENTE DE VERDAD (empieza aquí)
+├── esquema.json                    ← generado de ESQUEMA.md, no editar
 ├── 00-Introduccion.md              ← Entregable 1: introducción
 ├── 01-Topologia-y-Arquitectura.md  ← Entregable 1: diseño de red
 ├── 02-Servicios-Implementados.md   ← Entregable 2: servicios

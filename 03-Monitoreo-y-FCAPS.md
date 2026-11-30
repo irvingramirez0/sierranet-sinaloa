@@ -38,7 +38,9 @@ sobre el *appliance* oficial (Rocky Linux 8.10) que corre en **SRV-NMS 10.10.30.
 | Puertos | 10051 (server), 10050 (agente), **161/UDP** (SNMP) |
 | Hosts monitoreados | **10** (PFSENSE, 3 ISP, SRV-NMS, SRV-SERVICIOS, 3 clientes) |
 | Plantillas enlazadas | `PFSense by SNMP`, `ICMP Ping`, `Linux by Zabbix agent` |
-| Items recolectando | **467** en PFSENSE, **98** en SRV-NMS |
+| Hosts monitoreados | **10** (Zabbix server, PFSENSE, SRV-NMS, SRV-SERVICIOS, ISP-A/B/C, C-R01/R02/R03) |
+| Items recolectando | **347** en total |
+| Triggers configurados | **9** (FCAPS-F y FCAPS-P) |
 | Triggers FCAPS | **9** propios + los de plantilla |
 | Dashboards propios | **3** (Estado general, Topología, Alertas y métricas) |
 | SLA | **SLA WAN 99% mensual** (activo, periodo mensual) |
