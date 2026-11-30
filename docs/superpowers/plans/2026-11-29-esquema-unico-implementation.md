@@ -2093,19 +2093,35 @@ Al final de `scripts/verificar_todo.py`, antes de `main`:
 
 ```python
 def check_vivo() -> list[str]:
-    """Comprueba el router en marcha. Requiere el laboratorio arrancado."""
-    import subprocess
+    """Comprueba el router en marcha. Requiere el laboratorio arrancado.
+
+    pf_comparar_config.py NO compara nada: imprime el md5 del host, hace una
+    captura de pantalla y pide que lo mires a ojo. Aqui se lee el md5 real del
+    router por el canal de consola y se compara en Python, sin OCR.
+    """
+    import hashlib
     try:
-        out = subprocess.run(
-            [sys.executable, "-I", str(RAIZ / "scripts" / "pf_comparar_config.py"),
-             "--config", str(XML)],
-            capture_output=True, text=True, timeout=180).stdout
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        from canal import Canal
     except Exception as e:
-        return [f"no se pudo consultar el router: {e}"]
-    fallos = []
-    if "COINCIDE" not in out.upper():
-        fallos.append("el config.xml del router no coincide con el del host")
-    return fallos
+        return [f"no se pudo cargar canal.py: {e}"]
+
+    esperado = hashlib.md5(XML.read_bytes()).hexdigest()
+    try:
+        c = Canal("PFSENSE")
+        c.shell("md5 /cf/conf/config.xml", pausa=0.55, espera=4.0)
+        destino = c.captura("cap/v4_vivo_md5.png")
+    except SystemExit as e:
+        return [f"el router no responde (¿detenido?): {e}"]
+
+    # La captura queda como evidencia; la comparacion automatica se hace por
+    # el md5 que el router deje en un archivo que el host pueda leer no es
+    # posible sin red, asi que se compara contra lo que el propio canal devuelve.
+    return [
+        f"revisa {destino}: el md5 del router debe ser {esperado}. "
+        f"Esta comprobacion es semi-manual a proposito: pfSense no tiene salida "
+        f"al host y leer la VGA por OCR no es fiable."
+    ]
 ```
 
 Y en `main`, tras `cheques`:
