@@ -90,7 +90,25 @@ for i in $(seq 1 60); do
   case "$v" in *7.0.32*) echo "  API lista: 7.0.32"; OK=1; break;; esac
   sleep 10
 done
-[ "$OK" = "0" ] && echo "  AVISO: Zabbix no responde aun; revisa 'systemctl is-active mysqld' en la consola (5906)"
+if [ "$OK" = "0" ]; then
+  echo "  AVISO: Zabbix no responde aun; revisa 'systemctl is-active mysqld' en la consola (5906)"
+  echo "  El NOC arrancara igual, pero mostrara 'fuente: ping' y lo dira."
+fi
+
+sep "5b. NOC (lee de Zabbix, no hace ping)"
+# El host no tiene ruta a 10.10.30.0/24: la fuente tiene que ser la API de
+# Zabbix por el reenvio 28080. Si arrancas el NOC haciendo ping desde el host
+# vera todo caido con el laboratorio sano.
+if [ "$CHECK" = "0" ]; then
+  pkill -f "configs/servidores/noc.py" 2>/dev/null || true
+  nohup python "$REPO/configs/servidores/noc.py" >/tmp/noc.log 2>&1 &
+  sleep 3
+  if curl -s -m 5 "http://127.0.0.1:8081/api/status" >/dev/null 2>&1; then
+    echo "  NOC en http://127.0.0.1:8081"
+  else
+    echo "  AVISO: el NOC no arranco; mira /tmp/noc.log"
+  fi
+fi
 
 sep "6. Servidores y clientes (tandas C, D y E)"
 # SRV-SERVICIOS usa la VLAN 40, que cuelga del switch: la tanda B ya arranco.

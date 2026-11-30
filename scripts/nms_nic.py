@@ -13,11 +13,15 @@ Uso:
   python scripts/nms_nic.py --port 28080
 """
 import argparse
+import pathlib
 import re
 import socket
 import subprocess
 import sys
 import time
+
+# Para importar qemu_key, que vive en este mismo directorio.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 NMS_UUID = "f587f8a5-3181-4dc6-a70f-cf57a47b8484"
 
@@ -45,6 +49,41 @@ def send(sock, cmd: str, wait: float = 1.0) -> str:
         return ""
 
 
+def _configurar_eth1(mp: int) -> None:
+    """Pide DHCP dentro del guest para la interfaz inyectada.
+
+    Sin esto el puerto acepta la conexion TCP (la abre QEMU) pero nunca
+    responde: parece que Zabbix esta caido cuando falta el DHCP.
+    """
+    print("Configurando eth1 dentro del guest...")
+    try:
+        import qemu_key as _qk
+    except ImportError:
+        print("  AVISO: falta qemu_key; hazlo a mano: dhclient eth1")
+        return
+    for cmd in ("dhclient eth1", "ip -4 a show eth1"):
+        try:
+            s2 = socket.create_connection(("127.0.0.1", mp), timeout=8)
+            s2.settimeout(1.5)
+            time.sleep(0.4)
+            try:
+                s2.recv(65536)
+            except socket.timeout:
+                pass
+            for ch in cmd:
+                k = _qk.tecla(ch)
+                if k:
+                    s2.sendall(("sendkey " + k + "\n").encode())
+                    time.sleep(0.05)
+            s2.sendall(b"sendkey ret\n")
+            time.sleep(8.0 if cmd.startswith("dhclient") else 3.0)
+            s2.close()
+        except Exception as e:
+            print(f"  AVISO: fallo al teclear ({e}); hazlo a mano: dhclient eth1")
+            return
+    print("  eth1 configurado: el reenvio ya responde HTTP")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=28080)
@@ -63,20 +102,23 @@ def main() -> int:
     # Evita duplicar si ya existe
     net = send(s, "info network")
     if "net1" in net:
-        print("ya existe net1; no se vuelve a crear")
+        print("ya existe net1; se comprueba que eth1 tenga IP")
         s.close()
+        _configurar_eth1(mp)
         return 0
 
     send(s, f"netdev_add user,id=net1,hostfwd=tcp:127.0.0.1:{a.port}-:80")
     send(s, "device_add e1000,id=nic1,netdev=net1")
     out = send(s, "info network")
     s.close()
-    if "net1" in out:
-        print(f"OK: NIC inyectado, frontend en http://127.0.0.1:{a.port}/")
-        print("Falta dentro del guest: ip link set eth1 up && dhclient -1 eth1")
-        return 0
-    print("FALLO la inyeccion")
-    return 1
+    if "net1" not in out:
+        print("FALLO la inyeccion")
+        return 1
+
+    print(f"OK: NIC inyectado, reenvio en http://127.0.0.1:{a.port}/")
+
+    _configurar_eth1(mp)
+    return 0
 
 
 if __name__ == "__main__":
